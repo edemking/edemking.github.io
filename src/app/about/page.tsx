@@ -9,7 +9,10 @@ import Image from 'next/image';
 import { AnimatePresence, motion, useInView, useScroll, useTransform } from 'framer-motion';
 import Technologies from '@/components/main/Technologies';
 
-const recklessNeue = localFont({ src: '../fonts/Reckless-Neue-normal-500-100.otf' })
+const recklessNeue = localFont({
+  src: '../fonts/Reckless-Neue-normal-500-100.otf',
+  display: 'swap',
+})
 
 const Page = () => {
     const sectionTitleClass = `${recklessNeue.className} section-title text-7xl lg:text-9xl`;

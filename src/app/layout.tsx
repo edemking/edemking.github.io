@@ -8,14 +8,15 @@ import FooterNav from "@/components/main/FooterNav";
 
 // import MagicCursor from "@/components/main/MagicCursor";
 
-const suisseIntl = localFont({ src: './fonts/Suisse-Intl-normal-300-100.otf' })
-// const sfProDisplay = localFont(
-//   {
-//     src: './fonts/sf/SFPRODISPLAYBOLD.otf',
-//     variable: '--sf-pro-display-regular'
-//   }
-// )
-const figtreeBold = localFont({ src: './fonts/figtree/Figtree-Bold.ttf' })
+const suisseIntl = localFont({
+  src: './fonts/Suisse-Intl-normal-300-100.woff2',
+  display: 'swap',
+})
+const figtreeBold = localFont({
+  src: './fonts/figtree/Figtree-Bold.woff2',
+  display: 'swap',
+  variable: '--font-figtree-bold',
+})
 
 export const metadata: Metadata = {
   title: "Devedem",
@@ -43,7 +44,7 @@ export default function RootLayout({
       <ReactLenis root options={lenisOptions}>
         {/* <MagicCursor /> */}
         <body
-          className={`${suisseIntl.className} antialiased`}
+          className={`${suisseIntl.className} ${figtreeBold.variable} antialiased`}
         >
           <NavbarNav parsedClass={footerFont} />
           {children}

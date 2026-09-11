@@ -34,10 +34,10 @@ const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
                         <div className="bg-white rounded-full p-3">
                           <Image
                             className="h-[2em] w-[2em]"
-                            src="/logo_icon.png"
+                            src="/logo_icon.webp"
                             alt="Logo"
-                            width={100}
-                            height={100}
+                            width={128}
+                            height={124}
                             unoptimized
                             priority
                           />

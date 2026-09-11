@@ -33,10 +33,9 @@ const ProjectPreviewCard = ({
           className="object-contain relative transition ease-in-out duration-700 h-auto w-full group-hover/project-card:blur-xl rounded-2xl m-auto"
           src={details.img}
           alt={details.title}
-          width={100}
-          height={100}
+          width={900}
+          height={600}
           unoptimized
-          priority
         />
         <div className="absolute top-0 left-0 opacity-0 h-full w-full group-hover/project-card:opacity-100 flex flex-col justify-center items-center text-center transition ease-in-out duration-700 z-30">
           {/* <p className='font-bold text-xl'>Work #{details.id}</p> */}

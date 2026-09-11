@@ -23,15 +23,14 @@ import ActionButton from "@/components/main/ActionButton";
 // import MagicBento from "@/components/MagicBento";
 
 const recklessNeue = localFont({
-  src: "./fonts/Reckless-Neue-normal-100-100.otf",
+  src: "./fonts/Reckless-Neue-normal-100-100.woff2",
+  display: "swap",
 });
-const figtreeRegular = localFont({
-  src: "./fonts/figtree/Figtree-Regular.ttf",
-});
-const figtreeBold = localFont({ src: "./fonts/figtree/Figtree-Bold.ttf" });
 const figtreeBoldItalic = localFont({
-  src: "./fonts/figtree/Figtree-BoldItalic.ttf",
+  src: "./fonts/figtree/Figtree-BoldItalic.woff2",
+  display: "swap",
 });
+const figtreeBoldClass = "[font-family:var(--font-figtree-bold),sans-serif]";
 
 export default function Home() {
   // const { scrollYProgress } = useScroll();
@@ -78,28 +77,28 @@ export default function Home() {
   const projects = [
     {
       id: 1,
-      img: "./previews/diba_foods.png",
+      img: "./previews/diba_foods.webp",
       title: "Diba Foods Chocolate Website",
       bg: "#6E5039",
       link: "https://foods.wearediba.com",
     },
     {
       id: 2,
-      img: "./previews/governor.png",
+      img: "./previews/governor.webp",
       title: "Governor Elias Okorno Portfolio",
       bg: "#242A28",
       link: "https://degovernor.com",
     },
     {
       id: 3,
-      img: "./previews/ulani.png",
+      img: "./previews/ulani.webp",
       title: "Ulani Art Group Website",
       bg: "#262526",
       link: "https://ulani-website.vercel.app",
     },
     {
       id: 4,
-      img: "./previews/indigin.png",
+      img: "./previews/indigin.webp",
       title: "Indigin Group Website",
       bg: "#113056",
       link: "https://indigin.com.gh",
@@ -110,6 +109,7 @@ export default function Home() {
   const SLOW_SPEED = 45;
 
   const [duration, setDuration] = useState(FAST_SPEED);
+  const [loadCocoaAnim, setLoadCocoaAnim] = useState(false);
 
   const [ref, { width }] = useMeasure();
 
@@ -187,10 +187,11 @@ export default function Home() {
                   <div className="group/headshot relative h-full w-full">
                     <Image
                       className="h-auto w-5/6 lg:w-[50vw] grayscale group-hover/headshot:grayscale-0 transition ease-in-out duration-1000 absolute bottom-0 left-[50%] transform translate-x-[-50%] z-20"
-                      src="./DAVID-EDEM-NDANU.png"
+                      src="./DAVID-EDEM-NDANU.webp"
                       alt="David Edem Ndanu"
-                      width={100}
-                      height={100}
+                      width={560}
+                      height={617}
+                      sizes="(max-width: 1024px) 83vw, 50vw"
                       unoptimized
                       priority
                     />
@@ -258,94 +259,93 @@ export default function Home() {
                       <PopIn className="col-span-4 my-card p-4 w-full bg-[#222222] flex justify-center">
                         <Image
                           className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="./ulani.png"
+                          src="./ulani.webp"
                           alt="Ulani Logo"
-                          width={100}
-                          height={100}
+                          width={91}
+                          height={96}
                           unoptimized
-                          priority
                         />
                       </PopIn>
                       <PopIn className="col-span-4 my-card p-4 w-full bg-[#222222] flex justify-center">
                         <Image
                           className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="./indigin.png"
+                          src="./indigin.webp"
                           alt="Indigin Group Logo"
-                          width={100}
-                          height={100}
+                          width={97}
+                          height={98}
                           unoptimized
-                          priority
                         />
                       </PopIn>
                       <PopIn className="col-span-4 my-card p-4 w-full bg-[#222222] flex justify-center">
                         <Image
                           className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="./dwellys.png"
+                          src="./dwellys.webp"
                           alt="Dwellys Logo"
-                          width={100}
-                          height={100}
+                          width={60}
+                          height={90}
                           unoptimized
-                          priority
                         />
                       </PopIn>
-                      <PopIn className="col-span-12 relative my-card p-4 w-full bg-[#222222] flex justify-center group/diba">
+                      <PopIn
+                        className="col-span-12 relative my-card p-4 w-full bg-[#222222] flex justify-center group/diba"
+                        onMouseEnter={() => setLoadCocoaAnim(true)}
+                        onTouchStart={() => setLoadCocoaAnim(true)}
+                      >
                         <Image
                           className="transition relative ease-in-out duration-700 w-full h-auto group-hover/diba:hidden group-hover/diba:opacity-0"
-                          src="./diba_foods.png"
+                          src="./diba_foods.webp"
                           alt="Diba Foods Website"
-                          width={100}
-                          height={100}
+                          width={640}
+                          height={384}
                           unoptimized
-                          priority
                         />
                         <div className="rounded-xl overflow-hidden transition relative ease-in-out duration-700 w-full h-auto opacity-0 group-hover/diba:block group-hover/diba:opacity-100">
-                          <Image
-                            className="transition absolute ease-in-out duration-700 w-full h-full top-1 left-0"
-                            src="./cocoa-fall.gif"
-                            alt="Diba Foods Website"
-                            width={100}
-                            height={100}
-                            unoptimized
-                            priority
-                          />
-                          <Image
-                            className="w-full h-auto relative"
-                            src="./cocoa-fall.png"
-                            alt="Diba Foods Website"
-                            width={100}
-                            height={100}
-                            unoptimized
-                            priority
-                          />
+                          {loadCocoaAnim && (
+                            <>
+                              <Image
+                                className="transition absolute ease-in-out duration-700 w-full h-full top-1 left-0"
+                                src="./cocoa-fall-anim.webp"
+                                alt="Diba Foods cocoa animation"
+                                width={400}
+                                height={225}
+                                unoptimized
+                              />
+                              <Image
+                                className="w-full h-auto relative"
+                                src="./cocoa-fall.webp"
+                                alt="Diba Foods Website"
+                                width={600}
+                                height={359}
+                                unoptimized
+                              />
+                            </>
+                          )}
                         </div>
                       </PopIn>
                       <PopIn className="group/item col-span-12 lg:col-span-8 h-auto lg:h-[18em] overflow-hidden my-card px-10 w-full bg-[#222222] flex flex-col justify-center gap-1">
                         <Image
                           className="transition ease-in-out duration-300 w-full group-hover/item:-translate-y-5"
-                          src="./indigin-website-snippet1.png"
+                          src="./indigin-website-snippet1.webp"
                           alt="Indigin Website Snippet 1"
-                          width={100}
-                          height={100}
+                          width={800}
+                          height={403}
                           unoptimized
-                          priority
                         />
                         <Image
                           className="transition ease-in-out duration-300 w-full group-hover/item:scale-130"
-                          src="./indigin-website-banner.png"
+                          src="./indigin-website-banner.webp"
                           alt="Indigin Website Banner"
-                          width={100}
-                          height={100}
+                          width={800}
+                          height={514}
                           unoptimized
-                          priority
                         />
                         <Image
                           className="transition ease-in-out duration-300 w-full group-hover/item:translate-y-5"
-                          src="./indigin-website-snippet2.png"
+                          src="./indigin-website-snippet2.webp"
                           alt="Indigin Website Snippet 2"
-                          width={100}
-                          height={100}
+                          width={800}
+                          height={361}
                           unoptimized
-                          priority
                         />
                       </PopIn>
                       <PopIn className="cursor-pointer col-span-12 lg:col-span-4 my-card p-6 w-full bg-[#222222] flex flex-col justify-center items-center">
@@ -394,46 +394,42 @@ export default function Home() {
                       <PopIn className="my-card w-full h-[14em] overflow-hidden bg-[#222222]">
                         <Image
                           className="transition ease-in-out duration-700 w-full h-auto rounded-tl-xl ml-auto transform translate-x-5 translate-y-5 hover:-translate-y-80"
-                          src="./ulani_homepage.jpeg"
+                          src="./ulani_homepage.webp"
                           alt="Ulani Website"
-                          width={100}
-                          height={100}
+                          width={480}
+                          height={1651}
                           unoptimized
-                          priority
                         />
                       </PopIn>
                       <PopIn className="my-card w-full h-[10em] overflow-hidden bg-[#222222] group-hover/samples:bg-[#6E25DB]">
                         <Image
                           className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform translate-y-2 hover:-translate-y-60"
-                          src="./hoot.jpeg"
+                          src="./hoot.webp"
                           alt="Hoot Website Page"
-                          width={100}
-                          height={100}
+                          width={480}
+                          height={876}
                           unoptimized
-                          priority
                         />
                       </PopIn>
                       <PopIn className="my-card w-full h-[18em] relative overflow-hidden bg-[#222222] group-hover/samples:bg-[#0261D4] group/splitScroll">
                         <div className="absolute left-5 top-2 overflow-hidden h-[9em] w-full">
                           <Image
                             className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform translate-y-2 group-hover/splitScroll:-translate-y-60"
-                            src="./dwellys-website-snippet.png"
+                            src="./dwellys-website-snippet.webp"
                             alt="Dwellys Website Snippet"
-                            width={100}
-                            height={100}
+                            width={480}
+                            height={1297}
                             unoptimized
-                            priority
                           />
                         </div>
                         <div className="absolute right-5 bottom-2 overflow-hidden h-[9em] w-full">
                           <Image
                             className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform -translate-y-90 group-hover/splitScroll:-translate-y-40"
-                            src="./dwellys-website-snippet.png"
+                            src="./dwellys-website-snippet.webp"
                             alt="Dwellys Website Snippet"
-                            width={100}
-                            height={100}
+                            width={480}
+                            height={1297}
                             unoptimized
-                            priority
                           />
                         </div>
                       </PopIn>
@@ -666,7 +662,7 @@ export default function Home() {
                   <BlockSectionText className="">
                     <h2
                       style={{}}
-                      className={`${figtreeRegular.className} uppercase text-[12vw] flex flex-row gap-10 items-center`}
+                      className={`${figtreeBoldClass} uppercase text-[12vw] flex flex-row gap-10 items-center`}
                     >
                       Select
                       <span className={`${figtreeBoldItalic.className}`}>
@@ -811,7 +807,7 @@ export default function Home() {
                     setDuration(FAST_SPEED);
                   }}
                   style={{ x: xTranslation }}
-                  className={`${figtreeBold.className} absolute gap-4 left-0 flex`}
+                  className={`${figtreeBoldClass} absolute gap-4 left-0 flex`}
                 >
                   {[...projects, ...projects].map((project, index) => (
                     <ProjectPreviewCard key={index} details={project} />

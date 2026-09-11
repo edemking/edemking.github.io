@@ -12,9 +12,11 @@ import { AnimatePresence, motion } from "framer-motion";
 
 const recklessNeue = localFont({
   src: "../fonts/Reckless-Neue-normal-500-100.otf",
+  display: "swap",
 });
 const recklessNeueNormal = localFont({
   src: "../fonts/Reckless-Neue-normal-300-100.otf",
+  display: "swap",
 });
 
 const Page = () => {
