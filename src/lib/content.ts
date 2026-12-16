@@ -9,7 +9,8 @@ import { site } from "@/content/site";
 import { profile } from "@/content/profile";
 import { education, experience } from "@/content/experience";
 import { projects } from "@/content/projects";
-import type { EducationItem, ExperienceItem, Profile, Project, SiteConfig } from "@/content/types";
+import { home } from "@/content/home";
+import type { EducationItem, ExperienceItem, HomeContent, Profile, Project, SiteConfig } from "@/content/types";
 
 export async function getSite(): Promise<SiteConfig> {
   return site;
@@ -25,6 +26,10 @@ export async function getExperience(): Promise<ExperienceItem[]> {
 
 export async function getEducation(): Promise<EducationItem[]> {
   return education;
+}
+
+export async function getHome(): Promise<HomeContent> {
+  return home;
 }
 
 export async function getProjects(): Promise<Project[]> {

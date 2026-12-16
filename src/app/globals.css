@@ -219,6 +219,28 @@
   }
 }
 
+
+/* Marquee: CSS-driven loop; pauses on hover, focus or the pause button. */
+.marquee-track {
+  animation: marquee linear infinite;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee:hover .marquee-track,
+.marquee:focus-within .marquee-track,
+.marquee[data-paused] .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Work carousel: native horizontal scrolling with a slim scrollbar. */
+.work-carousel {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ghost) transparent;
+}
+
 /*
  * Reduced motion: stop CSS loops and long transitions for visitors who ask
  * for less motion. JS animation is handled by MotionProvider and useMotionOK.
@@ -231,5 +253,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .marquee-track {
+    animation: none !important;
+  }
+  .marquee-toggle {
+    display: none;
   }
 }

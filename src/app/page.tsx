@@ -1,16 +1,17 @@
 import HomeView from "@/views/HomeView";
 import JsonLd from "@/components/seo/JsonLd";
-import { getEducation, getExperience, getProfile, getProjectPreviews } from "@/lib/content";
+import { getEducation, getExperience, getHome, getProfile, getProjectPreviews } from "@/lib/content";
 import { pageMetadata, profilePageSchema } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   description:
-    "David Edem Ndanu is a senior software engineer in Accra, Ghana, building web design and custom software. See his experience, selected client websites and CV.",
+    "David Edem Ndanu is a senior software engineer in Accra, Ghana, working where design, engineering and human experience meet. See his client websites, experience and CV.",
   path: "/",
 });
 
 export default async function HomePage() {
-  const [profile, experience, education, previews] = await Promise.all([
+  const [home, profile, experience, education, previews] = await Promise.all([
+    getHome(),
     getProfile(),
     getExperience(),
     getEducation(),
@@ -20,7 +21,7 @@ export default async function HomePage() {
   return (
     <>
       <JsonLd data={[profilePageSchema("/")]} />
-      <HomeView profile={profile} experience={experience} education={education} previews={previews} />
+      <HomeView home={home} profile={profile} experience={experience} education={education} previews={previews} />
     </>
   );
 }

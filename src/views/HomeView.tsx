@@ -1,135 +1,195 @@
-"use client";
-
 import Image from "next/image";
 import LiveTime from "@/components/LiveTime";
 import { TextFade } from "@/components/animations/TextFade";
 import { BlurIn } from "@/components/animations/BlurIn";
-import { PopIn } from "@/components/animations/PopIn";
 import { TextGradient } from "@/components/animations/TextGradient";
-import { motion, useInView, animate, useMotionValue } from "framer-motion";
-import { useId, useRef, useEffect, useState } from "react";
-import Marquee from "@/components/animations/Marquee";
-import BlockSectionText from "@/components/main/BlockSectionText";
-import ProjectPreviewCard from "@/components/main/ProjectPreviewCard";
-import useMeasure from "react-use-measure";
 import ActionButton from "@/components/main/ActionButton";
-import { useMotionOK } from "@/components/providers/MotionProvider";
-import { figtreeBoldClass, figtreeBoldItalic, recklessThin } from "@/lib/fonts";
-import type { EducationItem, ExperienceItem, Profile, Project } from "@/content/types";
+import ChapterNav from "@/components/home/ChapterNav";
+import DesignSamples from "@/components/home/DesignSamples";
+import PlaylistCard from "@/components/home/PlaylistCard";
+import ScrollStory from "@/components/home/ScrollStory";
+import WorkCarousel from "@/components/home/WorkCarousel";
+import WorkMarquee from "@/components/home/WorkMarquee";
+import LogoIsland from "@/experiences/logo/LogoIsland";
+import { recklessThin } from "@/lib/fonts";
+import type { Chapter, EducationItem, ExperienceItem, HomeContent, HomeLink, Profile, Project } from "@/content/types";
 
-/** The 16-point brand star. Each instance gets its own gradient id. */
-function GradientStar() {
-  const id = useId();
+/**
+ * The homepage as a story in three chapters: Design, Engineering and Human
+ * experience. This is a server component; only the small islands it
+ * renders (motion, the 3D logo, the carousel) ship JavaScript.
+ */
+
+const headerStyle = `${recklessThin.className} text-4xl sm:text-5xl lg:text-7xl text-wrap`;
+
+function CardHeading({ children }: { children: string }) {
   return (
-    <svg aria-hidden="true" width="141" height="176" viewBox="0 0 141 176" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path
-        d="M125.76 125.832L114.111 124.199L112.043 135.779L101.468 130.626L95.9224 141L87.4577 132.832L78.9777 140.984L73.4515 130.6L62.8673 135.733L60.8204 124.149L49.1681 125.76L50.801 114.111L39.2211 112.043L44.3739 101.468L34 95.9224L42.1683 87.4577L34.0158 78.9779L44.4001 73.4515L39.267 62.8674L50.8507 60.8204L49.2396 49.1683L60.8889 50.801L62.9575 39.2211L73.532 44.3739L79.0776 34L87.5423 42.1683L96.0223 34.0158L101.548 44.4001L112.133 39.2671L114.18 50.8508L125.832 49.2396L124.199 60.8889L135.779 62.9575L130.626 73.532L141 79.0776L132.832 87.5424L140.984 96.0223L130.6 101.548L135.733 112.133L124.149 114.18L125.76 125.832Z"
-        fill={`url(#${id})`}
-      />
-      <defs>
-        <linearGradient id={id} x1="34" y1="87.5" x2="141" y2="87.5" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7C3DFD" />
-          <stop offset="1" stopColor="#9A06CB" />
-        </linearGradient>
-      </defs>
-    </svg>
+    <h3 className="uppercase text-xl">
+      <TextGradient content={children} className="" />
+    </h3>
+  );
+}
+
+function ChapterLink({ link }: { link: HomeLink }) {
+  return (
+    <ActionButton
+      link={link.href}
+      name={link.label}
+      target={link.external && !link.href.startsWith("mailto:") ? "_blank" : undefined}
+      className="font-bold"
+    />
+  );
+}
+
+function EngineeringEvidence({ experience, education }: { experience: ExperienceItem[]; education: EducationItem[] }) {
+  return (
+    <div className="grid grid-cols-12 gap-5 text-xl">
+      <div className="col-span-12 lg:col-span-7 my-card bg-surface-soft p-5 px-6">
+        <CardHeading>Experience</CardHeading>
+        <ol className="mt-2">
+          {experience.map((exp) => (
+            <li key={`${exp.company}-${exp.period}`} className="border-b border-b-border last:border-b-0 grid grid-cols-12 gap-3 py-5">
+              <p className="col-span-4 text-muted-foreground text-base">{exp.period}</p>
+              <div className="col-span-8">
+                <p className="text-foreground">{exp.role}</p>
+                <p className="text-muted-foreground text-base">
+                  {exp.company} · {exp.arrangement}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="col-span-12 lg:col-span-5 my-card bg-surface-soft p-5 px-6 self-start">
+        <CardHeading>Education</CardHeading>
+        {education.map((edu) => (
+          <div key={edu.qualification} className="mt-5 grid grid-cols-12 gap-3">
+            <p className="col-span-4 text-muted-foreground text-base">{edu.period}</p>
+            <div className="col-span-8">
+              <p className="text-foreground">{edu.qualification}</p>
+              <p className="text-muted-foreground mb-4 text-base">{edu.institution}</p>
+              {edu.honours && <p className="text-sm">{edu.honours}</p>}
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function HumanEvidence({ profile }: { profile: Profile }) {
+  return (
+    <div className="grid grid-cols-12 gap-5 text-xl">
+      <figure className="col-span-12 lg:col-span-6 my-card bg-surface-soft p-5 px-6 flex flex-col justify-between gap-8">
+        <CardHeading>Motivation</CardHeading>
+        <blockquote className="text-foreground font-semibold text-2xl">
+          <p>&ldquo;{profile.motivation.quote}&rdquo;</p>
+        </blockquote>
+        <figcaption className="text-right">
+          <TextGradient content={`- ${profile.motivation.author}`} className="" />
+          <span className="block mt-2">
+            <span className="bg-surface rounded-full py-1 px-3 text-base">{profile.motivation.relation} 😅</span>
+          </span>
+        </figcaption>
+      </figure>
+      <div className="col-span-12 lg:col-span-6 my-card bg-surface-soft p-5 px-6">
+        <CardHeading>My playlist</CardHeading>
+        <div className="mt-5">
+          <PlaylistCard tracks={profile.playlist} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChapterSection({ chapter, children }: { chapter: Chapter; children: React.ReactNode }) {
+  const titleId = `${chapter.id}-title`;
+  return (
+    <section id={chapter.id} data-chapter aria-labelledby={titleId} className="scroll-mt-28 border-t border-border py-20 lg:py-32">
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 xl:gap-12">
+        <div className="xl:col-span-5 min-w-0">
+          <p
+            data-chapter-number
+            aria-hidden="true"
+            className={`${recklessThin.className} text-[6rem] lg:text-[9rem] leading-none text-transparent bg-gradient-to-r from-brand-soft-start to-brand-soft-end bg-clip-text`}
+          >
+            {chapter.number}
+          </p>
+          <p data-reveal className="mt-6 uppercase text-sm text-muted-foreground">
+            Chapter {chapter.number} · {chapter.question}
+          </p>
+          <h2 data-reveal id={titleId} className={`${headerStyle} mt-3`}>
+            {chapter.title}
+          </h2>
+          {chapter.body.map((paragraph) => (
+            <p data-reveal key={paragraph} className="mt-5 text-lg text-muted-foreground max-w-xl">
+              {paragraph}
+            </p>
+          ))}
+          {chapter.link && (
+            <div data-reveal className="mt-8">
+              <ChapterLink link={chapter.link} />
+            </div>
+          )}
+        </div>
+        <div className="xl:col-span-7 min-w-0">{children}</div>
+      </div>
+    </section>
   );
 }
 
 export default function HomeView({
+  home,
   profile,
   experience,
   education,
   previews,
 }: {
+  home: HomeContent;
   profile: Profile;
   experience: ExperienceItem[];
   education: EducationItem[];
   previews: Project[];
 }) {
-  const headerStyle = `${recklessThin.className} text-5xl lg:text-7xl text-wrap`;
-  const motionOK = useMotionOK();
-
-  const marqueeRef = useRef(null);
-  const isInView = useInView(marqueeRef, { once: true });
-
-  const FAST_SPEED = 10;
-  const SLOW_SPEED = 45;
-
-  const [duration, setDuration] = useState(FAST_SPEED);
-  const [loadCocoaAnim, setLoadCocoaAnim] = useState(false);
-
-  const [ref, { width }] = useMeasure();
-
-  const xTranslation = useMotionValue(0);
-
-  const [mustFinish, setMustFinish] = useState(false);
-  const [rerender, setRerender] = useState(false);
-
-  useEffect(() => {
-    // Reduced motion: the carousel stays still and scrolls by hand instead.
-    if (!motionOK || !width) return;
-    let controls;
-    const finalPosition = -width / 2 - 8;
-
-    if (mustFinish) {
-      controls = animate(xTranslation, [xTranslation.get(), finalPosition], {
-        ease: "linear",
-        duration: duration * (1 - xTranslation.get() / finalPosition),
-        onComplete: () => {
-          setMustFinish(false);
-          setRerender(!rerender);
-        },
-      });
-    } else {
-      controls = animate(xTranslation, [0, finalPosition], {
-        ease: "linear",
-        duration: duration,
-        repeat: Infinity,
-        repeatType: "loop",
-        repeatDelay: 0,
-      });
-    }
-
-    return controls.stop;
-  }, [xTranslation, width, duration, rerender, mustFinish, motionOK]);
+  const evidence: Record<string, React.ReactNode> = {
+    design: <DesignSamples />,
+    engineering: <EngineeringEvidence experience={experience} education={education} />,
+    "human-experience": <HumanEvidence profile={profile} />,
+  };
 
   return (
     <>
-      <div className="grid grid-cols-12">
-        <div className="col-span-12 lg:col-span-12 px-4 lg:px-20">
-          <div className="banner pt-5 pb-0 h-screen overflow-hidden">
-            <div className="grid grid-cols-12 h-full">
-              <div className="col-span-12 lg:col-span-5 relative h-full text-center lg:text-left pt-[11vh] lg:pt-[35vh]">
-                <TextFade
-                  direction="up"
-                  className="pt-0 pb-5 items-center space-y-0"
-                >
-                  <h1 className={headerStyle}>
-                    <span className="block">Web design &amp;</span>
-                    <span className="block">custom site</span>
-                    <span className="block">development</span>
-                  </h1>
-                  <div className="lg:text-left w-full uppercase mt-10 lg:mt-5">
-                    <TextFade direction="down">
-                      <p className="">Expert Software Engineer</p>
-                      <p className="">Helping You Build Beautiful And</p>
-                      <p className="">Scalable Website Experiences</p>
-                    </TextFade>
-                  </div>
-                </TextFade>
+      <ScrollStory />
 
-                <div className="lg:absolute lg:bottom-5 py-5 text-center lg:text-left">
-                  <p className="text-brand text-2xl">
-                    <TextGradient content="Hello, David Here!" className="" />
-                  </p>
-                  <BlurIn>
-                    <LiveTime timeZone={profile.timeZone} />
-                  </BlurIn>
+      {/* Hero */}
+      <section aria-labelledby="hero-title" className="px-4 lg:px-20">
+        <div className="banner pt-5 pb-0 h-screen overflow-hidden">
+          <div className="grid grid-cols-12 h-full">
+            <div className="col-span-12 lg:col-span-5 relative h-full text-center lg:text-left pt-[11vh] lg:pt-[30vh]">
+              <TextFade direction="up" className="pt-0 pb-5 items-center space-y-0">
+                <h1 id="hero-title" className={headerStyle}>
+                  {home.hero.lines.map((line) => (
+                    <span key={line} className="block">
+                      {line}{" "}
+                    </span>
+                  ))}
+                </h1>
+                <div className="w-full mt-8 lg:mt-6">
+                  <p className="text-lg lg:text-xl max-w-md mx-auto lg:mx-0">{home.hero.intro}</p>
+                  <p className="uppercase mt-4 text-sm text-muted-foreground">{home.hero.role}</p>
                 </div>
+              </TextFade>
+
+              <div className="lg:absolute lg:bottom-5 py-5 text-center lg:text-left">
+                <p className="text-brand text-2xl">
+                  <TextGradient content="Hello, David Here!" className="" />
+                </p>
+                <BlurIn>
+                  <LiveTime timeZone={profile.timeZone} />
+                </BlurIn>
               </div>
-              {/* <div className="col-span-1"></div> */}
-              <div className="col-span-12 lg:col-span-7 relative h-full">
+            </div>
+            <div className="col-span-12 lg:col-span-7 relative h-full">
                 <BlurIn>
                   <div className="group/headshot relative h-full w-full">
                     <Image
@@ -195,474 +255,97 @@ export default function HomeView({
                     </BlurIn>
                   </div>
                 </BlurIn>
-              </div>
-            </div>
-          </div>
-          <div className="pt-[4em] lg:pt-[8em] pb-[4em] px-[1em] lg:px-0">
-            <div className="flex flex-col-reverse lg:grid lg:grid-cols-12 gap-5">
-              <div className="col-span-12 lg:col-span-6 group/samples lg:grayscale hover:grayscale-0">
-                <div className="py-3 grid grid-cols-12 gap-3">
-                  <div className="col-span-12 lg:col-span-7">
-                    <div className="grid grid-cols-12 gap-3">
-                      <PopIn className="col-span-4 my-card p-4 w-full bg-surface flex justify-center">
-                        <Image
-                          className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="/ulani.webp"
-                          alt="Ulani Logo"
-                          width={91}
-                          height={96}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn className="col-span-4 my-card p-4 w-full bg-surface flex justify-center">
-                        <Image
-                          className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="/indigin.webp"
-                          alt="Indigin Group Logo"
-                          width={97}
-                          height={98}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn className="col-span-4 my-card p-4 w-full bg-surface flex justify-center">
-                        <Image
-                          className="transition ease-in-out duration-700 h-[2em] lg:h-[5em] w-auto"
-                          src="/dwellys.webp"
-                          alt="Dwellys Logo"
-                          width={60}
-                          height={90}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn
-                        className="col-span-12 relative my-card p-4 w-full bg-surface flex justify-center group/diba"
-                        onMouseEnter={() => setLoadCocoaAnim(true)}
-                        onTouchStart={() => setLoadCocoaAnim(true)}
-                      >
-                        <Image
-                          className="transition relative ease-in-out duration-700 w-full h-auto group-hover/diba:hidden group-hover/diba:opacity-0"
-                          src="/diba_foods.webp"
-                          alt="Diba Foods Website"
-                          width={640}
-                          height={384}
-                          unoptimized
-                        />
-                        <div className="rounded-xl overflow-hidden transition relative ease-in-out duration-700 w-full h-auto opacity-0 group-hover/diba:block group-hover/diba:opacity-100">
-                          {loadCocoaAnim && (
-                            <>
-                              <Image
-                                className="transition absolute ease-in-out duration-700 w-full h-full top-1 left-0"
-                                src="/cocoa-fall-anim.webp"
-                                alt="Diba Foods cocoa animation"
-                                width={400}
-                                height={225}
-                                unoptimized
-                              />
-                              <Image
-                                className="w-full h-auto relative"
-                                src="/cocoa-fall.webp"
-                                alt="Diba Foods Website"
-                                width={600}
-                                height={359}
-                                unoptimized
-                              />
-                            </>
-                          )}
-                        </div>
-                      </PopIn>
-                      <PopIn className="group/item col-span-12 lg:col-span-8 h-auto lg:h-[18em] overflow-hidden my-card px-10 w-full bg-surface flex flex-col justify-center gap-1">
-                        <Image
-                          className="transition ease-in-out duration-300 w-full group-hover/item:-translate-y-5"
-                          src="/indigin-website-snippet1.webp"
-                          alt="Indigin Website Snippet 1"
-                          width={800}
-                          height={403}
-                          unoptimized
-                        />
-                        <Image
-                          className="transition ease-in-out duration-300 w-full group-hover/item:scale-130"
-                          src="/indigin-website-banner.webp"
-                          alt="Indigin Website Banner"
-                          width={800}
-                          height={514}
-                          unoptimized
-                        />
-                        <Image
-                          className="transition ease-in-out duration-300 w-full group-hover/item:translate-y-5"
-                          src="/indigin-website-snippet2.webp"
-                          alt="Indigin Website Snippet 2"
-                          width={800}
-                          height={361}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn className="col-span-12 lg:col-span-4 my-card p-6 w-full bg-surface flex flex-col justify-center items-center">
-                        <p className="uppercase text-sm text-muted-foreground text-center">
-                          <span>Full Projects Below</span>
-                          <svg
-                            className="animate-bounce mt-3 mx-auto"
-                            width="33"
-                            height="32"
-                            viewBox="0 0 33 32"
-                            fill="none"
-                            xmlns="http://www.w3.org/2000/svg"
-                          >
-                            <mask
-                              id="mask0_353_2625"
-                              style={{ maskType: "luminance" }}
-                              maskUnits="userSpaceOnUse"
-                              x="0"
-                              y="0"
-                              width="33"
-                              height="32"
-                            >
-                              <path
-                                d="M32.0684 0H0.0683594V32H32.0684V0Z"
-                                fill="currentColor"
-                              />
-                            </mask>
-                            <g mask="url(#mask0_353_2625)">
-                              <g opacity="0.228527">
-                                <path
-                                  d="M12.8662 10.9609L16.0859 13.3609L19.2709 10.9609"
-                                  stroke="white"
-                                  strokeWidth="1.2268"
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                />
-                              </g>
-                            </g>
-                          </svg>
-                        </p>
-                      </PopIn>
-                    </div>
-                  </div>
-                  <div className="col-span-12 lg:col-span-5">
-                    <div className="grid gap-3">
-                      <PopIn className="my-card w-full h-[14em] overflow-hidden bg-surface">
-                        <Image
-                          className="transition ease-in-out duration-700 w-full h-auto rounded-tl-xl ml-auto transform translate-x-5 translate-y-5 hover:-translate-y-80"
-                          src="/ulani_homepage.webp"
-                          alt="Ulani Website"
-                          width={480}
-                          height={1651}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn className="my-card w-full h-[10em] overflow-hidden bg-surface group-hover/samples:bg-[#6E25DB]">
-                        <Image
-                          className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform translate-y-2 hover:-translate-y-60"
-                          src="/hoot.webp"
-                          alt="Hoot Website Page"
-                          width={480}
-                          height={876}
-                          unoptimized
-                        />
-                      </PopIn>
-                      <PopIn className="my-card w-full h-[18em] relative overflow-hidden bg-surface group-hover/samples:bg-[#0261D4] group/splitScroll">
-                        <div className="absolute left-5 top-2 overflow-hidden h-[9em] w-full">
-                          <Image
-                            className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform translate-y-2 group-hover/splitScroll:-translate-y-60"
-                            src="/dwellys-website-snippet.webp"
-                            alt="Dwellys Website Snippet"
-                            width={480}
-                            height={1297}
-                            unoptimized
-                          />
-                        </div>
-                        <div className="absolute right-5 bottom-2 overflow-hidden h-[9em] w-full">
-                          <Image
-                            className="transition ease-in-out px-8 duration-500 w-full h-auto rounded-xl transform -translate-y-90 group-hover/splitScroll:-translate-y-40"
-                            src="/dwellys-website-snippet.webp"
-                            alt="Dwellys Website Snippet"
-                            width={480}
-                            height={1297}
-                            unoptimized
-                          />
-                        </div>
-                      </PopIn>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="col-span-12 lg:col-span-6">
-                <div className="hidden lg:flex h-full items-center py-5 pl-5">
-                  <TextFade
-                    direction="up"
-                    className="pt-0 pb-5 items-center space-y-0"
-                  >
-                    <h2 className={headerStyle}>
-                      <span className="block">I am a Ghanaian</span>
-                      <span className="block">Software Engineer who</span>
-                      <span className="block">crafts solutions to the</span>
-                      <span className="block">very detailed end.</span>
-                    </h2>
-                    <div className="lg:text-left w-full uppercase mt-10">
-                      <TextFade direction="down">
-                        <p className="">Helping you build beautiful and</p>
-                        <p className="">Scalable website experiences</p>
-                      </TextFade>
-                    </div>
-                  </TextFade>
-                </div>
-                <div className="flex lg:hidden h-full items-center py-5 pl-5">
-                  <TextFade
-                    direction="up"
-                    className="pt-0 pb-5 items-center space-y-0"
-                  >
-                    <h2 className={headerStyle}>
-                      I am a Ghanaian Software Engineer who crafts solutions to
-                      the very detailed end.
-                    </h2>
-                    <div className="lg:text-left w-full uppercase mt-10">
-                      <TextFade direction="down">
-                        <p className="">Helping you build beautiful and</p>
-                        <p className="">Scalable website experiences</p>
-                      </TextFade>
-                    </div>
-                  </TextFade>
-                </div>
-              </div>
-            </div>
-            <div className="pt-[8em] w-full"></div>
-            <div className="section-name-pill py-2 px-6 mb-8 rounded-full">
-              <h2 className="text-lg font-extrabold uppercase">About me</h2>
-            </div>
-            <div className="pt-[1em] w-full"></div>
-            <div className="grid grid-cols-12 gap-5 text-xl mt-5">
-              <div className="col-span-12 lg:col-span-8 grid grid-cols-12 gap-5">
-                <BlurIn className="col-span-12 lg:col-span-6 relative my-card p-5 px-6 bg-surface-soft">
-                  <p>
-                    I&apos;m a{" "}
-                    <TextGradient
-                      content={"selectively skilled"}
-                      className={""}
-                    />{" "}
-                    software engineer with strong focus on crafting digital
-                    solutions and seamless user experiences
-                  </p>
-                  <div className="py-3"></div>
-                  <a
-                    href={profile.cvPath}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="my-card py-1 px-4 flex space-x-2 max-w-max items-center rounded-full bg-surface text-base"
-                  >
-                    <svg
-                      aria-hidden="true"
-                      width="19"
-                      height="19"
-                      viewBox="0 0 19 19"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path
-                        d="M9.49996 12.6666L5.54163 8.70829L6.64996 7.56038L8.70829 9.61871V3.16663H10.2916V9.61871L12.35 7.56038L13.4583 8.70829L9.49996 12.6666ZM4.74996 15.8333C4.31454 15.8333 3.94193 15.6784 3.63213 15.3686C3.32232 15.0588 3.16715 14.6859 3.16663 14.25V11.875H4.74996V14.25H14.25V11.875H15.8333V14.25C15.8333 14.6854 15.6784 15.0582 15.3686 15.3686C15.0588 15.6789 14.6859 15.8338 14.25 15.8333H4.74996Z"
-                        fill="currentColor"
-                      />
-                    </svg>
-                    <span>Resume</span>
-                  </a>
-                </BlurIn>
-                <BlurIn className="col-span-12 lg:col-span-6 relative my-card p-5 px-6 bg-surface-soft">
-                  <p className="uppercase">
-                    <TextGradient content={"Education"} className={""} />
-                  </p>
-                  <div className="py-3"></div>
-                  {education.map((edu) => (
-                    <div key={edu.qualification} className="grid grid-cols-12 gap-3">
-                      <div className="col-span-4">
-                        <p className="text-muted-foreground text-base">{edu.period}</p>
-                      </div>
-                      <div className="col-span-8">
-                        <p className="text-foreground">{edu.qualification}</p>
-                        <p className="text-muted-foreground mb-4 text-base">{edu.institution}</p>
-                        {edu.honours && <p className="text-sm">{edu.honours}</p>}
-                      </div>
-                    </div>
-                  ))}
-                </BlurIn>
-                <BlurIn className="col-span-12 lg:col-span-6 relative my-card p-5 px-6 bg-surface-soft">
-                  <p className="uppercase">
-                    <TextGradient content={"My playlist"} className={""} />
-                  </p>
-                  <div className="py-2"></div>
-                  {profile.playlist.map((track, i) => (
-                    <iframe
-                      key={track}
-                      title={`Spotify track ${i + 1} from David's playlist`}
-                      style={{ borderRadius: "12px", marginBottom: "8px" }}
-                      src={`https://open.spotify.com/embed/track/${track}?utm_source=generator`}
-                      width="100%"
-                      height="80"
-                      allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                      loading="lazy"
-                    ></iframe>
-                  ))}
-                </BlurIn>
-                <BlurIn className="col-span-12 lg:col-span-6 relative my-card p-5 px-6 bg-surface-soft flex flex-col justify-between">
-                  <p className="uppercase">
-                    <TextGradient content={"motivation"} className={""} />
-                  </p>
-                  <div className="">
-                    <p className="text-foreground mb-4 font-semibold">
-                      {profile.motivation.quote}
-                    </p>
-                    <div className="py-2"></div>
-                    <div className="flex flex-row justify-between">
-                      <svg
-                        aria-hidden="true"
-                        className="text-surface"
-                        width="30"
-                        height="30"
-                        viewBox="0 0 30 30"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                      >
-                        <path
-                          d="M20 30C23.1755 30 25.6627 29.1227 27.3927 27.3927C29.1227 25.6627 30 23.1755 30 20L30 1.09278e-06L17.5 0L17.5 20H25C25 21.8012 24.6155 23.0989 23.8573 23.8573C23.0989 24.6155 21.8012 25 20 25"
-                          fill="currentColor"
-                        />
-                        <path
-                          d="M2.5 30C5.67547 30 8.16273 29.1227 9.89273 27.3927C11.6227 25.6627 12.5 23.1755 12.5 20L12.5 1.09278e-06L1.74846e-06 0L0 20H7.5C7.5 21.8012 7.11547 23.0989 6.35726 23.8573C5.5989 24.6155 4.30125 25 2.5 25"
-                          fill="currentColor"
-                        />
-                      </svg>
-                      <div className="flex flex-col">
-                        <p className="text-right">
-                          <TextGradient
-                            content={`- ${profile.motivation.author}`}
-                            className=""
-                          />
-                        </p>
-                        <p className="text-right mt-1">
-                          <span className="bg-surface rounded-full py-1 px-3 text-base">
-                            {profile.motivation.relation} 😅
-                          </span>
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                </BlurIn>
-              </div>
-              <BlurIn className="col-span-12 lg:col-span-4 relative my-card bg-surface-soft p-5 px-6">
-                <p className="uppercase">
-                  <TextGradient content={"Experience"} className={""} />
-                </p>
-                <div className="py-1"></div>
-                <div className="lg:h-[19em] overflow-auto" tabIndex={0} aria-label="Work experience">
-                  {experience.map((exp) => (
-                    <BlurIn key={`${exp.company}-${exp.period}`}>
-                      <div
-                        className={`border-b border-b-border grid grid-cols-12 gap-3 py-5`}
-                      >
-                        <div className="col-span-4">
-                          <p className="text-muted-foreground text-base">
-                            {exp.period}
-                          </p>
-                        </div>
-                        <div className="col-span-8">
-                          <p className="text-foreground">{exp.role}</p>
-                          <p className="text-muted-foreground text-base">
-                            {exp.company} - {exp.arrangement}
-                          </p>
-                        </div>
-                      </div>
-                    </BlurIn>
-                  ))}
-                </div>
-              </BlurIn>
-            </div>
-            <div className="text-right w-full justify-end pt-10 flex">
-              <ActionButton
-                link="/about"
-                name="More about myself"
-                target="_top"
-                className={"font-bold"}
-              />
             </div>
           </div>
         </div>
-        <div className="col-span-12 overflow-hidden" ref={marqueeRef}>
-            <motion.div
-              initial={{ opacity: 0, x: 400 }}
-              animate={isInView ? { x: 0, opacity: 1 } : {}}
-              transition={{ ease: "easeInOut", duration: 0.8 }}
-              key={"marquee1"}
-            >
-              <h2 className="sr-only">Select work</h2>
-              <div className="relative w-screen h-[10em] lg:h-[20em] overflow-hidden mt-8">
-                <Marquee
-                  initialValue={0}
-                  directionValue={-2000}
-                  durationVal={30}
-                >
-                  <BlockSectionText className="">
-                    <p
-                      aria-hidden="true"
-                      className={`${figtreeBoldClass} uppercase text-[12vw] flex flex-row gap-10 items-center`}
-                    >
-                      Select
-                      <span className={`${figtreeBoldItalic.className}`}>
-                        Work
-                      </span>
-                      <GradientStar />
-                      <span className="text-ghost">Select</span>
-                      <span
-                        className={`${figtreeBoldItalic.className} text-ghost`}
-                      >
-                        Work
-                      </span>
-                      <GradientStar />
-                      Select
-                      <span className={`${figtreeBoldItalic.className}`}>
-                        Work
-                      </span>
-                      <GradientStar />
-                      <span className="text-ghost">Select</span>
-                      <span
-                        className={`${figtreeBoldItalic.className} text-ghost`}
-                      >
-                        Work
-                      </span>
-                      <GradientStar />
-                    </p>
-                  </BlockSectionText>
-                </Marquee>
-              </div>
-            </motion.div>
-            <motion.div
-              initial={{ opacity: 0, x: 500 }}
-              animate={isInView ? { x: 0, opacity: 1 } : {}}
-              transition={{ ease: "easeInOut", duration: 0.8 }}
-              key={"marquee2"}
-            >
-              <div className={`relative w-screen h-[25em] mt-8 ${motionOK ? "overflow-x-hidden" : "overflow-x-auto"}`}>
-                <motion.div
-                  ref={ref}
-                  onHoverStart={() => {
-                    setMustFinish(true);
-                    setDuration(SLOW_SPEED);
-                  }}
-                  onHoverEnd={() => {
-                    setMustFinish(true);
-                    setDuration(FAST_SPEED);
-                  }}
-                  style={{ x: xTranslation }}
-                  className={`${figtreeBoldClass} ${motionOK ? "absolute" : "relative w-max"} gap-4 left-0 flex`}
-                >
-                  {[...previews, ...(motionOK ? previews : [])].map((project, index) => (
-                    <ProjectPreviewCard
-                      key={`${project.slug}-${index}`}
-                      project={project}
-                      tabbable={index < previews.length}
-                    />
-                  ))}
-                </motion.div>
-              </div>
-            </motion.div>
+      </section>
+
+      {/* Where the three chapters meet, with the 3D mark */}
+      <section aria-labelledby="intersection-title" className="px-4 lg:px-20 py-24 lg:py-40">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <LogoIsland className="lg:col-span-6 aspect-square w-full max-w-[34em] mx-auto min-w-0" />
+          <div className="lg:col-span-6 min-w-0">
+            <p className="section-name-pill inline-block py-2 px-6 rounded-full text-sm font-extrabold uppercase">The Devedem idea</p>
+            <h2 id="intersection-title" className={`${headerStyle} mt-8`}>
+              {home.intersection.title}
+            </h2>
+            <p className="mt-6 text-lg text-muted-foreground max-w-xl">{home.intersection.body}</p>
+            <ol className="mt-10 border-t border-border">
+              {home.chapters.map((c) => (
+                <li key={c.id} className="border-b border-border">
+                  <a href={`#${c.id}`} className="group flex items-baseline gap-5 py-4 text-2xl lg:text-3xl">
+                    <span className="text-sm tabular-nums text-muted-foreground">{c.number}</span>
+                    <span className="transition group-hover:translate-x-2">{c.title}</span>
+                    <span className="ml-auto hidden sm:inline text-sm uppercase text-muted-foreground">{c.question}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* The three chapters */}
+      <div className="px-4 lg:px-20 lg:grid lg:grid-cols-12 lg:gap-8">
+        <aside className="hidden lg:block lg:col-span-2">
+          <div className="sticky top-36 pt-24">
+            <ChapterNav chapters={home.chapters.map(({ id, number, title }) => ({ id, number, title }))} />
+          </div>
+        </aside>
+        <div className="lg:col-span-10">
+          {home.chapters.map((chapter) => (
+            <ChapterSection key={chapter.id} chapter={chapter}>
+              {evidence[chapter.id]}
+            </ChapterSection>
+          ))}
         </div>
       </div>
+
+      {/* Selected work */}
+      <section aria-labelledby="work-title" className="pt-12 pb-10">
+        <h2 id="work-title" className="sr-only">
+          Selected work
+        </h2>
+        <WorkMarquee />
+        <div className="mt-6">
+          <WorkCarousel projects={previews} labelledBy="work-title" />
+        </div>
+      </section>
+
+      {/* Paths for each kind of visitor */}
+      <section aria-labelledby="audiences-title" className="px-4 lg:px-20 py-24 lg:py-32">
+        <h2 id="audiences-title" className={headerStyle}>
+          {home.audiences.title}
+        </h2>
+        <p className="mt-5 text-lg text-muted-foreground max-w-xl">{home.audiences.intro}</p>
+        <ul className="mt-12 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+          {home.audiences.items.map((a) => (
+            <li key={a.id} className="my-card bg-surface-soft p-6 flex flex-col">
+              <h3 className="text-2xl">{a.title}</h3>
+              <p className="mt-3 text-muted-foreground grow">{a.body}</p>
+              <ul className="mt-6 flex flex-col gap-2">
+                {a.links.map((l) => {
+                  const newTab = l.external && !l.href.startsWith("mailto:");
+                  return (
+                    <li key={l.href + l.label}>
+                      <a
+                        href={l.href}
+                        target={newTab ? "_blank" : undefined}
+                        rel={newTab ? "noopener noreferrer" : undefined}
+                        className="group inline-flex items-center gap-2 uppercase text-sm font-bold"
+                      >
+                        <span className="h-2 w-2 rounded-full bg-gradient-to-r from-brand to-brand-end" aria-hidden="true" />
+                        <span className="underline-offset-4 group-hover:underline">{l.label}</span>
+                        {newTab && <span className="sr-only"> (opens in a new tab)</span>}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
     </>
   );
 }
