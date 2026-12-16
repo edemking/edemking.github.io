@@ -1,84 +1,39 @@
-import { motion, useAnimation } from "framer-motion";
+'use client';
 
+import { motion } from "framer-motion";
 import * as React from 'react';
+import { useMotionOK } from '@/components/providers/MotionProvider';
 
-const Marquee = (
-    { children,
-        hoverPause = false,
-        initialValue = 0,
-        directionValue = 2000,
-        durationVal = 20,
-    }:
-        {
-            children: React.JSX.Element,
-            direction?: string,
-            hoverPause?: boolean,
-            initialValue?: number,
-            directionValue?: number,
-            durationVal?: number,
-        }) => {
-    const variantX = [initialValue, directionValue];
+/**
+ * Endless horizontal scroll of its children, from `initialValue` to
+ * `directionValue` (px) over `durationVal` seconds. Holds still for
+ * reduced-motion visitors.
+ */
+const Marquee = ({
+    children,
+    initialValue = 0,
+    directionValue = 2000,
+    durationVal = 20,
+}: {
+    children: React.JSX.Element,
+    initialValue?: number,
+    directionValue?: number,
+    durationVal?: number,
+}) => {
+    const motionOK = useMotionOK();
 
-    const ref = React.useRef(null);
-
-    const hoverDisabled = {
-        rest: {
-            x: initialValue,
-        },
-        animate: {
-            x: directionValue,
-            transition: {
-                duration: 20,
-                ease: "linear",
-                repeat: Infinity,
-                repeatType: "loop" as const,
-                delay: .5,
-            },
-        },
-    };
-
-    const hoverEnabled = {
-        rest: {
-            x: initialValue,
-        },
-        animate: {
-            x: directionValue,
-            transition: {
-                duration: 20,
-                ease: "linear",
-                repeat: Infinity,
-                repeatType: "loop" as const,
-                delay: .5,
-            },
-        },
-        hover: {
-            transition: {
-                duration: 0,
-            },
-        },
-    };
-
-    const controls = useAnimation();
-
-    React.useEffect(() => {
-        controls.start({
-            x: variantX,
-            transition: {
+    return (
+        <motion.div
+            className="absolute whitespace-nowrap"
+            initial={{ x: initialValue }}
+            animate={motionOK ? { x: [initialValue, directionValue] } : { x: initialValue }}
+            transition={motionOK ? {
                 duration: durationVal,
                 ease: "linear",
                 repeat: Infinity,
                 repeatType: "loop",
                 delay: .5,
-            },
-        });
-    }, [controls, variantX]);
-
-    return (
-        <motion.div
-            ref={ref}
-            className="absolute whitespace-nowrap"
-            animate="animate"
-            variants={hoverPause ? hoverEnabled : hoverDisabled}
+            } : { duration: 0 }}
         >
             {children}
         </motion.div>

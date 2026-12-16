@@ -1,56 +1,74 @@
-import type { Metadata } from "next";
-import NavbarNav from "@/components/main/NavbarNav";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import localFont from 'next/font/local'
-
-import { ReactLenis } from '@/utils/lenis'
+import NavbarNav from "@/components/main/NavbarNav";
 import FooterNav from "@/components/main/FooterNav";
+import MotionProvider from "@/components/providers/MotionProvider";
+import SmoothScroll from "@/components/providers/SmoothScroll";
+import JsonLd from "@/components/seo/JsonLd";
+import { figtreeBold, suisseIntl } from "@/lib/fonts";
+import { themeInitScript } from "@/lib/theme";
+import { ogImage, personSchema, websiteSchema } from "@/lib/seo";
+import { getProfile, getSite } from "@/lib/content";
 
-// import MagicCursor from "@/components/main/MagicCursor";
+export async function generateMetadata(): Promise<Metadata> {
+  const site = await getSite();
+  return {
+    metadataBase: new URL(site.url),
+    title: { default: site.title, template: `%s | ${site.name}` },
+    description: site.description,
+    applicationName: site.name,
+    authors: [{ name: "David Edem Ndanu", url: site.url }],
+    creator: "David Edem Ndanu",
+    alternates: { canonical: "/" },
+    openGraph: {
+      type: "website",
+      siteName: site.name,
+      locale: site.locale,
+      url: "/",
+      title: site.title,
+      description: site.description,
+      images: [ogImage],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: site.title,
+      description: site.description,
+      images: [ogImage.url],
+    },
+    robots: { index: true, follow: true },
+  };
+}
 
-const suisseIntl = localFont({
-  src: './fonts/Suisse-Intl-normal-300-100.woff2',
-  display: 'swap',
-})
-const figtreeBold = localFont({
-  src: './fonts/figtree/Figtree-Bold.woff2',
-  display: 'swap',
-  variable: '--font-figtree-bold',
-})
-
-export const metadata: Metadata = {
-  title: "Devedem",
-  description: "Web Design & Custom Software Development",
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f7f6f9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+  ],
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-
-  // const myFont = `${sfProDisplay.variable}`
-  const footerFont = `${figtreeBold.className}`
-
-  const lenisOptions = {
-    lerp: 0.1,
-    duration: 2.5,
-    smoothTouch: false, //smooth scroll for touch devices
-    smooth: true,
-  };
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const [site, profile] = await Promise.all([getSite(), getProfile()]);
+  const navFont = figtreeBold.className;
 
   return (
-    <html lang="en">
-      <ReactLenis root options={lenisOptions}>
-        {/* <MagicCursor /> */}
-        <body
-          className={`${suisseIntl.className} ${figtreeBold.variable} antialiased`}
-        >
-          <NavbarNav parsedClass={footerFont} />
-          {children}
-          <FooterNav parsedClass={footerFont} />
-        </body>
-      </ReactLenis>
+    // The theme class is set by themeInitScript before React hydrates.
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <JsonLd data={[personSchema(), websiteSchema()]} />
+      </head>
+      <body className={`${suisseIntl.className} ${suisseIntl.variable} ${figtreeBold.variable} antialiased`}>
+        <a href="#main" className="skip-link">
+          Skip to content
+        </a>
+        <MotionProvider>
+          <SmoothScroll>
+            <NavbarNav parsedClass={navFont} />
+            <main id="main">{children}</main>
+            <FooterNav parsedClass={navFont} profile={profile} credits={site.credits} />
+          </SmoothScroll>
+        </MotionProvider>
+      </body>
     </html>
   );
 }

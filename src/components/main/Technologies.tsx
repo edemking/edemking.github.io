@@ -3,6 +3,7 @@
 import { motion, useInView, AnimatePresence, animate, useMotionValue } from 'framer-motion';
 import React, { useEffect } from 'react';
 import useMeasure from "react-use-measure";
+import { useMotionOK } from '@/components/providers/MotionProvider';
 
 const Technologies: React.FC = () => {
 
@@ -14,13 +15,11 @@ const Technologies: React.FC = () => {
     const xTranslation = useMotionValue(0);
 
     const [ref, { width }] = useMeasure();
+    const motionOK = useMotionOK();
 
     useEffect(() => {
+        if (!motionOK || !width) return;
         const finalPosition = -width / 6 - 8;
-        console.log(ref)
-
-        console.log(width)
-
         const controls = animate(xTranslation, [0, finalPosition], {
             ease: 'linear',
             duration: 15,
@@ -30,7 +29,7 @@ const Technologies: React.FC = () => {
         });
 
         return controls.stop;
-    }, [xTranslation, width]);
+    }, [xTranslation, width, motionOK]);
 
     const stacks = [
         {
@@ -569,10 +568,9 @@ const Technologies: React.FC = () => {
                     key={'marquee3'}
                     className='lg:hidden'
                 >
-                    <div className="relative w-full h-[5em] overflow-x-hidden mt-8">
+                    <div ref={marqueeRef} className="relative w-full h-[5em] overflow-x-hidden mt-8">
                         <motion.div
-                            ref={marqueeRef}
-                            style={{ x: xTranslation }} className={`absolute gap-4 left-0 flex`}>
+                            ref={ref} style={{ x: xTranslation }} className={`absolute gap-4 left-0 flex`}>
                             {
                                 [...stacks, ...stacks].map((stack, index) => (
                                     <span key={index}>{stack.icon}</span>
