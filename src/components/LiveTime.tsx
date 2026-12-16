@@ -2,22 +2,29 @@
 
 import React, { useEffect, useState } from 'react';
 
-const LiveTime: React.FC = () => {
+const format = (timeZone: string) =>
+  new Date().toLocaleTimeString("en-US", { timeZone, hour: '2-digit', minute: '2-digit' });
+
+/** Current local time in Accra. Shows hours and minutes, so it ticks once a minute. */
+const LiveTime = ({ timeZone = "Africa/Accra", label = "GMT | GHANA" }: { timeZone?: string, label?: string }) => {
   const [time, setTime] = useState<string>("");
 
   useEffect(() => {
-    const updateTime = () => {
-      const accraTime = new Date().toLocaleTimeString("en-US", { timeZone: "Africa/Accra", hour: '2-digit', minute: '2-digit' });
-      setTime(accraTime);
+    const update = () => setTime(format(timeZone));
+    update();
+    // Align to the next minute boundary, then tick every minute.
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const timeout = setTimeout(() => {
+      update();
+      interval = setInterval(update, 60_000);
+    }, 60_000 - (Date.now() % 60_000));
+    return () => {
+      clearTimeout(timeout);
+      if (interval) clearInterval(interval);
     };
+  }, [timeZone]);
 
-    updateTime();
-    const intervalId = setInterval(updateTime, 1000);
-
-    return () => clearInterval(intervalId);
-  }, []);
-
-  return <div className="live-time">{time} GMT | GHANA</div>;
+  return <div className="live-time" suppressHydrationWarning>{time} {label}</div>;
 };
 
 export default LiveTime;

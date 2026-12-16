@@ -1,0 +1,66 @@
+import type { Project } from "./types";
+
+/** Client websites. Order here is the order on the site. */
+export const projects: Project[] = [
+  {
+    slug: "diba-delight",
+    title: "Diba Delight",
+    summary: "Chocolate website & e-commerce",
+    category: "Web Design",
+    url: "https://foods.wearediba.com",
+    image: { src: "/img/diba-chocolate-website.webp", alt: "Diba Delight chocolate website homepage", width: 1484, height: 727 },
+    preview: { src: "/previews/diba_foods.webp", background: "#6E5039" },
+    featured: true,
+  },
+  {
+    slug: "gb-hub-africa",
+    title: "GB Hub Africa",
+    summary: "Website",
+    category: "Web Design",
+    url: "https://gb-hub-africa.vercel.app",
+    image: { src: "/img/gb-hub-africa-website.webp", alt: "GB Hub Africa website homepage", width: 1920, height: 1105 },
+  },
+  {
+    slug: "top-star-shipping",
+    title: "Top Star Shipping",
+    summary: "Shipping Company Website",
+    category: "Web Design",
+    url: "https://topstarshippingweb.vercel.app",
+    image: { src: "/img/top-star-shipping-website.webp", alt: "Top Star Shipping website homepage", width: 1920, height: 1104 },
+  },
+  {
+    slug: "ulani",
+    title: "Ulani",
+    summary: "Art Group Website",
+    category: "Web Design",
+    url: "https://ulani-website.vercel.app",
+    image: { src: "/img/ulani-website.webp", alt: "Ulani Art Group website homepage", width: 678, height: 384 },
+    preview: { src: "/previews/ulani.webp", background: "#262526" },
+  },
+  {
+    slug: "alfield-engineering",
+    title: "Alfield Engineering",
+    summary: "Engineering Company Website",
+    category: "Web Design",
+    url: "https://alfieldeng.com",
+    image: { src: "/img/alfield-website.webp", alt: "Alfield Engineering website homepage", width: 688, height: 392 },
+  },
+  {
+    slug: "governor",
+    title: "Governor",
+    summary: "Portfolio Website",
+    category: "Web Design",
+    url: "https://degovernor.com",
+    image: { src: "/img/governor-website.webp", alt: "Governor Elias Okorno portfolio website homepage", width: 668, height: 374 },
+    preview: { src: "/previews/governor.webp", background: "#242A28" },
+  },
+  {
+    slug: "indigin",
+    title: "Indigin",
+    summary: "Real Estate Group Website",
+    category: "Web Design",
+    url: "https://indigin.com.gh",
+    image: { src: "/img/indigin-website.webp", alt: "Indigin Group real estate website homepage", width: 678, height: 385 },
+    preview: { src: "/previews/indigin.webp", background: "#113056" },
+  },
+];

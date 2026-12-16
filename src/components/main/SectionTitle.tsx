@@ -8,10 +8,12 @@ const SectionTitle = ({
     content,
     className,
     showPoint = true,
+    as = 'h2',
 }: {
     content: string,
     className?: string,
-    showPoint?: boolean
+    showPoint?: boolean,
+    as?: 'h1' | 'h2' | 'h3',
 }) => {
 
     const ref = React.useRef(null);
@@ -29,12 +31,10 @@ const SectionTitle = ({
                             duration: 0.7, delay: 0.7, type: 'spring', bounce: 0.7,
                         }}
                         exit={{ y: 50, opacity: 0 }}
+                        aria-hidden="true"
                         className="title-gradient-circle"></motion.span>
                 }
-                {/* <TextFade direction="up">
-                    <h1 className={className}>{content}</h1>
-                </TextFade> */}
-                <TypingEffect text={content} className={`${className}`} />
+                <TypingEffect text={content} className={`${className}`} as={as} />
             </span>
         </>
     )

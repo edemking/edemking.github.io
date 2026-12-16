@@ -9,10 +9,12 @@ export const TextGradient = ({ content, className }: { content: string, classNam
         <AnimatePresence>
             <span
                 ref={ref}
-                className={className + 'text-semibold text-transparent bg-gradient-to-r from-[#8b51fe] to-[#c321f9] bg-clip-text'}
+                aria-label={content}
+                className={`${className} text-transparent bg-gradient-to-r from-brand-soft-start to-brand-soft-end bg-clip-text`}
             >
                 {content.split('').map((letter, index) => (
                     <motion.span
+                        aria-hidden="true"
                         key={index}
                         initial={{ y: 10, opacity: 0, scale: 0 }}
                         animate={isInView ? { y: 0, opacity: 1, scale: 1 } : {}}
