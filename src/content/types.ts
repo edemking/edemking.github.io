@@ -69,3 +69,35 @@ export type SiteConfig = {
   locale: string;
   credits: Credit[];
 };
+
+export type HomeLink = {
+  label: string;
+  href: string;
+  /** True for links that leave devedem.com or open a file. */
+  external?: boolean;
+};
+
+export type Chapter = {
+  /** Used as the section's anchor, e.g. /#design. */
+  id: string;
+  number: string;
+  title: string;
+  /** The question the chapter answers, shown above the title. */
+  question: string;
+  body: string[];
+  link?: HomeLink;
+};
+
+export type Audience = {
+  id: string;
+  title: string;
+  body: string;
+  links: HomeLink[];
+};
+
+export type HomeContent = {
+  hero: { lines: string[]; intro: string; role: string };
+  intersection: { title: string; body: string };
+  chapters: Chapter[];
+  audiences: { title: string; intro: string; items: Audience[] };
+};
