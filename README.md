@@ -21,6 +21,9 @@ All site content lives in `src/content/`. Edit a file, commit, and the site rebu
 | `src/content/experience.ts` | Work history and education |
 | `src/content/projects.ts` | Client websites (order here = order on the site) |
 | `src/content/home.ts` | Homepage copy: hero, the three chapters, and the paths for each kind of visitor |
+| `src/content/dev-notes.ts` | Developer Mode notes (also listed in full at `/how-its-built`) |
+| `src/content/case-studies/` | Case studies: `registry.ts` for facts and approval, one `.mdx` file per study |
+| `src/content/demo-data/` | Invented data for the case-study simulators |
 
 Pages never import these files directly. They read them through `src/lib/content.ts`, so content can later come from a Laravel API by changing that one module.
 
@@ -52,6 +55,20 @@ This writes `public/img/<name>.webp` (max 1920 px wide) and prints the dimension
 - Rendering stops off-screen, and the logo returns to the poster if it runs below 30 fps.
 - Test it on a device at `/playground/logo`: it shows the mode, frame rate and pixel ratio. The page is kept out of search results until the Playground launches.
 
+## Experience Mode and Developer Mode
+
+The `</>` switch in the header turns on Developer Mode. It is saved in `localStorage` and set on `<html data-mode>` before paint. Place a note anywhere with `<DevNote id="…" />` and write it in `src/content/dev-notes.ts`. Notes load as a separate chunk only in Developer Mode, and `/how-its-built` lists them all as plain text. A note may only describe what the linked code really does.
+
+## Case studies
+
+Case studies are drafts until the client approves them in writing:
+
+1. Write or edit the study in `src/content/case-studies/<slug>.mdx`. Put `<Simulator />` where the demo should appear.
+2. Preview drafts locally: `SHOW_DRAFTS=1 npm run dev`, then open `/work/<slug>`.
+3. To publish, fill in `approval` (who approved, the date, where the written approval is kept) and `role` in `registry.ts`. Only then is the page built, listed at `/work`, and added to the sitemap and `llms.txt`.
+
+Never set `SHOW_DRAFTS` on a deploy. Simulators live in `src/experiences/simulators/`, use only `src/content/demo-data/`, and a lint rule blocks any network request from them.
+
 ## Search and AI visibility
 
 Generated at build time from the content files:
@@ -67,7 +84,7 @@ When you add a route, add it to `src/app/sitemap.ts` and give its `page.tsx` a `
 ```
 src/app/          routes (server components: metadata, JSON-LD, data loading)
 src/views/        page bodies
-src/experiences/  heavy interactive islands (3D), each lazy-loaded behind a poster
+src/experiences/  heavy interactive islands (3D logo, case-study simulators), each lazy-loaded behind a poster
 src/components/   shared UI, homepage sections, animations, providers, SEO helpers
 src/content/      site content
 src/lib/          content loader, fonts, SEO, theme, brand paths, device checks

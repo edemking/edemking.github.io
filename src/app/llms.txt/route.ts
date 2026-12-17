@@ -1,4 +1,4 @@
-import { getEducation, getExperience, getProfile, getProjects, getSite } from "@/lib/content";
+import { getCaseStudies, getEducation, getExperience, getProfile, getProjects, getSite } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
@@ -9,13 +9,15 @@ export const dynamic = "force-static";
  * as the pages, so it never drifts from what the site says.
  */
 export async function GET() {
-  const [site, profile, experience, education, projects] = await Promise.all([
+  const [site, profile, experience, education, projects, studies] = await Promise.all([
     getSite(),
     getProfile(),
     getExperience(),
     getEducation(),
     getProjects(),
+    getCaseStudies(),
   ]);
+  const approved = studies.filter((c) => c.approval !== null);
 
   const lines = [
     `# ${site.name}: ${profile.name}`,
@@ -29,6 +31,8 @@ export async function GET() {
     `- [Home](${absoluteUrl("/")}): introduction, experience and selected work`,
     `- [About](${absoluteUrl("/about")}): background, tech stack and services`,
     `- [Projects](${absoluteUrl("/projects")}): client websites`,
+    `- [How this site is built](${absoluteUrl("/how-its-built")}): developer notes on the site's architecture`,
+    ...(approved.length ? [`- [Case studies](${absoluteUrl("/work")}): problems, decisions and fictional-data demos`] : []),
     `- [CV (PDF)](${absoluteUrl(profile.cvPath)})`,
     "",
     "## Experience",
@@ -39,6 +43,9 @@ export async function GET() {
       (e) => `- ${e.period}: ${e.qualification}, ${e.institution}${e.honours ? `, ${e.honours}` : ""}`
     ),
     "",
+    ...(approved.length
+      ? ["## Case studies", ...approved.map((c) => `- [${c.title}](${absoluteUrl(`/work/${c.slug}`)}): ${c.summary}`), ""]
+      : []),
     "## Client websites",
     ...projects.map((p) => `- [${p.title}](${p.url}): ${p.summary}`),
     "",

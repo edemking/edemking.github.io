@@ -11,6 +11,19 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
+  {
+    // Simulators run on bundled, fictional data only: no network access.
+    files: ["src/experiences/**/*.{ts,tsx}", "src/content/demo-data/**/*.ts"],
+    rules: {
+      "no-restricted-globals": [
+        "error",
+        { name: "fetch", message: "Demos must not make network requests. Use src/content/demo-data/." },
+        { name: "XMLHttpRequest", message: "Demos must not make network requests." },
+        { name: "WebSocket", message: "Demos must not make network requests." },
+        { name: "EventSource", message: "Demos must not make network requests." },
+      ],
+    },
+  },
 ];
 
 export default eslintConfig;

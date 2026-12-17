@@ -7,6 +7,7 @@ import SmoothScroll from "@/components/providers/SmoothScroll";
 import JsonLd from "@/components/seo/JsonLd";
 import { figtreeBold, suisseIntl } from "@/lib/fonts";
 import { themeInitScript } from "@/lib/theme";
+import { modeInitScript } from "@/lib/mode";
 import { ogImage, personSchema, websiteSchema } from "@/lib/seo";
 import { getProfile, getSite } from "@/lib/content";
 
@@ -54,7 +55,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     // The theme class is set by themeInitScript before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript + modeInitScript }} />
         <JsonLd data={[personSchema(), websiteSchema()]} />
       </head>
       <body className={`${suisseIntl.className} ${suisseIntl.variable} ${figtreeBold.variable} antialiased`}>

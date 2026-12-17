@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion } from 'framer-motion'
 import ThemeToggle from '@/components/providers/ThemeToggle'
+import ModeToggle from '@/components/providers/ModeToggle'
 
 const links = [
   { href: '/', label: 'My Profile' },
@@ -16,8 +17,8 @@ const links = [
 const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
   const activeLink = usePathname()
 
-  const linkStyle = "p-2 px-3 lg:px-5 rounded-full uppercase font-bold text-sm transition ease-in-out duration-500"
-  const paragraphStyle = "font-bold text-xs"
+  const linkStyle = "p-2 px-2 sm:px-3 lg:px-5 rounded-full uppercase font-bold text-sm transition ease-in-out duration-500"
+  const paragraphStyle = "font-bold text-[0.65rem] sm:text-xs whitespace-nowrap"
 
   return (
     <motion.header
@@ -29,9 +30,9 @@ const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
       <div className="py-8 px-2 lg:px-25">
         <div className="flex flex-row justify-between items-center gap-2">
           <Link href="/" aria-label="Devedem, home" className="rounded-full">
-            <div className="bg-white rounded-full p-3 shadow-sm ring-1 ring-black/5">
+            <div className="bg-white rounded-full p-2 sm:p-3 shadow-sm ring-1 ring-black/5">
               <Image
-                className="h-[2em] w-[2em]"
+                className="h-[1.5em] w-[1.5em] sm:h-[2em] sm:w-[2em]"
                 src="/logo_icon.webp"
                 alt=""
                 width={128}
@@ -41,8 +42,8 @@ const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
               />
             </div>
           </Link>
-          <div className="flex items-center gap-2">
-            <nav aria-label="Main" className="font-sans bg-white p-1 flex flex-row items-center rounded-full gap-2 shadow-sm ring-1 ring-black/5">
+          <div className="flex items-center gap-1 sm:gap-2">
+            <nav aria-label="Main" className="font-sans bg-white p-1 flex flex-row items-center rounded-full gap-0 sm:gap-2 shadow-sm ring-1 ring-black/5">
               {links.map(({ href, label }) => {
                 const active = activeLink === href
                 return (
@@ -57,6 +58,7 @@ const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
                 )
               })}
             </nav>
+            <ModeToggle className="shadow-sm ring-1 ring-black/5" />
             <ThemeToggle className="shadow-sm ring-1 ring-black/5" />
           </div>
         </div>

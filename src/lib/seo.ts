@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { site } from "@/content/site";
 import { profile } from "@/content/profile";
 import { education } from "@/content/experience";
-import type { Project } from "@/content/types";
+import type { CaseStudy, Project } from "@/content/types";
 
 export const absoluteUrl = (path = "/") => new URL(path, site.url).toString();
 
@@ -122,5 +122,22 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
       name: item.name,
       item: absoluteUrl(item.path),
     })),
+  };
+}
+
+/** A published case study. Only built for studies with client approval. */
+export function caseStudySchema(study: CaseStudy) {
+  return {
+    "@type": "CreativeWork",
+    "@id": absoluteUrl(`/work/${study.slug}#case-study`),
+    name: `${study.title}: ${study.tagline}`,
+    description: study.summary,
+    url: absoluteUrl(`/work/${study.slug}`),
+    genre: "Case study",
+    about: { "@type": "SoftwareApplication", name: study.title, applicationCategory: study.kind },
+    keywords: study.stack.join(", "),
+    author: { "@id": personId },
+    isPartOf: { "@id": websiteId },
+    inLanguage: "en",
   };
 }

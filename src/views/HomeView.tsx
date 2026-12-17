@@ -5,6 +5,7 @@ import { BlurIn } from "@/components/animations/BlurIn";
 import { TextGradient } from "@/components/animations/TextGradient";
 import ActionButton from "@/components/main/ActionButton";
 import ChapterNav from "@/components/home/ChapterNav";
+import DevNote from "@/components/dev/DevNote";
 import DesignSamples from "@/components/home/DesignSamples";
 import PlaylistCard from "@/components/home/PlaylistCard";
 import ScrollStory from "@/components/home/ScrollStory";
@@ -97,6 +98,7 @@ function HumanEvidence({ profile }: { profile: Profile }) {
         <div className="mt-5">
           <PlaylistCard tracks={profile.playlist} />
         </div>
+        <DevNote id="home.playlist" className="mt-5" />
       </div>
     </div>
   );
@@ -259,6 +261,9 @@ export default function HomeView({
           </div>
         </div>
       </section>
+      <div className="px-4 lg:px-20">
+        <DevNote id="home.hero" className="max-w-3xl" />
+      </div>
 
       {/* Where the three chapters meet, with the 3D mark */}
       <section aria-labelledby="intersection-title" className="px-4 lg:px-20 py-24 lg:py-40">
@@ -283,6 +288,7 @@ export default function HomeView({
             </ol>
           </div>
         </div>
+        <DevNote id="home.logo" className="mt-10 max-w-3xl" />
       </section>
 
       {/* The three chapters */}
@@ -293,6 +299,10 @@ export default function HomeView({
           </div>
         </aside>
         <div className="lg:col-span-10">
+          <div className="grid gap-5 md:grid-cols-2 empty:hidden">
+            <DevNote id="home.chapters" />
+            <DevNote id="home.chapter-nav" />
+          </div>
           {home.chapters.map((chapter) => (
             <ChapterSection key={chapter.id} chapter={chapter}>
               {evidence[chapter.id]}
@@ -309,6 +319,9 @@ export default function HomeView({
         <WorkMarquee />
         <div className="mt-6">
           <WorkCarousel projects={previews} labelledBy="work-title" />
+        </div>
+        <div className="px-4 lg:px-20">
+          <DevNote id="home.work" className="mt-6 max-w-3xl" />
         </div>
       </section>
 

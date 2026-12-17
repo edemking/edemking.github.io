@@ -40,7 +40,7 @@ export default function ThemeToggle({ className = "" }: { className?: string }) 
       onClick={toggle}
       aria-label={label}
       title={label}
-      className={`grid h-[3.5em] w-[3.5em] cursor-pointer place-items-center rounded-full bg-white text-black transition ease-in-out duration-500 hover:bg-black hover:text-white ${className}`}
+      className={`grid h-10 w-10 sm:h-[3.5em] sm:w-[3.5em] cursor-pointer place-items-center rounded-full bg-white text-black transition ease-in-out duration-500 hover:bg-black hover:text-white ${className}`}
     >
       {/* Sun in dark mode (go light), moon in light mode (go dark). */}
       <svg className="hidden dark:block" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">

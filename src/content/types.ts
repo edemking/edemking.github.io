@@ -101,3 +101,45 @@ export type HomeContent = {
   chapters: Chapter[];
   audiences: { title: string; intro: string; items: Audience[] };
 };
+
+export type DevNoteEntry = {
+  /** Where the note appears, e.g. "home.hero". */
+  id: string;
+  title: string;
+  /** The technique in a few words, shown as a tag. */
+  technique: string;
+  body: string[];
+  /** Repository paths of the files that implement it. */
+  files: string[];
+  /** A budget or measured number, only when it has actually been measured. */
+  budget?: string;
+};
+
+export type CaseStudyApproval = {
+  /** Who approved publication, e.g. the client's representative. */
+  approvedBy: string;
+  /** ISO date of the written approval. */
+  date: string;
+  /** Where the written approval is kept (not the approval itself). */
+  record?: string;
+};
+
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  /** One line under the title. */
+  tagline: string;
+  /** Two or three sentences for cards, metadata and llms.txt. */
+  summary: string;
+  kind: string;
+  /** Where the product stands, in words, e.g. "In development". */
+  stage: string;
+  year: string;
+  /** David's role. Left undefined until David confirms it. */
+  role?: string;
+  stack: string[];
+  /** Which simulator the page shows. */
+  simulator: "gtd" | "modnod" | "flexaurine";
+  /** Null until the client has approved publication in writing. Drafts are never built. */
+  approval: CaseStudyApproval | null;
+};

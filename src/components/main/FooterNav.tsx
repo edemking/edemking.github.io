@@ -70,6 +70,9 @@ const FooterNav = ({
                 )}
               </p>
             ))}
+            <Link href='/how-its-built' className='text-base text-muted-foreground underline-offset-4 hover:underline'>
+              How this site is built
+            </Link>
           </div>
         </motion.div>
       </div>

@@ -1,0 +1,47 @@
+{/* DRAFT. Written from the ModNod ERP repository's own portfolio analysis. Needs David's review and approval before publishing. */}
+
+## The problem
+
+A factory's day is a chain of custody. Materials leave a store, people make something, finished goods sit in a named place, a sale can only happen from a sales point, and the accounts have to say what changed.
+
+The hard part is not a shortage of features. It is keeping each of those steps recognisable to the person doing it, in the units and words that person already uses, in a Ghanaian business where money moves as cash and as mobile money.
+
+## Who it is for
+
+- An owner who moves across the business and needs to see what needs attention.
+- A teller whose job is to finish a sale at a counter.
+- A production manager who starts a run, records what was made and confirms stock.
+- A storekeeper who receives materials and needs balances in the right unit.
+- An accountant who has to tell money owed from money not yet owed.
+
+## Decisions that shape it
+
+### The counter is a different room
+
+The point-of-sale screen leaves the dense ERP sidebar behind. The person at the counter gets large product tiles, a readable quantity with a +1 button, the amount due always in view and one action: complete the sale. Cash and MoMo are equal, large choices, because that is how money actually moves.
+
+### Missing is not zero
+
+An open production run shows **Not recorded** for quantities nobody has entered yet, instead of 0. A zero would invite the next person to confirm a count that never happened.
+
+### Place is part of the number
+
+Stock is never just "3 on hand". It is three in the warehouse, none in the shop and none on a truck. The counter refuses to sell from a warehouse and says why in a sentence, not only with a disabled button.
+
+### Money is explained where it confuses
+
+Purchases say that goods received are not yet money owed to the supplier. Accounting says that a raw-material difference is not a profit figure. Status is always a word, and colour only supports it.
+
+### Modules, not editions
+
+Each client licenses a core and turns on only the modules it needs: sales, point of sale, inventory, procurement, manufacturing, accounting, HR and more. Modules are separated by job and joined by their consequences, so a sale always names the stock location it came from.
+
+## Try the counter
+
+The demo below is a small model of the counter, built from invented data. It is not the product and makes no network requests.
+
+<Simulator />
+
+## What this case study does not claim
+
+The decisions above are visible in the product and written into its design standards. No formal user research, literacy testing or accessibility audit is claimed here.
