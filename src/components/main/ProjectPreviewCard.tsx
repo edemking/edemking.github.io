@@ -30,7 +30,7 @@ export default function ProjectPreviewCard({ project, className = "" }: { projec
       <div className="mt-5 flex items-end justify-between gap-4">
         <div>
           <p className="text-xl font-bold">{project.title}</p>
-          <p className="text-sm text-white/75">{project.summary}</p>
+          <p className="text-sm text-white/75">{project.caption}</p>
         </div>
         <span className="flex shrink-0 items-center gap-2 text-sm uppercase">
           Visit site
