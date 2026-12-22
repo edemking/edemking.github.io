@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { AnimatePresence, motion, type TargetAndTransition } from "framer-motion";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { CaseStudy, ProductShowcase, Project } from "@/content/types";
 
 export type FeaturedItem = {
@@ -70,7 +70,7 @@ export default function FeaturedWork({ items }: { items: FeaturedItem[] }) {
                 <span className={`text-sm tabular-nums transition-colors ${on ? "text-brand" : "text-muted-foreground"}`}>0{i + 1}</span>
                 <span className="min-w-0">
                   <span
-                    className={`${displayThin.className} block text-4xl leading-[1.05] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-5xl ${
+                    className={`${displaySerif.className} block text-4xl leading-[1.05] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-5xl ${
                       on ? "translate-x-2 opacity-100" : "opacity-60 group-hover:opacity-90"
                     }`}
                   >

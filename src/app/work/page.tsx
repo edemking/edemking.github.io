@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import JsonLd from "@/components/seo/JsonLd";
 import { Dotted } from "@/components/brand/Dot";
 import { getCaseStudies, getShowcases } from "@/lib/content";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 import type { ProductShowcase } from "@/content/types";
 
@@ -48,7 +48,7 @@ const link = "group/link inline-flex items-center gap-2 border-b border-foregrou
 
 export default async function WorkIndexPage() {
   const [studies, approved, showcases] = await Promise.all([getCaseStudies(), getApproved(), getShowcases()]);
-  const title = `${displayThin.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
+  const title = `${displaySerif.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
 
   return (
     <div className="px-4 lg:px-20 pt-32 lg:pt-40 pb-24">
@@ -129,8 +129,8 @@ export default async function WorkIndexPage() {
                   <p className="text-sm text-muted-foreground">
                     <span className="tabular-nums text-brand">0{i + 1}</span> · {show ? IDENTITY[show.personality] : s.kind}
                   </p>
-                  <h2 className={`${displayThin.className} mt-4 text-5xl lg:text-6xl`}>{s.title}</h2>
-                  <p className={`${displayThin.className} mt-4 text-2xl leading-snug lg:text-3xl`}>{s.question}</p>
+                  <h2 className={`${displaySerif.className} mt-4 text-5xl lg:text-6xl`}>{s.title}</h2>
+                  <p className={`${displaySerif.className} mt-4 text-2xl leading-snug lg:text-3xl`}>{s.question}</p>
                   <p className="mt-5 max-w-[52ch] text-lg text-muted-foreground">{s.intro[0]}</p>
                   <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-2 text-sm">
                     {s.role && (

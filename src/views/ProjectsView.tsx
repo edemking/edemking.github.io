@@ -3,10 +3,10 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Dotted } from "@/components/brand/Dot";
 import Flagship, { type FlagshipItem } from "@/components/work/Flagship";
-import { displayLight, displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { Project } from "@/content/types";
 
-const groupTitle = `${displayThin.className} text-4xl sm:text-5xl lg:text-6xl leading-[1.05]`;
+const groupTitle = `${displaySerif.className} text-4xl sm:text-5xl lg:text-6xl leading-[1.05]`;
 const textLink =
   "inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-base transition-colors hover:border-brand hover:text-brand";
 
@@ -50,7 +50,7 @@ function WebsiteCard({ project, wide }: { project: Project; wide: boolean }) {
         </span>
       </a>
       <span className="mt-5 block text-sm text-muted-foreground">{project.category}</span>
-      <h3 className={`${displayLight.className} mt-1 text-3xl`}>{project.title}</h3>
+      <h3 className={`${displaySerif.className} mt-1 text-3xl`}>{project.title}</h3>
       <p className="mt-2 max-w-[55ch] text-base text-muted-foreground">{project.description}</p>
       <div className="mt-4">
         <a href={project.url} target="_blank" rel="noopener noreferrer" className={textLink}>
@@ -69,7 +69,7 @@ function WebsiteCard({ project, wide }: { project: Project; wide: boolean }) {
  * are interactive.
  */
 export default function ProjectsView({ intro, flagships, websites }: { intro: string; flagships: FlagshipItem[]; websites: Project[] }) {
-  const pageTitle = `${displayThin.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
+  const pageTitle = `${displaySerif.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
 
   return (
     <div className="px-4 lg:px-20">

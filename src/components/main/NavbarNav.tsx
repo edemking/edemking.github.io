@@ -9,7 +9,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { Mail, Menu, X } from 'lucide-react'
 import ThemeToggle from '@/components/providers/ThemeToggle'
 import { useMotionOK } from '@/components/providers/MotionProvider'
-import { displayThin } from '@/lib/fonts'
+import { displaySerif } from '@/lib/fonts'
 
 const links = [
   { href: '/', label: 'Home' },
@@ -228,7 +228,7 @@ const NavbarNav = ({ parsedClass }: { parsedClass: string }) => {
                       const inner = (
                         <>
                           <span className="w-7 shrink-0 font-sans text-sm tabular-nums text-muted-foreground">{String(i + 1).padStart(2, '0')}</span>
-                          <span className={`${displayThin.className} text-[clamp(2.6rem,12vw,3.6rem)] leading-[1.05] transition-transform duration-300 group-active:translate-x-2`}>
+                          <span className={`${displaySerif.className} text-[clamp(2.6rem,12vw,3.6rem)] leading-[1.05] transition-transform duration-300 group-active:translate-x-2`}>
                             {label}
                             {active && <span aria-hidden="true" className="dd-dot" />}
                           </span>

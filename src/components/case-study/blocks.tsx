@@ -1,6 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { DesignStage, Visual } from "@/content/types";
 
 /*
@@ -17,7 +17,7 @@ export function Decisions({ children }: { children: ReactNode }) {
 export function Decision({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="bg-background p-6 lg:p-8 [&>p:first-of-type]:mt-3">
-      <h3 className={`${displayThin.className} text-2xl leading-tight lg:text-3xl`}>{title}</h3>
+      <h3 className={`${displaySerif.className} text-2xl leading-tight lg:text-3xl`}>{title}</h3>
       {children}
     </section>
   );
@@ -46,7 +46,7 @@ export function Stages({ stages }: { stages: DesignStage[] }) {
         <li key={s.title} className="grid gap-6 border-t border-border py-10 md:grid-cols-12 md:gap-10 lg:py-14">
           <div className="md:col-span-5">
             <p className="text-sm text-brand">{s.date}</p>
-            <h3 className={`${displayThin.className} mt-3 text-3xl leading-tight lg:text-4xl`}>{s.title}</h3>
+            <h3 className={`${displaySerif.className} mt-3 text-3xl leading-tight lg:text-4xl`}>{s.title}</h3>
             <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{s.body}</p>
           </div>
           <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-surface ring-1 ring-border md:col-span-7">

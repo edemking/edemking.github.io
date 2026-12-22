@@ -9,7 +9,7 @@ import PlaylistCard from "@/components/home/PlaylistCard";
 import ScrollStory from "@/components/home/ScrollStory";
 import ThreeQuestions from "@/components/home/ThreeQuestions";
 import LivingBusiness from "@/experiences/business/LivingBusiness";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { Chapter, HomeContent, HomeLink, Profile } from "@/content/types";
 
 /**
@@ -21,7 +21,7 @@ import type { Chapter, HomeContent, HomeLink, Profile } from "@/content/types";
  * ship JavaScript.
  */
 
-const chapterTitle = `${displayThin.className} text-5xl sm:text-6xl lg:text-7xl leading-[1.05]`;
+const chapterTitle = `${displaySerif.className} text-5xl sm:text-6xl lg:text-7xl leading-[1.05]`;
 
 /** A plain text link with an arrow: the one call-to-action style in the chapters. */
 function ChapterLink({ link }: { link: HomeLink }) {
@@ -132,7 +132,7 @@ function NuanceChapter({ chapter, profile }: { chapter: Chapter; profile: Profil
       </div>
 
       <figure data-reveal className="mt-24 border-t border-border pt-16 lg:mt-32 lg:pt-24">
-        <blockquote className={`${displayThin.className} max-w-5xl text-4xl sm:text-5xl lg:text-7xl leading-[1.08]`}>
+        <blockquote className={`${displaySerif.className} max-w-5xl text-4xl sm:text-5xl lg:text-7xl leading-[1.08]`}>
           <p>
             {profile.motivation.quote.split(", ").map((part, i, parts) => (
               <span key={part} className="sm:block">

@@ -2,7 +2,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Dotted } from "@/components/brand/Dot";
 import Magnetic from "@/components/brand/Magnetic";
 import CopyEmail from "@/components/main/CopyEmail";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { Profile, SiteConfig } from "@/content/types";
 
 /**
@@ -27,7 +27,7 @@ const FooterNav = ({
     <footer id="contact" className="group/footer scroll-mt-28 px-4 lg:px-20 pt-24 lg:pt-36 pb-10">
       <div className="grid items-center gap-12 border-t border-border pt-16 lg:grid-cols-12 lg:pt-24">
         <div className="lg:col-span-8">
-          <h2 className={`${displayThin.className} text-5xl sm:text-6xl lg:text-8xl leading-[1.02] text-balance`}>
+          <h2 className={`${displaySerif.className} text-5xl sm:text-6xl lg:text-8xl leading-[1.02] text-balance`}>
             {question ? (
               <>
                 {contact.title.slice(0, -1)}
