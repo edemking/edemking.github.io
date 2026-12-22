@@ -5,9 +5,9 @@ import FooterNav from "@/components/main/FooterNav";
 import MotionProvider from "@/components/providers/MotionProvider";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import JsonLd from "@/components/seo/JsonLd";
-import { figtreeBold, suisseIntl } from "@/lib/fonts";
+import DotEffects from "@/components/brand/DotEffects";
+import { figtreeBold, bodySans } from "@/lib/fonts";
 import { themeInitScript } from "@/lib/theme";
-import { modeInitScript } from "@/lib/mode";
 import { ogImage, personSchema, websiteSchema } from "@/lib/seo";
 import { getProfile, getSite } from "@/lib/content";
 
@@ -55,10 +55,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     // The theme class is set by themeInitScript before React hydrates.
     <html lang="en" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript + modeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <JsonLd data={[personSchema(), websiteSchema()]} />
       </head>
-      <body className={`${suisseIntl.className} ${suisseIntl.variable} ${figtreeBold.variable} antialiased`}>
+      <body className={`${bodySans.className} ${bodySans.variable} ${figtreeBold.variable} antialiased`}>
         <a href="#main" className="skip-link">
           Skip to content
         </a>
@@ -66,7 +66,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SmoothScroll>
             <NavbarNav parsedClass={navFont} />
             <main id="main">{children}</main>
-            <FooterNav parsedClass={navFont} profile={profile} credits={site.credits} />
+            <FooterNav parsedClass={navFont} profile={profile} footerNote={site.footerNote} contact={site.contact} />
+            <DotEffects />
           </SmoothScroll>
         </MotionProvider>
       </body>
