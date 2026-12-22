@@ -12,7 +12,6 @@ import { useMotionOK } from "@/components/providers/MotionProvider";
  *
  * Markup contract (set by the server-rendered HomeView):
  *   [data-chapter]         a chapter section
- *   [data-chapter-number]  its large number, drifts with the scroll
  *   [data-reveal]          lines that rise in as the chapter arrives
  */
 export default function ScrollStory() {
@@ -31,26 +30,13 @@ export default function ScrollStory() {
 
       const ctx = gsap.context(() => {
         gsap.utils.toArray<HTMLElement>("[data-chapter]").forEach((chapter) => {
-          const number = chapter.querySelector("[data-chapter-number]");
-          if (number) {
-            gsap.fromTo(
-              number,
-              { yPercent: 35, opacity: 0.15 },
-              {
-                yPercent: -35,
-                opacity: 1,
-                ease: "none",
-                scrollTrigger: { trigger: chapter, start: "top bottom", end: "bottom top", scrub: true },
-              },
-            );
-          }
           const lines = chapter.querySelectorAll("[data-reveal]");
           if (lines.length) {
             gsap.from(lines, {
-              y: 48,
+              y: 28,
               opacity: 0,
-              duration: 0.9,
-              stagger: 0.1,
+              duration: 0.7,
+              stagger: 0.08,
               ease: "power3.out",
               scrollTrigger: { trigger: chapter, start: "top 75%", once: true },
             });

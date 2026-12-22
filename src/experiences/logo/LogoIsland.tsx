@@ -2,7 +2,8 @@
 
 /**
  * Loading contract for the 3D logo:
- * 1. The SVG mark (poster) paints first, server-rendered, always.
+ * 1. The vector mark (poster) paints first, server-rendered, always. It
+ *    shows the same three states as the 3D scene, drawn in SVG.
  * 2. When the island scrolls near view and the device passes
  *    webglCapability(), the three.js chunk loads (client only).
  * 3. The canvas fades in over the poster after its first frame.
@@ -11,8 +12,10 @@
  */
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
 import { webglCapability } from "@/lib/device";
-import type { LogoStats } from "./LogoScene";
+import { MARK_GRADIENT, MARK_PATHS, MARK_VIEWBOX } from "@/lib/brand/mark";
+import type { LogoMode, LogoStats } from "./LogoScene";
 
 const LogoScene = dynamic(() => import("./LogoScene"), { ssr: false });
 
@@ -22,14 +25,71 @@ export type LogoStatus =
   | { state: "live" }
   | { state: "fallback"; reason: string };
 
+/** Offsets of the body's copies in the layered (engineering) drawing, in SVG units. */
+const LAYER_OFFSETS = [0, 1, 2, 3];
+const LAYER_STEP = { x: -150, y: 120 };
+
+/** The mark in SVG, in the same three states as the 3D scene. */
+function PosterMark({ mode }: { mode: LogoMode }) {
+  const [body, dot] = MARK_PATHS;
+  const design = mode === "design";
+  const layered = mode === "engineering";
+  const t = "transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)]";
+  return (
+    <svg
+      viewBox={`-700 -700 ${MARK_VIEWBOX.width + 1400} ${MARK_VIEWBOX.height + 1400}`}
+      className="absolute inset-0 m-auto h-[78%] w-auto overflow-visible"
+      aria-hidden="true"
+    >
+      <defs>
+        <linearGradient id="poster-grad" gradientUnits="userSpaceOnUse" x1={MARK_GRADIENT.start.x} y1={MARK_GRADIENT.start.y} x2={MARK_GRADIENT.end.x} y2={MARK_GRADIENT.end.y}>
+          <stop offset="0" stopColor={MARK_GRADIENT.from} />
+          <stop offset="1" stopColor={MARK_GRADIENT.to} />
+        </linearGradient>
+      </defs>
+      {/* Layers behind the body: visible only when it is taken apart. */}
+      {LAYER_OFFSETS.slice(1).reverse().map((k) => (
+        <path
+          key={k}
+          d={body}
+          fill="url(#poster-grad)"
+          className={t}
+          style={{
+            opacity: layered ? 0.55 - k * 0.12 : 0,
+            transform: layered ? `translate(${LAYER_STEP.x * k}px, ${LAYER_STEP.y * k}px)` : "none",
+          }}
+        />
+      ))}
+      <path d={body} fill="url(#poster-grad)" className={t} style={{ opacity: design ? 0.08 : 1 }} />
+      <path
+        d={body}
+        fill="none"
+        stroke="var(--brand)"
+        strokeWidth={1.25}
+        vectorEffect="non-scaling-stroke"
+        strokeDasharray={design ? "none" : "4 6"}
+        className={t}
+        style={{ opacity: design ? 1 : layered ? 0.5 : 0 }}
+      />
+      <g className={t} style={{ transform: layered ? "translate(320px, -560px)" : "none" }}>
+        <path d={dot} fill="url(#poster-grad)" className={t} style={{ opacity: design ? 0.08 : 1 }} />
+        <path d={dot} fill="none" stroke="var(--brand)" strokeWidth={1.25} vectorEffect="non-scaling-stroke" className={t} style={{ opacity: design ? 1 : 0 }} />
+      </g>
+    </svg>
+  );
+}
+
 export default function LogoIsland({
   className = "",
+  mode = "nuanced",
   forcePoster = false,
   ignoreFpsFloor = false,
   onStatus,
   onStats,
 }: {
   className?: string;
+  /** Which of the three questions the mark is showing. */
+  mode?: LogoMode;
   /** For testing: never load WebGL. */
   forcePoster?: boolean;
   /** For testing: keep the 3D scene even below 30 fps. */
@@ -82,46 +142,48 @@ export default function LogoIsland({
   }, [forcePoster, status, update]);
 
   const showCanvas = status.state === "loading" || status.state === "live";
+  const label = {
+    design: "The Devedem mark drawn as its construction: outline and curve points",
+    engineering: "The Devedem mark taken apart into layers, with its dot lifted away",
+    nuanced: "The Devedem mark, finished and polished",
+  }[mode];
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <div className="absolute inset-0" role="img" aria-label="The Devedem logo mark">
-      {/* eslint-disable-next-line @next/next/no-img-element -- vector poster, no optimisation needed */}
-      <img
-        src="/brand/devedem-mark.svg"
-        alt=""
-        width={4217}
-        height={4050}
-        className={`logo-poster absolute inset-0 m-auto h-[62%] w-auto transition-opacity duration-700 ${ready && showCanvas ? "opacity-0" : "opacity-100"}`}
-        draggable={false}
-      />
-      {showCanvas && (
-        <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
-          <LogoScene
-            active={visible}
-            paused={paused}
-            onReady={() => {
-              setReady(true);
-              update({ state: "live" });
-            }}
-            onLowFps={() => {
-              if (ignoreFpsFloor) return;
-              setReady(false);
-              update({ state: "fallback", reason: "frame rate fell below 30 fps" });
-            }}
-            onStats={onStats}
-          />
+      <div className="absolute inset-0" role="img" aria-label={label}>
+        <div className={`absolute inset-0 transition-opacity duration-700 ${ready && showCanvas ? "opacity-0" : "opacity-100"}`}>
+          <PosterMark mode={mode} />
         </div>
-      )}
+        {showCanvas && (
+          <div className={`absolute inset-0 transition-opacity duration-700 ${ready ? "opacity-100" : "opacity-0"}`}>
+            <LogoScene
+              active={visible}
+              paused={paused}
+              mode={mode}
+              onReady={() => {
+                setReady(true);
+                update({ state: "live" });
+              }}
+              onLowFps={() => {
+                if (ignoreFpsFloor) return;
+                setReady(false);
+                update({ state: "fallback", reason: "frame rate fell below 30 fps" });
+              }}
+              onStats={onStats}
+            />
+          </div>
+        )}
       </div>
       {status.state === "live" && (
         <button
           type="button"
           onClick={() => setPaused((p) => !p)}
           aria-pressed={paused}
-          className="absolute bottom-2 right-2 z-10 rounded-full bg-surface px-3 py-1 text-xs uppercase text-foreground"
+          aria-label={paused ? "Play the logo's motion" : "Pause the logo's motion"}
+          title={paused ? "Play motion" : "Pause motion"}
+          className="absolute bottom-2 right-2 z-10 grid h-11 w-11 place-items-center rounded-full bg-surface text-foreground transition hover:bg-ghost"
         >
-          {paused ? "Play motion" : "Pause motion"}
+          {paused ? <Play aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" /> : <Pause aria-hidden="true" strokeWidth={1.75} className="h-4 w-4" />}
         </button>
       )}
     </div>

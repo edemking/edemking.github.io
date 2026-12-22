@@ -1,6 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { Theme } from "@/lib/theme";
+
+function currentTheme(): Theme {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
+}
 
 /**
  * Spotify players load only when the visitor asks for them, so the
@@ -8,12 +13,27 @@ import { useState } from "react";
  */
 export default function PlaylistCard({ tracks }: { tracks: string[] }) {
   const [loaded, setLoaded] = useState(false);
+  const [theme, setTheme] = useState<Theme>("light");
+
+  useEffect(() => {
+    if (!loaded) return;
+
+    const sync = () => setTheme(currentTheme());
+    sync();
+
+    const observer = new MutationObserver(sync);
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    return () => observer.disconnect();
+  }, [loaded]);
 
   if (!loaded) {
     return (
       <button
         type="button"
-        onClick={() => setLoaded(true)}
+        onClick={() => {
+          setTheme(currentTheme());
+          setLoaded(true);
+        }}
         className="my-card flex w-full items-center gap-3 rounded-2xl bg-surface px-4 py-4 text-left text-base transition hover:bg-ghost"
       >
         <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="currentColor" className="shrink-0 text-[#1DB954]">
@@ -27,17 +47,22 @@ export default function PlaylistCard({ tracks }: { tracks: string[] }) {
     );
   }
 
+  const spotifyTheme = theme === "dark" ? "0" : "1";
+
   return (
-    <div>
+    <div className="my-card flex flex-col gap-1.5 rounded-2xl bg-surface p-1.5">
       {tracks.map((track, i) => (
         <iframe
-          key={track}
-          title={`Spotify track ${i + 1} from David's playlist`}
-          style={{ borderRadius: "12px", marginBottom: "8px" }}
-          src={`https://open.spotify.com/embed/track/${track}?utm_source=generator`}
+          key={`${track}-${spotifyTheme}`}
+          title={`David's playlist, track ${i + 1} of ${tracks.length} (Spotify)`}
+          className="block w-full overflow-hidden rounded-xl"
+          frameBorder={0}
+          style={{ border: 0 }}
+          src={`https://open.spotify.com/embed/track/${track}?utm_source=generator&theme=${spotifyTheme}`}
           width="100%"
           height="80"
-          allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
         />
       ))}
     </div>

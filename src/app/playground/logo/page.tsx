@@ -8,7 +8,7 @@ import { pageMetadata } from "@/lib/seo";
  */
 export const metadata = {
   ...pageMetadata({
-    title: "3D logo prototype",
+    title: "3D logo prototype · Devedem",
     description: "A prototype of the interactive 3D Devedem logo, extruded in the browser from the vector mark.",
     path: "/playground/logo",
   }),

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import LogoIsland, { type LogoStatus } from "@/experiences/logo/LogoIsland";
 import type { LogoStats } from "@/experiences/logo/LogoScene";
-import { recklessThin } from "@/lib/fonts";
+import { displayThin } from "@/lib/fonts";
 
 function describe(status: LogoStatus) {
   switch (status.state) {
@@ -27,7 +27,7 @@ export default function LogoPlaygroundView() {
   return (
     <div className="px-4 lg:px-20 pt-32 pb-24">
       <p className="uppercase text-sm text-muted-foreground">Playground · prototype</p>
-      <h1 className={`${recklessThin.className} text-5xl lg:text-7xl mt-3`}>3D logo</h1>
+      <h1 className={`${displayThin.className} text-5xl lg:text-7xl mt-3`}>3D logo</h1>
       <p className="mt-5 max-w-2xl text-lg text-muted-foreground">
         The Devedem mark, extruded in the browser from its vector paths with three.js. Move the mouse to turn it, and
         click or tap it to spin. It never loads with reduced motion, data saver or on low-memory devices, and it returns
