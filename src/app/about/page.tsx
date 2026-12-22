@@ -1,27 +1,30 @@
 import AboutView from "@/views/AboutView";
 import JsonLd from "@/components/seo/JsonLd";
-import { breadcrumbSchema, pageMetadata, profilePageSchema } from "@/lib/seo";
+import { getAbout } from "@/lib/content";
+import { breadcrumbSchema, faqSchema, pageMetadata, profilePageSchema } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "About David Edem Ndanu",
+  title: "About David Edem Ndanu · Devedem",
   description:
-    "About David Edem Ndanu, a software engineer in Accra, Ghana: his tech stack and services, from custom site design and dashboards to Figma-to-code, DevOps and backend development.",
+    "Learn how David moved from building websites to leading software teams, and why he is exploring human-computer interaction and immersive computing.",
   path: "/about",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const about = await getAbout();
   return (
     <>
       <JsonLd
         data={[
           profilePageSchema("/about"),
+          faqSchema(about.faq),
           breadcrumbSchema([
             { name: "Home", path: "/" },
             { name: "About", path: "/about" },
           ]),
         ]}
       />
-      <AboutView />
+      <AboutView about={about} />
     </>
   );
 }
