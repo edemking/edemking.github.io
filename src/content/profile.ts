@@ -9,7 +9,6 @@ export const profile: Profile = {
   summary:
     "Senior software engineer based in Ghana who builds enterprise software and digital products, with an interest in how people make sense of the systems they use.",
   email: "davidedemofc@gmail.com",
-  phone: { display: "+233 55 176 0788", href: "tel:+233551760788" },
   // cvPath stays unset until a CV without referee contact details is approved.
   headshot: {
     src: "/img/david-edem-ndanu-portrait.webp",

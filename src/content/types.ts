@@ -19,7 +19,6 @@ export type Profile = {
   timeZone: string;
   summary: string;
   email: string;
-  phone: { display: string; href: string };
   /** Public CV. Leave unset until a version without third-party contact details is approved; every CV link is hidden while unset. */
   cvPath?: string;
   headshot: { src: string; alt: string; width: number; height: number };
