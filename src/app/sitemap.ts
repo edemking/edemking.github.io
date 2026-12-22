@@ -9,11 +9,10 @@ const routes = [
   { path: "/", priority: 1 },
   { path: "/about", priority: 0.8 },
   { path: "/projects", priority: 0.8 },
-  { path: "/how-its-built", priority: 0.5 },
 ];
 
+/** lastModified is omitted: the build date says nothing about when content changed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const lastModified = new Date();
   // Only approved case studies are listed; drafts are never in the sitemap.
   const approved = (await getCaseStudies()).filter((c) => c.approval !== null);
   const caseStudyRoutes = approved.length
@@ -22,7 +21,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...routes, ...caseStudyRoutes].map(({ path, priority }) => ({
     url: absoluteUrl(path),
-    lastModified,
     changeFrequency: "monthly",
     priority,
   }));
