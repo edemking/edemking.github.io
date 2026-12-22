@@ -26,7 +26,7 @@ const ActionButton = ({
                 <span className='block h-6 w-6 rounded-full bg-gradient-to-r from-brand to-brand-end' />
             </span>
             <span className="transition ease-in-out duration-700 bg-inverse group-hover:bg-gradient-to-r group-hover:from-brand-soft-start group-hover:to-brand-soft-end group-hover:-translate-x-1 grow rounded-full w-full">
-                <span className='block py-2 px-5 uppercase transition ease-in-out duration-700 text-inverse-foreground group-hover:text-white'>{name}</span>
+                <span className='block py-3 px-6 transition ease-in-out duration-700 text-inverse-foreground group-hover:text-white'>{name}</span>
             </span>
         </Link>
     )

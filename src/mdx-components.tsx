@@ -1,12 +1,12 @@
 import type { MDXComponents } from "mdx/types";
-import { recklessThin } from "@/lib/fonts";
+import { displayThin } from "@/lib/fonts";
 
 /**
  * Typography for case studies written in MDX. Pages can add more
  * components (the simulator, callouts) when they render a study.
  */
 const components: MDXComponents = {
-  h2: (props) => <h2 className={`${recklessThin.className} mt-16 text-3xl lg:text-5xl`} {...props} />,
+  h2: (props) => <h2 className={`${displayThin.className} mt-16 text-3xl lg:text-5xl`} {...props} />,
   h3: (props) => <h3 className="mt-10 text-xl font-bold" {...props} />,
   p: (props) => <p className="mt-5 text-lg leading-relaxed text-muted-foreground" {...props} />,
   ul: (props) => <ul className="mt-5 list-disc space-y-2 pl-6 text-lg text-muted-foreground marker:text-brand" {...props} />,
