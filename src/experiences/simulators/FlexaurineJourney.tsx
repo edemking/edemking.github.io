@@ -1,11 +1,15 @@
 "use client";
 
+import { AnimatePresence, motion } from "framer-motion";
 import { flexaurineDemo, type DemoEvent } from "@/content/demo-data/flexaurine";
 import { SimulatorFrame, btnSecondary, usePersistentState } from "./shared";
 
 type TicketStatus = "registered" | "reserved" | "issued" | "checked-in";
-type State = { city: string | null; tickets: Record<string, TicketStatus> };
-const initial: State = { city: null, tickets: {} };
+type State = { city: string | null; tickets: Record<string, TicketStatus>; communities: string[] };
+const initial: State = { city: null, tickets: {}, communities: [] };
+
+/** The journey, in the order someone meets it. */
+const STAGES = ["Discover", "Who runs it", "Register", "Ticket", "Check-in", "Stamp", "Community"] as const;
 
 const price = (e: DemoEvent) => (e.price === 0 ? "Free" : `€${e.price}`);
 const statusLabel: Record<TicketStatus, string> = {
@@ -23,19 +27,44 @@ const statusClass: Record<TicketStatus, string> = {
 
 /** A model of Flexaurine's journey: choose a city, decide to go, and a stamp follows the door. */
 export default function FlexaurineJourney() {
-  const [state, setState, reset] = usePersistentState<State>("flexaurine-journey", initial);
+  const [state, setState, reset] = usePersistentState<State>("flexaurine-journey-v2", initial);
   const city = flexaurineDemo.cities.find((c) => c.id === state.city) ?? null;
   const allEvents = flexaurineDemo.cities.flatMap((c) => c.events);
   const stamps = allEvents.filter((e) => state.tickets[e.id] === "checked-in");
 
   const setTicket = (id: string, status: TicketStatus) => setState((s) => ({ ...s, tickets: { ...s.tickets, [id]: status } }));
+  const statuses = Object.values(state.tickets);
+  const communities = state.communities ?? [];
+  // How far along the journey the visitor has come, across every event.
+  const reached = [
+    Boolean(city),
+    Boolean(city),
+    statuses.length > 0,
+    statuses.some((t) => t === "issued" || t === "registered" || t === "checked-in"),
+    stamps.length > 0,
+    stamps.length > 0,
+    communities.length > 0,
+  ];
+  const scenes = [...new Set(stamps.map((e) => e.scene))];
 
   return (
     <SimulatorFrame
-      title="From a city to a stamp"
-      description="Pick a city, decide to go, and watch when the passport stamp actually appears."
+      title="From discovering an event to being there"
+      description="Pick a city, decide to go, and watch when the passport stamp actually appears. Payments and door checks are simulated."
       onReset={reset}
     >
+      <ol className="mb-6 flex flex-wrap gap-1.5" aria-label="Your journey">
+        {STAGES.map((stage, i) => (
+          <li
+            key={stage}
+            className={`rounded-full px-3 py-1 text-xs transition-colors duration-500 ${reached[i] ? "bg-[#ff5fa2] font-bold text-black" : "bg-surface text-muted-foreground"}`}
+          >
+            {stage}
+            <span className="sr-only">{reached[i] ? " (reached)" : " (not yet)"}</span>
+          </li>
+        ))}
+      </ol>
+
       <div className="grid gap-6 lg:grid-cols-[1fr_16rem]">
         <div>
           <label className="block text-sm text-muted-foreground" htmlFor="flex-city">
@@ -76,7 +105,15 @@ export default function FlexaurineJourney() {
 
                     <div className="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
                       {status && (
-                        <span className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${statusClass[status]}`}>{statusLabel[status]}</span>
+                        <motion.span
+                          key={status}
+                          initial={{ scale: 0.6, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ type: "spring", stiffness: 420, damping: 18 }}
+                          className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${statusClass[status]}`}
+                        >
+                          {statusLabel[status]}
+                        </motion.span>
                       )}
                       {!status && e.ownership === "promoted" && (
                         <p className="text-sm text-white/80">Tickets come from the host, not from Flexaurine.</p>
@@ -104,6 +141,27 @@ export default function FlexaurineJourney() {
                         </button>
                       )}
                     </div>
+                    <AnimatePresence>
+                      {(status === "issued" || status === "registered") && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 24, rotate: -3 }}
+                          animate={{ opacity: 1, y: 0, rotate: 0 }}
+                          exit={{ opacity: 0, scale: 0.9 }}
+                          transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                          className="mt-4 flex items-center gap-4 rounded-xl bg-[#ffe27a] p-3 text-black"
+                        >
+                          <span aria-hidden="true" className="grid h-12 w-12 shrink-0 grid-cols-4 gap-0.5 rounded bg-black p-1">
+                            {Array.from({ length: 16 }, (_, k) => (
+                              <span key={k} className={(k * 7 + e.id.length) % 3 ? "bg-white" : "bg-black"} />
+                            ))}
+                          </span>
+                          <span className="text-sm">
+                            <span className="block font-bold uppercase">{status === "issued" ? "Ticket issued" : "You're on the list"}</span>
+                            Show this at the door. Demo code, not a real ticket.
+                          </span>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </li>
                 );
               })}
@@ -116,18 +174,55 @@ export default function FlexaurineJourney() {
           <p className="mt-1 text-4xl font-bold tabular-nums" aria-live="polite">
             {stamps.length} <span className="text-base font-normal">stamp{stamps.length === 1 ? "" : "s"}</span>
           </p>
-          <p className="mt-2 text-sm">A stamp follows the door: reserving or holding a ticket adds nothing.</p>
+          <p className="mt-2 text-sm">Attendance begins at check-in: reserving or holding a ticket adds nothing.</p>
           {stamps.length > 0 && (
             <ul className="mt-3 space-y-1 text-sm">
-              {stamps.map((e) => (
-                <li key={e.id} className="rounded-lg border border-dashed border-black/40 px-2 py-1">
-                  {e.title}
-                </li>
-              ))}
+              <AnimatePresence initial={false}>
+                {stamps.map((e) => (
+                  <motion.li
+                    key={e.id}
+                    initial={{ scale: 1.8, rotate: -12, opacity: 0 }}
+                    animate={{ scale: 1, rotate: -2, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 14 }}
+                    className="rounded-lg border-2 border-dashed border-[#c2185b] px-2 py-1 font-bold uppercase text-[#c2185b]"
+                  >
+                    {e.title}
+                  </motion.li>
+                ))}
+              </AnimatePresence>
             </ul>
           )}
+          {scenes.length > 0 && (
+            <div className="mt-4 border-t border-black/15 pt-3">
+              <p className="text-xs uppercase">Communities</p>
+              <ul className="mt-2 space-y-2 text-sm">
+                {scenes.map((scene) => {
+                  const joined = communities.includes(scene);
+                  return (
+                    <li key={scene} className="flex items-center justify-between gap-2">
+                      <span>{scene} community</span>
+                      <button
+                        type="button"
+                        aria-pressed={joined}
+                        onClick={() =>
+                          setState((s) => ({
+                            ...s,
+                            communities: joined ? (s.communities ?? []).filter((c) => c !== scene) : [...(s.communities ?? []), scene],
+                          }))
+                        }
+                        className={`rounded-full px-3 py-1 text-xs font-bold uppercase ${joined ? "bg-black text-white" : "border border-black/40"}`}
+                      >
+                        {joined ? "Leave" : "Join"}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <p className="mt-2 text-xs text-black/70">Joining is reversible, and it is not a contact list.</p>
+            </div>
+          )}
           {Object.keys(state.tickets).length > 0 && (
-            <button type="button" className={`${btnSecondary} mt-4 border-black/30`} onClick={() => setState((s) => ({ ...s, tickets: {} }))}>
+            <button type="button" className={`${btnSecondary} mt-4 border-black/30`} onClick={() => setState((s) => ({ ...s, tickets: {}, communities: [] }))}>
               Clear tickets
             </button>
           )}

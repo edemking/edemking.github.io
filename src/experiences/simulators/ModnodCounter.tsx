@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check } from "lucide-react";
 import { modnodDemo } from "@/content/demo-data/modnod";
 import { SimulatorFrame, btnPrimary, btnSecondary, usePersistentState } from "./shared";
 
@@ -10,8 +12,31 @@ type State = {
   payment: "cash" | "momo";
   shopStock: Record<string, number>;
   confirmedLow: string[];
-  receipts: { id: number; total: number; payment: "cash" | "momo"; items: number }[];
+  receipts: { id: number; total: number; payment: "cash" | "momo"; items: number; lowStock?: boolean }[];
+  /** Products the visitor tried to sell from the warehouse. */
+  triedWarehouse: string[];
 };
+
+type ChallengeId = "warehouse" | "low" | "momo";
+
+/** Guided challenges. Each is detected from what the visitor does, never ticked by hand. */
+const CHALLENGES: { id: ChallengeId; ask: string; learned: string }[] = [
+  {
+    id: "warehouse",
+    ask: "Try selling an item that is only in the warehouse.",
+    learned: "The counter sells from the shop. Goods in the warehouse have to be moved first, and it says so in a sentence.",
+  },
+  {
+    id: "low",
+    ask: "Try adding a low-stock product.",
+    learned: "Low stock asks for a confirmation first, so the teller knows before the shelf runs out, not after.",
+  },
+  {
+    id: "momo",
+    ask: "Open a shift and complete a sale using mobile money.",
+    learned: "No sale without an open shift, and MoMo is recorded as its own payment, so the shift balance adds up by method.",
+  },
+];
 
 const initial: State = {
   shiftOpen: false,
@@ -20,13 +45,14 @@ const initial: State = {
   shopStock: Object.fromEntries(modnodDemo.products.map((p) => [p.id, p.stock.shop])),
   confirmedLow: [],
   receipts: [],
+  triedWarehouse: [],
 };
 
 const cedis = (n: number) => `GH₵ ${n.toLocaleString("en-GH", { minimumFractionDigits: 2 })}`;
 
 /** A model of ModNod's counter: tiles, quantities, Cash/MoMo, and its guardrails. */
 export default function ModnodCounter() {
-  const [state, setState, reset] = usePersistentState<State>("modnod-counter", initial);
+  const [state, setState, reset] = usePersistentState<State>("modnod-counter-v2", initial);
   const products = modnodDemo.products;
 
   const lines = useMemo(
@@ -34,6 +60,12 @@ export default function ModnodCounter() {
     [products, state.cart],
   );
   const total = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+
+  const done: Record<ChallengeId, boolean> = {
+    warehouse: state.triedWarehouse.length > 0,
+    low: products.some((p) => state.confirmedLow.includes(p.id) && (state.cart[p.id] ?? 0) > 0) || state.receipts.some((r) => r.lowStock),
+    momo: state.receipts.some((r) => r.payment === "momo"),
+  };
 
   const setQty = (id: string, qty: number) =>
     setState((s) => {
@@ -47,20 +79,53 @@ export default function ModnodCounter() {
     setState((s) => {
       const shopStock = { ...s.shopStock };
       let items = 0;
+      const lowStock = Object.keys(s.cart).some((id) => s.confirmedLow.includes(id));
       for (const [id, qty] of Object.entries(s.cart)) {
         shopStock[id] = (shopStock[id] ?? 0) - qty;
         items += qty;
       }
-      const receipt = { id: s.receipts.length + 1, total, payment: s.payment, items };
+      const receipt = { id: s.receipts.length + 1, total, payment: s.payment, items, lowStock };
       return { ...s, shopStock, cart: {}, confirmedLow: [], receipts: [receipt, ...s.receipts].slice(0, 3) };
     });
 
   return (
     <SimulatorFrame
       title={`Counter at ${modnodDemo.business}`}
-      description="Add products, choose Cash or MoMo and try to complete a sale. The guardrails are the point."
+      description="Take on the three challenges, or explore freely. The guardrails are the point."
       onReset={reset}
     >
+      <ol className="mb-6 grid gap-2 md:grid-cols-3" aria-label="Challenges">
+        {CHALLENGES.map((c, i) => (
+          <li key={c.id} className={`rounded-2xl border p-3 text-sm transition-colors ${done[c.id] ? "border-brand bg-card" : "border-border"}`}>
+            <p className="flex items-start gap-2">
+              <span
+                aria-hidden="true"
+                className={`mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] ${done[c.id] ? "bg-brand text-white" : "border border-border"}`}
+              >
+                {done[c.id] ? <Check className="h-3 w-3" strokeWidth={3} /> : i + 1}
+              </span>
+              <span className={done[c.id] ? "font-bold" : ""}>
+                {c.ask}
+                {done[c.id] && <span className="sr-only"> Done.</span>}
+              </span>
+            </p>
+            <AnimatePresence initial={false}>
+              {done[c.id] && (
+                <motion.p
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="overflow-hidden pl-7 text-muted-foreground"
+                  role="status"
+                >
+                  <span className="block pt-2">{c.learned}</span>
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </li>
+        ))}
+      </ol>
+
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2" aria-label="Products">
           {products.map((p) => {
@@ -79,9 +144,20 @@ export default function ModnodCounter() {
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">{p.stock.warehouse} in the warehouse</p>
                 {shop === 0 ? (
-                  <p className="mt-3 text-sm" role="note">
-                    A warehouse is not the sales point. Move stock to the shop before selling it here.
-                  </p>
+                  state.triedWarehouse.includes(p.id) ? (
+                    <p className="mt-3 rounded-xl bg-card p-2 text-sm" role="alert">
+                      This can&apos;t be sold here yet. All {p.stock.warehouse} are in the warehouse, which is not a sales point. Move
+                      some to the shop first.
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      className={`${btnSecondary} mt-3 w-full`}
+                      onClick={() => setState((s) => ({ ...s, triedWarehouse: [...s.triedWarehouse, p.id] }))}
+                    >
+                      Add
+                    </button>
+                  )
                 ) : needsConfirm ? (
                   <button
                     type="button"

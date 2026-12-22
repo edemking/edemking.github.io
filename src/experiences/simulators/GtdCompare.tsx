@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import { gtdDemo, type DemoUnit, type OfferMode } from "@/content/demo-data/gtd";
 import { SimulatorFrame, btnPrimary, btnSecondary, usePersistentState } from "./shared";
 
@@ -26,6 +27,17 @@ function terms(unit: DemoUnit, mode: OfferMode): string[] | null {
   return null;
 }
 
+/** The headline figure for a unit in the chosen mode. */
+function headline(unit: DemoUnit, mode: OfferMode): string | null {
+  if (mode === "buy" && unit.offers.buy) return money(unit.offers.buy.price);
+  if (mode === "rent" && unit.offers.rent) return `${money(unit.offers.rent.perMonth)} a month`;
+  if (mode === "lease" && unit.offers.lease) return `${money(unit.offers.lease.upfront)} for ${unit.offers.lease.years} years`;
+  return null;
+}
+
+const offeredModes = (u: DemoUnit) => modes.filter((m) => u.offers[m.id]).map((m) => m.label.toLowerCase());
+const list = (items: string[]) => (items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`);
+
 const describe = (u: DemoUnit) => `${u.type}${u.bedrooms ? `, ${u.bedrooms} bedroom${u.bedrooms > 1 ? "s" : ""}` : ""}`;
 
 /** A model of GTD's comparison: real terms per mode, one unit in the list and on the plan. */
@@ -35,7 +47,12 @@ export default function GtdCompare() {
   const available = units.filter((u) => terms(u, state.mode));
   const selected = units.find((u) => u.id === state.selected) ?? null;
 
-  const select = (id: string) => setState((s) => ({ ...s, selected: id, requested: null }));
+  const summaryRef = useRef<HTMLDivElement>(null);
+  const select = (id: string, fromPlan = false) => {
+    setState((s) => ({ ...s, selected: id, requested: null }));
+    // On a phone the summary sits under the plan: bring it into view if the tap left it below the fold.
+    if (fromPlan) requestAnimationFrame(() => summaryRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  };
   const toggleShortlist = (id: string) =>
     setState((s) => ({
       ...s,
@@ -80,7 +97,7 @@ export default function GtdCompare() {
                   <button
                     key={u.id}
                     type="button"
-                    onClick={() => select(u.id)}
+                    onClick={() => select(u.id, true)}
                     aria-pressed={isSelected}
                     aria-label={`Unit ${u.id}, ${describe(u)}${offered ? "" : `, not offered to ${state.mode}`}`}
                     style={{ gridRow: u.row + 1, gridColumn: u.col + 1 }}
@@ -99,6 +116,52 @@ export default function GtdCompare() {
             </div>
           </div>
           <p className="mt-2 text-xs text-muted-foreground">Solid units are offered to {state.mode}; dashed ones are not.</p>
+          <div ref={summaryRef} aria-live="polite" className="mt-4 scroll-mb-4 rounded-2xl border-2 border-brand/60 bg-card p-4">
+            {selected ? (
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
+                <div>
+                  <dt className="text-xs text-muted-foreground">Unit</dt>
+                  <dd className="text-xl font-bold">{selected.id}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Type</dt>
+                  <dd>{describe(selected)}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">{state.mode === "buy" ? "Price" : state.mode === "rent" ? "Rent" : "Lease"}</dt>
+                  <dd className="font-bold">{headline(selected, state.mode) ?? `Not offered to ${state.mode}`}</dd>
+                </div>
+                <div>
+                  <dt className="text-xs text-muted-foreground">Availability</dt>
+                  <dd>Offered to {list(offeredModes(selected))}</dd>
+                </div>
+                <div className="col-span-2">
+                  <dt className="sr-only">Next step</dt>
+                  <dd>
+                    {!terms(selected, state.mode) ? (
+                      <div className="flex flex-wrap gap-2">
+                        {modes
+                          .filter((m) => selected.offers[m.id])
+                          .map((m) => (
+                            <button key={m.id} type="button" className={btnSecondary} onClick={() => setState((s) => ({ ...s, mode: m.id }))}>
+                              See it to {m.label.toLowerCase()}
+                            </button>
+                          ))}
+                      </div>
+                    ) : state.requested === selected.id ? (
+                      <p>Viewing request ready. In the product it goes to {gtdDemo.developer}, with no account needed. Here nothing is sent.</p>
+                    ) : (
+                      <button type="button" className={btnPrimary} onClick={() => setState((s) => ({ ...s, requested: selected.id }))}>
+                        Request a viewing
+                      </button>
+                    )}
+                  </dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="text-sm text-muted-foreground">Pick a unit on the plan or in the list. Its details appear here.</p>
+            )}
+          </div>
         </div>
 
         {/* List */}
@@ -133,35 +196,7 @@ export default function GtdCompare() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 lg:grid-cols-2" aria-live="polite">
-        <div className="rounded-2xl bg-surface p-4">
-          {selected ? (
-            <>
-              <p className="font-bold">
-                Unit {selected.id} · {describe(selected)}
-              </p>
-              {terms(selected, state.mode) ? (
-                <>
-                  <p className="mt-1 text-sm text-muted-foreground">Provider: {gtdDemo.developer}</p>
-                  {state.requested === selected.id ? (
-                    <p className="mt-3 text-sm">
-                      Viewing request ready. In the product it goes to {gtdDemo.developer}, with no account needed. Here nothing is
-                      sent.
-                    </p>
-                  ) : (
-                    <button type="button" className={`${btnPrimary} mt-3`} onClick={() => setState((s) => ({ ...s, requested: selected.id }))}>
-                      Request a viewing
-                    </button>
-                  )}
-                </>
-              ) : (
-                <p className="mt-2 text-sm">This unit is not offered to {state.mode}. Try another way of living there.</p>
-              )}
-            </>
-          ) : (
-            <p className="text-sm text-muted-foreground">Pick a unit in the list or on the plan.</p>
-          )}
-        </div>
+      <div className="mt-6">
         <div className="rounded-2xl bg-surface p-4">
           <p className="font-bold">Shortlist (on this device)</p>
           {state.shortlist.length === 0 ? (
