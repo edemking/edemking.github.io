@@ -16,12 +16,18 @@ All site content lives in `src/content/`. Edit a file, commit, and the site rebu
 
 | File | What it holds |
 | --- | --- |
-| `src/content/site.ts` | Site URL, title, description, footer credits |
-| `src/content/profile.ts` | Name, role, contact, CV path, headshot, profile links, playlist, motivation |
-| `src/content/experience.ts` | Work history and education |
-| `src/content/projects.ts` | Client websites (order here = order on the site) |
+| `src/content/site.ts` | Site URL, title, description, footer note |
+| `src/content/profile.ts` | Name, role, contact, CV path (unset for now), headshot, profile links, playlist, motivation |
+| `src/content/experience.ts` | Education, plus a private work-history record that is not published |
+| `src/content/about.ts` | About page copy: story, interests, selected journey, services, tools and FAQ |
+| `src/content/projects.ts` | Products and client websites (order here = order on the site) |
+| `src/content/home.ts` | Homepage copy: hero and the three chapters |
+| `src/content/case-studies/` | Case studies: `registry.ts` for facts and approval, one `.mdx` file per study |
+| `src/content/demo-data/` | Invented data for the case-study simulators |
 
 Pages never import these files directly. They read them through `src/lib/content.ts`, so content can later come from a Laravel API by changing that one module.
+
+The CV is not published. The original contains referees' contact details and lives in the git-ignored `private/` folder. To publish a CV, put a checked copy without third-party details in `public/` and set `profile.cvPath`; the footer link appears automatically.
 
 Add profile links (LinkedIn and others) to `profile.social`: they feed the structured data search and AI engines use.
 
@@ -40,6 +46,26 @@ This writes `public/img/<name>.webp` (max 1920 px wide) and prints the dimension
 - Colours are design tokens in `src/app/globals.css` (light in `:root`, dark in `.dark`). Use the token classes (`bg-card`, `bg-surface`, `text-muted-foreground`, `text-brand`…), never hex values in components.
 - The visitor's system theme is used until they pick one with the toggle; the choice is saved in `localStorage`.
 - Reduced motion is respected site-wide: `MotionProvider` (Framer Motion), `useMotionOK()` for JS loops, and a CSS rule that stops CSS animations. Smooth scrolling (Lenis) runs only on mouse/trackpad devices.
+- One owner per kind of motion: GSAP + ScrollTrigger for scroll-driven motion (`src/components/home/ScrollStory.tsx`, loaded after the page is interactive and never with reduced motion), Framer Motion for component state, React Three Fiber's frame loop inside a canvas.
+- Anything that moves by itself has a pause button (the marquee, the 3D logo).
+
+## 3D logo
+
+`src/experiences/logo/` extrudes the vector mark (`public/brand/devedem-mark.svg`, paths in `src/lib/brand/mark.ts`) with three.js at runtime, so there is no model file.
+
+- The SVG poster paints first; the three.js chunk loads only when the logo nears the screen and `webglCapability()` in `src/lib/device.ts` allows it (no reduced motion, no data saver, at least 4 GB memory and 4 cores, WebGL available).
+- Rendering stops off-screen, and the logo returns to the poster if it runs below 30 fps.
+- Test it on a device at `/playground/logo`: it shows the mode, frame rate and pixel ratio. The page is kept out of search results until the Playground launches.
+
+## Case studies
+
+Case studies are drafts until the client approves them in writing:
+
+1. Write or edit the study in `src/content/case-studies/<slug>.mdx`. Put `<Simulator />` where the demo should appear.
+2. Preview drafts locally: `SHOW_DRAFTS=1 npm run dev`, then open `/work/<slug>`.
+3. To publish, fill in `approval` (who approved, the date, where the written approval is kept) and `role` in `registry.ts`. Only then is the page built, listed at `/work`, and added to the sitemap and `llms.txt`.
+
+Never set `SHOW_DRAFTS` on a deploy. Simulators live in `src/experiences/simulators/`, use only `src/content/demo-data/`, and a lint rule blocks any network request from them.
 
 ## Search and AI visibility
 
@@ -55,10 +81,11 @@ When you add a route, add it to `src/app/sitemap.ts` and give its `page.tsx` a `
 
 ```
 src/app/          routes (server components: metadata, JSON-LD, data loading)
-src/views/        page bodies (client components)
-src/components/   shared UI, animations, providers, SEO helpers
+src/views/        page bodies
+src/experiences/  heavy interactive islands (3D logo, case-study simulators), each lazy-loaded behind a poster
+src/components/   shared UI, homepage sections, animations, providers, SEO helpers
 src/content/      site content
-src/lib/          content loader, fonts, SEO, theme
+src/lib/          content loader, fonts, SEO, theme, brand paths, device checks
 scripts/          build helpers
 ```
 

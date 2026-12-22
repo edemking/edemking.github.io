@@ -7,15 +7,15 @@ export const profile: Profile = {
   location: { city: "Accra", country: "Ghana" },
   timeZone: "Africa/Accra",
   summary:
-    "Software engineer based in Accra, Ghana, focused on crafting digital solutions and seamless user experiences.",
+    "Senior software engineer based in Ghana who builds enterprise software and digital products, with an interest in how people make sense of the systems they use.",
   email: "davidedemofc@gmail.com",
   phone: { display: "+233 55 176 0788", href: "tel:+233551760788" },
-  cvPath: "/David-Edem-Ndanu-CV.pdf",
+  // cvPath stays unset until a CV without referee contact details is approved.
   headshot: {
-    src: "/DAVID-EDEM-NDANU.webp",
-    alt: "Portrait of David Edem Ndanu",
-    width: 560,
-    height: 617,
+    src: "/img/david-edem-ndanu-portrait.webp",
+    alt: "David Edem Ndanu, arms crossed, in a black pinstripe shirt",
+    width: 1100,
+    height: 1100,
   },
   // Add LinkedIn and other profiles here; they feed the Person schema (sameAs).
   social: [{ label: "GitHub", url: "https://github.com/edemking" }],
@@ -24,5 +24,10 @@ export const profile: Profile = {
     author: "Dr. Thomas A. Ndanu",
     relation: "My Dad",
   },
-  playlist: ["2twcZTB1udOEzDCPpTiOju", "6dSUujR460zx2N7868TuBI"],
+  playlist: [
+    "4W0YLd5sr2LpkURkw0PXL2",
+    "7qqOrc0Uvpvl5NvoAPRGLE",
+    "6fNgeG2m9VSYXl095rxhTz",
+    "15MbHCbnGXgfOhoRWJR285",
+  ],
 };

@@ -1,0 +1,87 @@
+## The problem and who it is for
+
+The need is not "browse events". It is choosing somewhere to go, knowing who is responsible for the ticket, and having a way back to the people and the night afterwards.
+
+Flexaurine is a Europe-first app and website for finding a night, a meetup or a community. Some events are sold through Flexaurine; others are promoted programmes hosted elsewhere. The interface always says which is which.
+
+## Try the journey
+
+Move from choosing a city to a passport stamp, with invented events. Payments and door checks are simulated. It is not the product and makes no network requests.
+
+<Simulator />
+
+## How the design got here
+
+The client brought some early ideas and concept images. I worked out how they could become one product people could use, then designed and built all of it on my own.
+
+Flexaurine started as one sentence on a cream page in November 2026. In about six weeks the homepage took five more forms. These are captures from the project's own files, in order, with the reason each one changed.
+
+<Stages />
+
+The look kept moving. The rules underneath did not: every listing says who runs it, a paid ticket follows a verified payment, and a stamp follows a real check-in.
+
+<WebFrames />
+
+<Detail summary="How the lobby is built">
+
+The hall began as generated image studies. I tried two ways of making it turn: a hall modelled in Blender, and a panorama assembled by script from the chosen study, with nine doorways around it. The site uses the panorama.
+
+It is cut into six pictures, about half a megabyte in total, and arranged as a room with CSS. There is no 3D engine to download. Each door is a real link placed at the same angle as its painted arch, so it stays in position as the room turns and works with a keyboard.
+
+</Detail>
+
+## Design decisions
+
+<Decisions>
+<Decision title="Every listing says who runs it">
+
+A listing carries an ownership label, so a visitor knows before they commit who issues the ticket and who to ask when something changes.
+
+</Decision>
+<Decision title="The decision to go is one action">
+
+Free events register immediately. Paid events open a reserve step that says plainly that a ticket is issued only after the payment has been verified.
+
+</Decision>
+<Decision title="Membership, not a message thread">
+
+A community can be joined and left. Shared lists show people who chose to be visible and share an interest; the app says this is not a contact list.
+
+</Decision>
+<Decision title="Readable when it matters">
+
+The lobby is for arriving. Past the door, listings, forms and tickets use plain layouts so they stay readable. The app follows the same journey in its earlier paper style. Status is a word as well as a colour.
+
+</Decision>
+</Decisions>
+
+<Frames tall />
+
+The app screens above were captured on 30 November 2026.
+
+## Engineering decisions
+
+<Decisions>
+<Decision title="Attendance begins at check-in">
+
+A passport stamp is added after a door check, not when a place is reserved. The score on the phone is the server's number, so opening a ticket never invents a visit.
+
+</Decision>
+<Decision title="One account across web and mobile">
+
+The website and the phone app share one account and one catalogue, so an event found on one is the same event, with the same ticket, on the other.
+
+</Decision>
+</Decisions>
+
+## Constraints and tradeoffs
+
+The live site runs on invented listings, and the event pages say so. The venues are not real places.
+
+Payment comes before the ticket. That can mean a short wait between reserving and holding a ticket, and the interface says so rather than showing a ticket that might not be honoured.
+
+## What comes next
+
+Chat, maps, a wallet, rewards and push notifications are not part of this working prototype. No engagement, accessibility compliance or social impact figures are claimed here.
+
+The questions I would like to answer next are whether people trust a ticket more when they can see who issues it, and whether the stamp at the door feels like a small reward or one more thing to do.

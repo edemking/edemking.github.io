@@ -1,14 +1,16 @@
 import type { SiteConfig } from "./types";
 
 export const site: SiteConfig = {
-  url: "https://devedem.com",
+  // The host the live site answers on: devedem.com redirects here, so canonicals must match.
+  url: "https://www.devedem.com",
   name: "Devedem",
-  title: "Devedem: David Edem Ndanu, Software Engineer",
+  title: "David Edem Ndanu (Devedem) · Senior Software Engineer",
   description:
-    "Portfolio of David Edem Ndanu, a software engineer in Accra, Ghana, working across web design, custom software development and user experience.",
+    "David Edem Ndanu is a senior software engineer based in Ghana who builds enterprise software and digital products for web and mobile.",
   locale: "en_GB",
-  credits: [
-    { label: "Designed by", name: "Governor", url: "https://degovernor.com" },
-    { label: "Developed by", name: "Moi" },
-  ],
+  footerNote: "Digitally crafted with you in mind. ❤️",
+  contact: {
+    title: "Have something in mind?",
+    body: "I'm open to software projects, creative collaborations and conversations about how people interact with technology.",
+  },
 };

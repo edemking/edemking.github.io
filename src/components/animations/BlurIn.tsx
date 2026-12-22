@@ -14,9 +14,9 @@ export const BlurIn = ({ children, className, delay }: { children: React.ReactNo
     return (
         <motion.span
             ref={ref}
-            initial={{ filter: 'blur(20px)', opacity: 0 }}
+            initial={{ filter: 'blur(8px)', opacity: 0 }}
             animate={isInView ? { filter: 'blur(0px)', opacity: 1 } : {}}
-            transition={{ duration: 1.2, delay: delay }}
+            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1], delay: delay }}
             className={className}
         >
             {children}

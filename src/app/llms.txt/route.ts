@@ -1,48 +1,47 @@
-import { getEducation, getExperience, getProfile, getProjects, getSite } from "@/lib/content";
+import { getAbout, getCaseStudies, getProfile, getProjects, getSite } from "@/lib/content";
 import { absoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
 /**
- * /llms.txt: a plain-text summary of the site for AI assistants and
- * answer engines (https://llmstxt.org). Generated from the same content
- * as the pages, so it never drifts from what the site says.
+ * /llms.txt: a concise plain-text summary of the site for AI assistants and
+ * answer engines (https://llmstxt.org). Generated from the same content as
+ * the pages. It points to the public pages rather than repeating them.
  */
 export async function GET() {
-  const [site, profile, experience, education, projects] = await Promise.all([
+  const [site, profile, projects, studies, about] = await Promise.all([
     getSite(),
     getProfile(),
-    getExperience(),
-    getEducation(),
     getProjects(),
+    getCaseStudies(),
+    getAbout(),
   ]);
+  const approved = studies.filter((c) => c.approval !== null);
 
   const lines = [
-    `# ${site.name}: ${profile.name}`,
+    `# ${profile.name} (${profile.brand})`,
     "",
     `> ${profile.summary}`,
     "",
-    `${profile.name} (${profile.brand}) is a ${profile.role.toLowerCase()} based in ${profile.location.city}, ${profile.location.country}.`,
     `Contact: ${profile.email}`,
     "",
     "## Pages",
-    `- [Home](${absoluteUrl("/")}): introduction, experience and selected work`,
-    `- [About](${absoluteUrl("/about")}): background, tech stack and services`,
-    `- [Projects](${absoluteUrl("/projects")}): client websites`,
-    `- [CV (PDF)](${absoluteUrl(profile.cvPath)})`,
+    `- [Home](${absoluteUrl("/")}): introduction and selected work`,
+    `- [About](${absoluteUrl("/about")}): background, interests, professional experience, capabilities and tools`,
+    `- [Work](${absoluteUrl("/projects")}): selected websites and digital platforms`,
+    ...(approved.length ? [`- [Case studies](${absoluteUrl("/work")}): problems, decisions and fictional-data demos`] : []),
     "",
-    "## Experience",
-    ...experience.map((e) => `- ${e.period}: ${e.role}, ${e.company} (${e.arrangement})`),
+    "## Interests",
+    ...about.exploring.map((e) => `- ${e.title}`),
     "",
-    "## Education",
-    ...education.map(
-      (e) => `- ${e.period}: ${e.qualification}, ${e.institution}${e.honours ? `, ${e.honours}` : ""}`
-    ),
-    "",
-    "## Client websites",
-    ...projects.map((p) => `- [${p.title}](${p.url}): ${p.summary}`),
+    ...(approved.length
+      ? ["## Case studies", ...approved.map((c) => `- [${c.title}](${absoluteUrl(`/work/${c.slug}`)}): ${c.summary}`), ""]
+      : []),
+    "## Selected projects",
+    ...projects.map((p) => `- [${p.title}](${p.signInOnly ? absoluteUrl(`/work/${p.slug}`) : p.url}): ${p.category}. ${p.description}`),
     "",
     "## Profiles",
+    `- [${site.name}](${site.url})`,
     ...profile.social.map((s) => `- [${s.label}](${s.url})`),
     "",
   ];

@@ -1,5 +1,9 @@
 import type { EducationItem, ExperienceItem } from "./types";
 
+/**
+ * Private working record. Not rendered or exported while titles, dates and
+ * employers are reconciled with the CV; About shows the selected journey.
+ */
 export const experience: ExperienceItem[] = [
   { period: "2024 - Present", role: "Senior Software Engineer", company: "Diba Marketing Partners", arrangement: "Remote" },
   { period: "2023 - 2024", role: "Senior Software Engineer", company: "Horizon Info Labs", arrangement: "Remote" },
@@ -10,10 +14,10 @@ export const experience: ExperienceItem[] = [
 ];
 
 export const education: EducationItem[] = [
+  // Start year and honours wording are awaiting confirmation; only the graduation year is published.
   {
-    period: "2015 - 2018",
-    qualification: "BSc. Information Technology",
+    period: "2018",
+    qualification: "BSc in Information Technology",
     institution: "Accra Institute of Technology",
-    honours: "First Class Honours",
   },
 ];

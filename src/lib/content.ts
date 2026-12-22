@@ -8,8 +8,22 @@
 import { site } from "@/content/site";
 import { profile } from "@/content/profile";
 import { education, experience } from "@/content/experience";
-import { projects } from "@/content/projects";
-import type { EducationItem, ExperienceItem, Profile, Project, SiteConfig } from "@/content/types";
+import { projects, projectsIntro } from "@/content/projects";
+import { home } from "@/content/home";
+import { about } from "@/content/about";
+import { caseStudies } from "@/content/case-studies/registry";
+import { showcases } from "@/content/showcase";
+import type {
+  AboutContent,
+  CaseStudy,
+  EducationItem,
+  ExperienceItem,
+  HomeContent,
+  Profile,
+  Project,
+  ProductShowcase,
+  SiteConfig,
+} from "@/content/types";
 
 export async function getSite(): Promise<SiteConfig> {
   return site;
@@ -27,14 +41,37 @@ export async function getEducation(): Promise<EducationItem[]> {
   return education;
 }
 
+export async function getHome(): Promise<HomeContent> {
+  return home;
+}
+
+export async function getAbout(): Promise<AboutContent> {
+  return about;
+}
+
 export async function getProjects(): Promise<Project[]> {
   return projects;
 }
 
-/** Projects that have a homepage carousel card, in display order. */
-export async function getProjectPreviews(): Promise<Project[]> {
-  const order = ["diba-delight", "governor", "ulani", "indigin"];
-  return order
-    .map((slug) => projects.find((p) => p.slug === slug))
-    .filter((p): p is Project => Boolean(p?.preview));
+export async function getProjectsIntro(): Promise<string> {
+  return projectsIntro;
+}
+
+/**
+ * Case studies that may be built: approved ones, plus drafts when
+ * SHOW_DRAFTS=1 is set for a local preview. Drafts never reach a deploy
+ * unless that variable is set on purpose.
+ */
+export async function getCaseStudies(): Promise<CaseStudy[]> {
+  const showDrafts = process.env.SHOW_DRAFTS === "1";
+  return caseStudies.filter((c) => c.approval !== null || showDrafts);
+}
+
+export async function getCaseStudy(slug: string): Promise<CaseStudy | undefined> {
+  return (await getCaseStudies()).find((c) => c.slug === slug);
+}
+
+/** Visual material for the flagship products, in the order they are featured. */
+export async function getShowcases(): Promise<ProductShowcase[]> {
+  return showcases;
 }

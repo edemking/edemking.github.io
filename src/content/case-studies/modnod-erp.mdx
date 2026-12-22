@@ -1,0 +1,83 @@
+## The problem and who it is for
+
+A factory's day is a chain of custody. Materials leave a store, people make something, finished goods sit in a named place, a sale can only happen from a sales point, and the accounts have to say what changed.
+
+The hard part is not a shortage of features. It is keeping each of those steps recognisable to the person doing it, in the units and words that person already uses, in a Ghanaian business where money moves as cash and as mobile money.
+
+- An owner who moves across the business and needs to see what needs attention.
+- A teller whose job is to finish a sale at a counter.
+- A production manager who starts a run, records what was made and confirms stock.
+- A storekeeper who receives materials and needs balances in the right unit.
+- An accountant who has to tell money owed from money not yet owed.
+
+## Try the counter
+
+A small model of the counter, built from invented data. Take on the three challenges, or explore it freely. It is not the product and makes no network requests.
+
+<Simulator />
+
+## Design decisions
+
+<Decisions>
+<Decision title="The counter is a different room">
+
+The point-of-sale screen leaves the dense ERP sidebar behind. The person at the counter gets large product tiles, a readable quantity with a +1 button, the amount due always in view and one action: complete the sale.
+
+</Decision>
+<Decision title="Cash and MoMo are equal choices">
+
+Both are large, side by side, because that is how money actually moves. Neither is tucked behind a menu.
+
+</Decision>
+<Decision title="Missing is not zero">
+
+An open production run shows **Not recorded** for quantities nobody has entered yet, instead of 0. A zero would invite the next person to confirm a count that never happened.
+
+</Decision>
+<Decision title="Money is explained where it confuses">
+
+Purchases say that goods received are not yet money owed to the supplier. Accounting says that a raw-material difference is not a profit figure. Status is always a word, and colour only supports it.
+
+</Decision>
+</Decisions>
+
+<Frames />
+
+## Try to break a sale
+
+A single sale can change stock levels, customer balances and financial reports. The person at the counter should be able to finish that sale without having to think about every record it affects. Networks drop and people press buttons twice, so here are three ways to test that.
+
+<BreakTheSale />
+
+## Engineering decisions
+
+<Decisions>
+<Decision title="Place is part of the number">
+
+Stock is never just "3 on hand". It is three in the warehouse, none in the shop and none on a truck. The counter refuses to sell from a warehouse and says why in a sentence, not only with a disabled button.
+
+</Decision>
+<Decision title="Modules, not editions">
+
+Each client licenses a core and turns on only the modules it needs: sales, point of sale, inventory, procurement, manufacturing, accounting, HR and more. Modules are separated by job and joined by their consequences.
+
+</Decision>
+</Decisions>
+
+<Detail summary="What a completed sale records">
+
+A sale always names the stock location it came from. The receipt names the item, the teller, the customer and that location, so anyone reading it later can follow the goods and the money back to the counter.
+
+</Detail>
+
+## Constraints and tradeoffs
+
+The counter does less on purpose. A teller cannot sell what is sitting in the warehouse; someone has to move it to the shop first. That is an extra step on a busy day, and it is the step that keeps every location's count honest.
+
+## Where it stands
+
+A business uses ModNod today. The decisions above are visible in the product and written into its design standards. No formal user research, literacy testing or accessibility audit has been carried out yet.
+
+## What I would investigate next
+
+The next question is whether these interface decisions make daily tasks easier for the people using the system. I would like to evaluate how tellers respond to stock exceptions, how quickly new staff understand the sales workflow and where additional guidance is needed.
