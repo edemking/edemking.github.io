@@ -62,11 +62,6 @@ const FooterNav = ({
             </a>
             <CopyEmail email={profile.email} />
           </li>
-          <li>
-            <a href={profile.phone.href} className={linkCls}>
-              {profile.phone.display}
-            </a>
-          </li>
           {profile.social.map((s) => (
             <li key={s.url}>
               <a href={s.url} target="_blank" rel="noopener noreferrer" className={linkCls}>

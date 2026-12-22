@@ -8,7 +8,7 @@ export const site: SiteConfig = {
   description:
     "David Edem Ndanu is a senior software engineer based in Ghana who builds enterprise software and digital products for web and mobile.",
   locale: "en_GB",
-  footerNote: "Digitally crafted with you in mind. ❤️",
+  footerNote: "Digitally crafted with you in mind ❤️",
   contact: {
     title: "Have something in mind?",
     body: "I'm open to software projects, creative collaborations and conversations about how people interact with technology.",
