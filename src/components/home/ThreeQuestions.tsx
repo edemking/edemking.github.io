@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Dotted } from "@/components/brand/Dot";
 import LogoIsland from "@/experiences/logo/LogoIsland";
 import type { LogoMode } from "@/experiences/logo/LogoScene";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { Chapter, HomeContent } from "@/content/types";
 
 const MODE_BY_CHAPTER: Record<string, LogoMode> = {
@@ -19,7 +19,7 @@ const CAPTION: Record<LogoMode, string> = {
   nuanced: "Nuanced experience: the finished object, polished and lit, turning towards you.",
 };
 
-const headerStyle = `${displayThin.className} text-4xl sm:text-5xl lg:text-7xl text-wrap`;
+const headerStyle = `${displaySerif.className} text-4xl sm:text-5xl lg:text-7xl text-wrap`;
 
 /**
  * "Three questions. One approach." The 3D mark answers each question in

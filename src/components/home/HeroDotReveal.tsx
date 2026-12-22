@@ -17,7 +17,7 @@ import {
 import { Dot, Dotted } from "@/components/brand/Dot";
 import Magnetic from "@/components/brand/Magnetic";
 import { useMotionOK } from "@/components/providers/MotionProvider";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import { useLenis } from "lenis/react";
 import type { HomeContent, Profile } from "@/content/types";
 
@@ -361,7 +361,7 @@ function MovingHero({ hero, profile }: Props) {
     if (next !== phase) setPhase(next);
   });
 
-  const lineCls = `${displayThin.className} block overflow-hidden pb-[0.14em] -mb-[0.14em]`;
+  const lineCls = `${displaySerif.className} block overflow-hidden pb-[0.14em] -mb-[0.14em]`;
 
   /*
    * The headline is drawn in each layer in the same place: on the page, as
@@ -432,7 +432,7 @@ function MovingHero({ hero, profile }: Props) {
   const iAm = (variant: "base" | "lens" | "ghost") => (
     <p
       aria-hidden="true"
-      className={`${displayThin.className} text-[1.75rem] md:text-[clamp(1.5rem,2.6vw,2.6rem)] leading-none ${
+      className={`${displaySerif.className} text-[1.75rem] md:text-[clamp(1.5rem,2.6vw,2.6rem)] leading-none ${
         variant === "base" ? "text-brand" : variant === "lens" ? "text-white/70" : "invisible"
       }`}
     >
@@ -557,7 +557,7 @@ function StillHero({ hero, profile }: Props) {
   return (
     <section aria-labelledby="hero-title">
       <div className="px-4 pt-28 pb-16 lg:px-20 lg:pt-32">
-        <h1 id="hero-title" className={`${displayThin.className} ${HEADLINE_SIZE}`}>
+        <h1 id="hero-title" className={`${displaySerif.className} ${HEADLINE_SIZE}`}>
           <span className="sr-only">{profile.name}: </span>
           {hero.lines.map((line, i) => (
             <span key={line} className="block">
@@ -572,7 +572,7 @@ function StillHero({ hero, profile }: Props) {
           style={{ backgroundColor: PANEL_BG }}
         >
           <div className="flex flex-col justify-center gap-10 p-8 lg:p-16">
-            <p className={`${displayThin.className} text-5xl leading-[1.02] sm:text-6xl xl:text-8xl`}>
+            <p className={`${displaySerif.className} text-5xl leading-[1.02] sm:text-6xl xl:text-8xl`}>
               <span className="mb-4 block text-2xl text-white/70 lg:text-4xl">I am</span>
               {profile.name.split(" ").map((part, i, all) => (
                 <span key={part} className="block">

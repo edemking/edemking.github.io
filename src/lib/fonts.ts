@@ -23,23 +23,15 @@ export const figtreeBoldItalic = localFont({
   display: "swap",
 });
 
-const serifExtraLight = localFont({
-  src: "../app/fonts/source-serif-4/SourceSerif4-ExtraLight.woff2",
+const serifRegular = localFont({
+  src: "../app/fonts/source-serif-4/SourceSerif4-Regular.woff2",
   display: "swap",
 });
 
-const serifLight = localFont({
-  src: "../app/fonts/source-serif-4/SourceSerif4-Light.woff2",
-  display: "swap",
-});
-
-/** Source Serif 4 is set a little tighter, as large type needs. */
-const tight = "tracking-[-0.02em]";
-
-/** Source Serif 4 ExtraLight: hero and large statements. */
-export const displayThin = { className: `${serifExtraLight.className} ${tight}` };
-
-/** Source Serif 4 Light: project titles. */
-export const displayLight = { className: `${serifLight.className} ${tight}` };
+/**
+ * Source Serif 4 Regular, in its large-size drawing: every headline and
+ * title. Set a little tighter, as large type needs.
+ */
+export const displaySerif = { className: `${serifRegular.className} tracking-[-0.02em]` };
 
 export const figtreeBoldClass = "[font-family:var(--font-figtree-bold),sans-serif]";

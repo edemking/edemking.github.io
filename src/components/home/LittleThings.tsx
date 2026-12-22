@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { useMotionOK } from "@/components/providers/MotionProvider";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 
 /*
  * "The little things": the same thing made twice. Visitors try both, say
@@ -310,7 +310,7 @@ export default function LittleThings() {
   const button = "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full px-5 text-sm transition active:scale-95";
   return (
     <div>
-      <h3 className={`${displayThin.className} text-3xl lg:text-4xl`}>The little things</h3>
+      <h3 className={`${displaySerif.className} text-3xl lg:text-4xl`}>The little things</h3>
       <p className="mt-3 text-lg text-muted-foreground">{round.lookOnly ? "This time, just look." : "They look the same. Try both."}</p>
 
       <div ref={stage} tabIndex={-1} role="group" aria-label={`Pair ${index + 1} of ${ROUNDS.length}`} className="mt-8 grid grid-cols-2 overflow-hidden rounded-3xl border border-border bg-card outline-none">

@@ -4,7 +4,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { AboutContent } from "@/content/types";
 
 const Loading = () => <div className="h-[34rem] rounded-3xl border border-border bg-card" />;
@@ -66,7 +66,7 @@ export default function Explorations({ items }: { items: AboutContent["exploring
         className="mt-10 grid gap-10 lg:grid-cols-12 lg:items-start"
       >
         <div className="lg:col-span-5">
-          <p className={`${displayThin.className} text-3xl leading-tight lg:text-4xl`}>{item.question}</p>
+          <p className={`${displaySerif.className} text-3xl leading-tight lg:text-4xl`}>{item.question}</p>
           <p className="mt-6 max-w-[46ch] text-lg text-muted-foreground">{item.invitation}</p>
           {item.link && (
             <Link href={item.link.href} className="group mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-lg transition-colors hover:border-brand hover:text-brand">

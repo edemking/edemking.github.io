@@ -7,7 +7,7 @@ import JsonLd from "@/components/seo/JsonLd";
 import { Decision, Decisions, Detail, Frames, Stages } from "@/components/case-study/blocks";
 import SimulatorIsland from "@/experiences/simulators/SimulatorIsland";
 import { getCaseStudies, getCaseStudy, getProjects, getShowcases } from "@/lib/content";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import { breadcrumbSchema, caseStudySchema, ogImage, pageMetadata } from "@/lib/seo";
 
 export const dynamicParams = false;
@@ -104,7 +104,7 @@ export default async function CaseStudyPage({ params }: Props) {
           </Link>{" "}
           · {study.kind}
         </p>
-        <h1 className={`${displayThin.className} mt-4 text-6xl leading-[1.02] lg:text-8xl`}>{study.title}</h1>
+        <h1 className={`${displaySerif.className} mt-4 text-6xl leading-[1.02] lg:text-8xl`}>{study.title}</h1>
         <p className="mt-5 max-w-3xl text-xl lg:text-2xl">{study.tagline}</p>
 
         <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
@@ -143,7 +143,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <section aria-labelledby="question" className="mt-20 grid gap-12 px-4 lg:mt-28 lg:grid-cols-12 lg:px-20">
         <div className="lg:col-span-8">
           <p className="text-sm text-brand">The question</p>
-          <h2 id="question" className={`${displayThin.className} mt-4 text-4xl leading-[1.1] lg:text-6xl`}>
+          <h2 id="question" className={`${displaySerif.className} mt-4 text-4xl leading-[1.1] lg:text-6xl`}>
             {study.question}
           </h2>
           {study.intro.map((p) => (
@@ -188,7 +188,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <Link href={`/work/${next.slug}`} className="group grid items-center gap-8 border-t border-border pt-10 md:grid-cols-12">
             <div className="md:col-span-7">
               <p className="text-sm text-muted-foreground">Next case study</p>
-              <p className={`${displayThin.className} mt-3 text-5xl transition-colors group-hover:text-brand lg:text-7xl`}>{next.title}</p>
+              <p className={`${displaySerif.className} mt-3 text-5xl transition-colors group-hover:text-brand lg:text-7xl`}>{next.title}</p>
               <p className="mt-3 max-w-[48ch] text-lg text-muted-foreground">{next.question}</p>
               <span className="mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 group-hover:border-brand group-hover:text-brand">
                 Read it

@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { CaseStudy, ProductShowcase, Project, Visual } from "@/content/types";
 
 export type FlagshipItem = {
@@ -24,8 +24,8 @@ function Details({ item, index }: { item: FlagshipItem; index: number }) {
         <span className="tabular-nums text-brand">0{index + 1}</span> · {study?.kind ?? project.category}
         {study && <> · {study.stage}</>}
       </p>
-      <h3 className={`${displayThin.className} mt-3 text-5xl leading-[1.05] lg:text-6xl`}>{project.title}</h3>
-      <p className={`${displayThin.className} mt-3 text-2xl text-muted-foreground lg:text-3xl`}>{showcase.line}</p>
+      <h3 className={`${displaySerif.className} mt-3 text-5xl leading-[1.05] lg:text-6xl`}>{project.title}</h3>
+      <p className={`${displaySerif.className} mt-3 text-2xl text-muted-foreground lg:text-3xl`}>{showcase.line}</p>
       <p className="mt-5 max-w-[52ch] text-lg">{project.description}</p>
       <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
         {study && (

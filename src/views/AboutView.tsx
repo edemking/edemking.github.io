@@ -5,7 +5,7 @@ import SketchToInterface from "@/components/about/SketchToInterface";
 import ToolExplorer from "@/components/about/ToolExplorer";
 import Workspace from "@/components/about/Workspace";
 import { Dotted } from "@/components/brand/Dot";
-import { displayThin } from "@/lib/fonts";
+import { displaySerif } from "@/lib/fonts";
 import type { AboutContent } from "@/content/types";
 
 /**
@@ -17,8 +17,8 @@ import type { AboutContent } from "@/content/types";
  * Copy comes from src/content/about.ts; the FAQ doubles as FAQPage schema.
  */
 
-const pageTitle = `${displayThin.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
-const sectionTitle = `${displayThin.className} text-5xl sm:text-6xl lg:text-7xl leading-[1.05] text-balance`;
+const pageTitle = `${displaySerif.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
+const sectionTitle = `${displaySerif.className} text-5xl sm:text-6xl lg:text-7xl leading-[1.05] text-balance`;
 
 export default function AboutView({ about }: { about: AboutContent }) {
   return (
@@ -52,7 +52,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
       <section aria-labelledby="belief-title" className="px-4 lg:px-20">
         <div className="grid gap-12 overflow-hidden rounded-3xl bg-[#0c0a0a] px-6 py-16 text-white sm:px-12 lg:grid-cols-12 lg:items-center lg:px-16 lg:py-24">
           <div className="lg:col-span-6">
-            <h2 id="belief-title" className={`${displayThin.className} text-4xl leading-[1.05] sm:text-5xl lg:text-7xl`}>
+            <h2 id="belief-title" className={`${displaySerif.className} text-4xl leading-[1.05] sm:text-5xl lg:text-7xl`}>
               <Dotted text={about.interlude.title} />
             </h2>
             <div className="mt-10 max-w-xl space-y-5 text-lg text-white/80 lg:text-xl">
@@ -87,7 +87,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
           {about.journey.map((step, i) => (
             <li key={step.organisation} className="group bg-background p-6 transition-colors hover:bg-card lg:p-8">
               <span className="text-sm tabular-nums text-brand">0{i + 1}</span>
-              <h3 className={`${displayThin.className} mt-6 text-3xl leading-tight lg:text-4xl`}>{step.organisation}</h3>
+              <h3 className={`${displaySerif.className} mt-6 text-3xl leading-tight lg:text-4xl`}>{step.organisation}</h3>
               <p className="mt-4 max-w-[40ch] text-lg text-muted-foreground">{step.body}</p>
             </li>
           ))}
@@ -106,7 +106,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
         <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2">
           {about.capabilities.map((s) => (
             <article key={s.title} className="group border-t border-foreground/20 pt-8 transition-colors hover:border-brand">
-              <h3 className={`${displayThin.className} text-3xl lg:text-4xl leading-tight`}>{s.title}</h3>
+              <h3 className={`${displaySerif.className} text-3xl lg:text-4xl leading-tight`}>{s.title}</h3>
               <p className="mt-4 max-w-[55ch] text-lg text-muted-foreground">{s.body}</p>
               {s.link && (
                 <Link href={s.link.href} className="group/link mt-5 inline-flex items-center gap-2 border-b border-foreground/30 pb-0.5 transition-colors hover:border-brand hover:text-brand">
@@ -143,7 +143,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
           <dl className="lg:col-span-7 lg:col-start-6">
             {about.faq.map((item) => (
               <div key={item.question} className="border-t border-foreground/20 py-8 first:pt-0 first:border-t-0">
-                <dt className={`${displayThin.className} text-2xl lg:text-3xl leading-snug`}>{item.question}</dt>
+                <dt className={`${displaySerif.className} text-2xl lg:text-3xl leading-snug`}>{item.question}</dt>
                 <dd className="mt-4 max-w-[62ch] text-lg text-muted-foreground">{item.answer}</dd>
               </div>
             ))}
