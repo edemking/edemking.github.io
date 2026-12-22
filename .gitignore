@@ -20,6 +20,9 @@
 # production
 /build
 
+# private files kept out of the public build (e.g. the CV with referee details)
+/private/
+
 # misc
 .DS_Store
 *.pem
