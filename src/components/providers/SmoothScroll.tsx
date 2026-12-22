@@ -6,6 +6,10 @@ import { useEffect, useState, type ReactNode } from "react";
 /**
  * Lenis smooth scrolling for mouse and trackpad only. Touch devices keep
  * native momentum scrolling, and reduced-motion visitors get native scroll.
+ *
+ * Lenis sits beside the page, never around it: wrapping the children once it
+ * switches on would remount the whole page and play the homepage opening twice.
+ * useLenis still finds it, because `root` shares it through the library's store.
  */
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const [enabled, setEnabled] = useState(false);
@@ -23,11 +27,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  if (!enabled) return <>{children}</>;
-
   return (
-    <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }}>
+    <>
+      {enabled && <ReactLenis root options={{ lerp: 0.1, smoothWheel: true }} />}
       {children}
-    </ReactLenis>
+    </>
   );
 }
