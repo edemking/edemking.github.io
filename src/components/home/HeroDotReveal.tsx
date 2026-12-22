@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import {
   animate,
+  cubicBezier,
   interpolate,
   motion,
   useMotionTemplate,
@@ -29,17 +30,49 @@ const LAYER = "absolute inset-0 flex flex-col justify-center px-4 pt-24 pb-10 lg
 
 /**
  * The film's timing, in seconds. The lines rise by about 1.05 s (CSS).
- * First visit: about 4.6 s to the open frame. Returning: about 3.2 s.
+ * First visit: about 6.4 s to the open frame. Returning: about 4.7 s.
  * A scroll at any point fast-forwards to the end.
+ *
+ * pace scales the drop and its bounces, rest is how long the dot sits still
+ * before the name forms, and film is [name, breath, reveal].
  */
-const FIRST_CUT = { dropAt: 1.0, dropLegs: [0.45, 0.26, 0.27], filmAt: 1.9, film: [1.05, 0.15, 1.5] };
-const RETURN_CUT = { dropAt: 0.75, dropLegs: [0.4], filmAt: 1.2, film: [0.75, 0.05, 1.2] };
+const FIRST_CUT = { dropAt: 1.0, pace: 1, rest: 0.3, film: [1.25, 0.1, 2] };
+const RETURN_CUT = { dropAt: 0.75, pace: 0.78, rest: 0.15, film: [0.9, 0.1, 1.4] };
 const SEEN_KEY = "devedem-hero-seen";
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const clamp01 = (t: number) => Math.min(Math.max(t, 0), 1);
-/** Fast at first, then slowing gently to rest. */
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+/** The lens swells slowly while it still reads as the dot, opens, then slows to rest. */
+const lensEase = cubicBezier(0.6, 0, 0.25, 1);
+
+/** Gravity: gathering speed on the way down, losing it on the way up. */
+const falling = (t: number) => t * t;
+const rising = (t: number) => 1 - (1 - t) * (1 - t);
+
+/** The dot's first fall, in seconds, then three bounces (height in ems of the headline). */
+const FALL = 0.5;
+const BOUNCES = [1, 0.5, 0.22];
+/** How much the dot flattens on each of its four landings. */
+const SQUASH = [0.34, 0.24, 0.15, 0.07];
+
+/**
+ * Keyframes for the drop. Like a real ball, a bounce half as high takes
+ * less time too: the time goes with the square root of the height.
+ */
+function dropKeyframes(from: number, em: number, pace: number) {
+  const y = [from, 0];
+  const at = [0, FALL * pace];
+  const ease = [falling];
+  const landings = [FALL * pace];
+  for (const height of BOUNCES) {
+    const half = 0.28 * Math.sqrt(height) * pace;
+    const start = at[at.length - 1];
+    y.push(-height * em, 0);
+    at.push(start + half, start + half * 2);
+    ease.push(rising, falling);
+    landings.push(start + half * 2);
+  }
+  return { y, at, ease, landings, total: at[at.length - 1] };
+}
 
 type Props = { hero: HomeContent["hero"]; profile: Profile };
 
@@ -47,8 +80,9 @@ type Props = { hero: HomeContent["hero"]; profile: Profile };
  * The homepage hero, in five beats:
  *
  * 1. "Design. Engineering. Nuanced experience" rises in, line by line.
- * 2. The Devedem dot drops from the top and lands as the closing full stop.
- * 3. On scroll, every letter but the initials D, E and N falls away, and
+ * 2. The Devedem dot drops from the top, bounces three times, each lower than
+ *    the last, and settles as the closing full stop.
+ * 3. Every letter but the initials D, E and N falls away, and
  *    the initials grow into David, Edem and Ndanu. The dot follows.
  * 4. The dot becomes a lens and grows until it fills the screen, revealing
  *    David's portrait on the right, fading into the dark side that holds
@@ -111,6 +145,7 @@ function MovingHero({ hero, profile }: Props) {
   const tw = useMotionValue(0); // width of "danu"
   const dy = useMotionValue(0); // how far it rises to make room for the actions
   const drop = useMotionValue(-3000); // the dot waits far above the stage
+  const squash = useMotionValue(0); // how flat it is, from 0 (round), as it lands
 
   /*
    * The film on one timeline, p from 0 to 1. Each beat hands over to the next:
@@ -119,7 +154,7 @@ function MovingHero({ hero, profile }: Props) {
    *   0.10-0.20  the dot slides to the edge of the N
    *   0.14-0.34  the names grow; the dot rides the edge of "danu"
    *   0.34-0.38  a breath
-   *   0.38-0.92  the lens opens: fast, then slowing as the last corners fill
+   *   0.38-0.92  the lens opens: the dot swells, bursts open, then slows as the last corners fill
    *   0.62-0.86  the name rises and the line and buttons settle in
    */
   const iAmOpacity = useTransform(p, [0.08, 0.16], [0, 1]);
@@ -141,8 +176,7 @@ function MovingHero({ hero, profile }: Props) {
   const settle = useTransform(p, [0.62, 0.86], [0, 1]);
   const shiftY = useTransform(() => dy.get() * easeInOut(settle.get()));
   const radius = useTransform(() => {
-    // Bursts open, then slows as the last corners of the photo fill in.
-    const t = easeOut(grow.get());
+    const t = lensEase(grow.get());
     const R = Math.hypot(sw.get() / 2, sh.get() / 2) * 1.03; // just past the corners from the centre
     return r0.get() + (R - r0.get()) * t;
   });
@@ -152,19 +186,22 @@ function MovingHero({ hero, profile }: Props) {
     return ax.get() + (ride - ax.get()) * easeInOut(toN.get());
   };
   const dotY = () => ay.get() + (by.get() - ay.get()) * easeInOut(toN.get()) + drop.get();
-  const toCentre = () => easeOut(clamp01(grow.get() / 0.7));
+  const toCentre = () => lensEase(grow.get());
   const cx = useTransform(() => {
     const x = dotX();
     return x + (sw.get() / 2 - x) * toCentre();
   });
   const cy = useTransform(() => {
     const y = dotY();
-    return y + (sh.get() / 2 - y) * toCentre();
+    // Flattening lowers the centre, so the dot stays on the line it lands on.
+    return y + (sh.get() / 2 - y) * toCentre() + radius.get() * squash.get();
   });
-  const clip = useMotionTemplate`circle(${radius}px at ${cx}px ${cy}px)`;
-  const tint = useTransform(grow, [0, 0.16], [1, 0]); // purple only while it is still a dot
+  const rx = useTransform(() => radius.get() * (1 + squash.get()));
+  const ry = useTransform(() => radius.get() * (1 - squash.get()));
+  const clip = useMotionTemplate`ellipse(${rx}px ${ry}px at ${cx}px ${cy}px)`;
+  const tint = useTransform(grow, [0.24, 0.48], [1, 0]); // stays purple until it is wide enough to reach the photo
   const photoScale = useTransform(grow, [0, 1], [1.12, 1]);
-  const lensDot = useTransform(grow, [0.2, 0.4], [0, 1]); // the full stop returns as the lens leaves it
+  const lensDot = useTransform(grow, [0.35, 0.55], [0, 1]); // the full stop returns as the lens leaves it
 
   // Who he is and the next steps.
   const outroOpacity = useTransform(p, [0.7, 0.86], [0, 1]);
@@ -226,6 +263,8 @@ function MovingHero({ hero, profile }: Props) {
       film?.stop();
       drop.stop();
       drop.set(0);
+      squash.stop();
+      squash.set(0);
       measure();
       film = animate(p, 1, {
         duration: Math.max(0.5, 1.1 * (1 - p.get())),
@@ -254,23 +293,30 @@ function MovingHero({ hero, profile }: Props) {
       localStorage.setItem(SEEN_KEY, "1");
     } catch {}
     const cut = returning ? RETURN_CUT : FIRST_CUT;
+    // The name waits for the dot to finish bouncing and rest.
+    const filmAt = cut.dropAt + dropKeyframes(0, 0, cut.pace).total + cut.rest;
 
     timers.push(
-      // The dot falls onto the last line and bounces (once, or just lands on a return visit).
+      // The dot falls onto the last line, bounces three times and settles.
       window.setTimeout(() => {
         measure();
-        const fs = markA.current ? parseFloat(getComputedStyle(markA.current).fontSize) : 100;
-        const h1 = -fs * 0.9;
-        const fall: [number, number, number, number] = [0.55, 0, 1, 0.45]; // gathers speed
-        const rise: [number, number, number, number] = [0.33, 1, 0.68, 1]; // slows to the top
-        const legs = cut.dropLegs;
-        const total = legs.reduce((a, b) => a + b, 0);
-        let at = 0;
-        const times = [0, ...legs.map((d) => (at += d) / total)];
-        const keys = legs.length === 1 ? [-(ay.get() + 140), 0] : [-(ay.get() + 140), 0, h1, 0];
-        animate(drop, keys, { duration: total, times, ease: legs.length === 1 ? [fall] : [fall, rise, fall] });
+        const em = markA.current ? parseFloat(getComputedStyle(markA.current).fontSize) : 100;
+        const { y, at, ease, landings, total } = dropKeyframes(-(ay.get() + 140), em, cut.pace);
+        animate(drop, y, { duration: total, times: at.map((t) => t / total), ease });
+        // Each landing flattens the dot for a moment, less each time.
+        const flat = landings.flatMap((t, i) => [
+          { t, v: 0 },
+          { t: t + 0.04, v: SQUASH[i] },
+          { t: t + 0.14, v: 0 },
+        ]);
+        const end = total + 0.14;
+        animate(squash, [0, ...flat.map((k) => k.v)], {
+          duration: end,
+          times: [0, ...flat.map((k) => k.t / end)],
+          ease: "easeOut",
+        });
       }, cut.dropAt * 1000),
-      window.setTimeout(measure, (cut.filmAt - 0.2) * 1000),
+      window.setTimeout(measure, (filmAt - 0.1) * 1000),
       // The name forms, holds for a breath, then the lens opens.
       window.setTimeout(() => {
         measure();
@@ -283,7 +329,7 @@ function MovingHero({ hero, profile }: Props) {
           ease: [smooth, "linear", "linear"],
           onComplete: release,
         });
-      }, cut.filmAt * 1000),
+      }, filmAt * 1000),
     );
 
     return () => {
