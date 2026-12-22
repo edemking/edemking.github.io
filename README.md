@@ -16,16 +16,18 @@ All site content lives in `src/content/`. Edit a file, commit, and the site rebu
 
 | File | What it holds |
 | --- | --- |
-| `src/content/site.ts` | Site URL, title, description, footer credits |
-| `src/content/profile.ts` | Name, role, contact, CV path, headshot, profile links, playlist, motivation |
-| `src/content/experience.ts` | Work history and education |
-| `src/content/projects.ts` | Client websites (order here = order on the site) |
-| `src/content/home.ts` | Homepage copy: hero, the three chapters, and the paths for each kind of visitor |
-| `src/content/dev-notes.ts` | Developer Mode notes (also listed in full at `/how-its-built`) |
+| `src/content/site.ts` | Site URL, title, description, footer note |
+| `src/content/profile.ts` | Name, role, contact, CV path (unset for now), headshot, profile links, playlist, motivation |
+| `src/content/experience.ts` | Education, plus a private work-history record that is not published |
+| `src/content/about.ts` | About page copy: story, interests, selected journey, services, tools and FAQ |
+| `src/content/projects.ts` | Products and client websites (order here = order on the site) |
+| `src/content/home.ts` | Homepage copy: hero and the three chapters |
 | `src/content/case-studies/` | Case studies: `registry.ts` for facts and approval, one `.mdx` file per study |
 | `src/content/demo-data/` | Invented data for the case-study simulators |
 
 Pages never import these files directly. They read them through `src/lib/content.ts`, so content can later come from a Laravel API by changing that one module.
+
+The CV is not published. The original contains referees' contact details and lives in the git-ignored `private/` folder. To publish a CV, put a checked copy without third-party details in `public/` and set `profile.cvPath`; the footer link appears automatically.
 
 Add profile links (LinkedIn and others) to `profile.social`: they feed the structured data search and AI engines use.
 
@@ -54,10 +56,6 @@ This writes `public/img/<name>.webp` (max 1920 px wide) and prints the dimension
 - The SVG poster paints first; the three.js chunk loads only when the logo nears the screen and `webglCapability()` in `src/lib/device.ts` allows it (no reduced motion, no data saver, at least 4 GB memory and 4 cores, WebGL available).
 - Rendering stops off-screen, and the logo returns to the poster if it runs below 30 fps.
 - Test it on a device at `/playground/logo`: it shows the mode, frame rate and pixel ratio. The page is kept out of search results until the Playground launches.
-
-## Experience Mode and Developer Mode
-
-The `</>` switch in the header turns on Developer Mode. It is saved in `localStorage` and set on `<html data-mode>` before paint. Place a note anywhere with `<DevNote id="…" />` and write it in `src/content/dev-notes.ts`. Notes load as a separate chunk only in Developer Mode, and `/how-its-built` lists them all as plain text. A note may only describe what the linked code really does.
 
 ## Case studies
 
