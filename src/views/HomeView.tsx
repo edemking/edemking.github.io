@@ -74,7 +74,7 @@ function ChapterIntro({ chapter }: { chapter: Chapter }) {
   );
 }
 
-/** Design: three products, each staged in its own way. */
+/** Design: the products, each staged in its own way. */
 function DesignChapter({ chapter, featured }: { chapter: Chapter; featured: FeaturedItem[] }) {
   return (
     <section id={chapter.id} data-chapter aria-labelledby={`${chapter.id}-title`} className="scroll-mt-28 px-4 lg:px-20 py-24 lg:py-36">

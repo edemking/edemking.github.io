@@ -64,7 +64,7 @@ function WebsiteCard({ project, wide }: { project: Project; wide: boolean }) {
 }
 
 /**
- * Work: the three products as an exhibition, each staged in its own way,
+ * Work: the products as an exhibition, each staged in its own way,
  * then the websites. A server component; only the flagship compositions
  * are interactive.
  */

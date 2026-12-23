@@ -115,7 +115,7 @@ export type AboutContent = {
   /** The editorial moment: the statement and what it means to David. */
   interlude: { title: string; body: string[] };
   /** Areas David is exploring: each is a question, not a finding. */
-  exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; link?: WorkLink }[];
+  exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; links?: WorkLink[] }[];
   journey: { organisation: string; body: string }[];
   /** One verified line; the formal record belongs in the CV. */
   educationLine: string;
@@ -144,7 +144,7 @@ export type Visual = {
 export type ProductShowcase = {
   slug: string;
   /** How the product should feel wherever it appears. */
-  personality: "spatial" | "operational" | "social";
+  personality: "spatial" | "operational" | "social" | "analytical";
   /** The editorial line on Work, e.g. "From the factory floor to the sales counter." */
   line: string;
   hero: Visual;
@@ -197,7 +197,7 @@ export type CaseStudy = {
   role?: string;
   stack: string[];
   /** Which simulator the page shows. */
-  simulator: "gtd" | "modnod" | "flexaurine";
+  simulator: "gtd" | "modnod" | "flexaurine" | "claims";
   /** Null until the client has approved publication in writing. Drafts are never built. */
   approval: CaseStudyApproval | null;
 };

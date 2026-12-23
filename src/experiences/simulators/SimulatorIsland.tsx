@@ -21,10 +21,11 @@ const simulators = {
   gtd: dynamic(() => import("./GtdCompare"), { ssr: false, loading: () => <Poster label="comparison" /> }),
   modnod: dynamic(() => import("./ModnodCounter"), { ssr: false, loading: () => <Poster label="counter" /> }),
   flexaurine: dynamic(() => import("./FlexaurineJourney"), { ssr: false, loading: () => <Poster label="journey" /> }),
+  claims: dynamic(() => import("./ClaimsMap"), { ssr: false, loading: () => <Poster label="map" /> }),
   sale: dynamic(() => import("./BreakTheSale"), { ssr: false, loading: () => <Poster label="sale" /> }),
 } satisfies Record<Kind, unknown>;
 
-const labels: Record<Kind, string> = { gtd: "comparison", modnod: "counter", flexaurine: "journey", sale: "sale" };
+const labels: Record<Kind, string> = { gtd: "comparison", modnod: "counter", flexaurine: "journey", claims: "map", sale: "sale" };
 
 export default function SimulatorIsland({ kind }: { kind: Kind }) {
   const ref = useRef<HTMLDivElement>(null);

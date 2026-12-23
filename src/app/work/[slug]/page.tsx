@@ -27,6 +27,7 @@ const bodies: Record<string, () => Promise<{ default: MDXContent }>> = {
   gtd: () => import("@/content/case-studies/gtd.mdx"),
   "modnod-erp": () => import("@/content/case-studies/modnod-erp.mdx"),
   flexaurine: () => import("@/content/case-studies/flexaurine.mdx"),
+  "claims-intelligence": () => import("@/content/case-studies/claims-intelligence.mdx"),
 };
 
 /** How each product's hero picture is framed, in keeping with its character. */
@@ -34,6 +35,7 @@ const HERO_FRAME = {
   spatial: "aspect-[4/3] sm:aspect-[21/9] rounded-[1.75rem]",
   operational: "aspect-[16/10] rounded-lg ring-1 ring-border",
   social: "aspect-[16/10] rounded-[1.25rem] sm:-rotate-1",
+  analytical: "aspect-[16/10] rounded-lg ring-1 ring-border",
 } as const;
 
 type Props = { params: Promise<{ slug: string }> };

@@ -1,13 +1,15 @@
 import type { ProductShowcase } from "./types";
 
 /**
- * Visual material for the three flagship products. Every image is the
+ * Visual material for the flagship products. Every image is the
  * product's own portfolio capture, taken with fictional demonstration data
  * (ModNod: "Devedem Manufacturing"; Flexaurine: the demo member "Leo Brook";
  * GTD: the concept interior of its Experience Center). Ticket codes were
  * covered before capture. The Flexaurine website captures come from the live
  * site on 22 December 2026; its app screens date from 30 November 2026. Third-party developer material from GTD is not
- * used until the developers approve it.
+ * used until the developers approve it. The Claims Intelligence captures come
+ * from an isolated copy of its demonstration dataset on 23 December 2026, with
+ * the institution's name and logo removed.
  */
 export const showcases: ProductShowcase[] = [
   {
@@ -221,6 +223,54 @@ export const showcases: ProductShowcase[] = [
           width: 1600,
           height: 1000,
         },
+      },
+    ],
+  },
+  {
+    slug: "claims-intelligence",
+    personality: "analytical",
+    line: "From a question to an answer you can check.",
+    hero: {
+      src: "/img/work/claims/map-amounts.webp",
+      alt: "A map of Ghana with a recorded amount standing on each of the 16 regions, and a national summary beside it",
+      width: 1600,
+      height: 1000,
+      caption: "The map: one measure at a time, with what it does and does not mean written beside it. All records are made up.",
+    },
+    portrait: {
+      src: "/img/work/claims/phone-map.webp",
+      alt: "The map of Ghana on a phone, with a claim count on each region and one button for the summary",
+      width: 600,
+      height: 1298,
+    },
+    frames: [
+      {
+        src: "/img/work/claims/reports.webp",
+        alt: "A list of ready-made reports, each with its name and the question it answers",
+        width: 1600,
+        height: 1000,
+        caption: "Reports: each one is listed with the question it answers.",
+      },
+      {
+        src: "/img/work/claims/studio.webp",
+        alt: "A guided analysis at step four of four, with 1,416 claims split by status in a ring chart",
+        width: 1600,
+        height: 1000,
+        caption: "Studio: four steps, one question at a time.",
+      },
+      {
+        src: "/img/work/claims/map-amounts.webp",
+        alt: "The map of Ghana with recorded amounts by region",
+        width: 1600,
+        height: 1000,
+        caption: "Map: the same figures, by place.",
+      },
+      {
+        src: "/img/work/claims/reporting-delay.webp",
+        alt: "A bar chart of the days between an incident and its report, from under a year to more than five years",
+        width: 1600,
+        height: 1000,
+        caption: "Detail: a report, with its period and rules stated above the chart.",
       },
     ],
   },
