@@ -42,14 +42,17 @@ export const about: AboutContent = {
       title: "Human-computer interaction",
       question: "How do we design software for people who need to make important decisions quickly, sometimes with incomplete information?",
       invitation: "A good screen does some of the thinking for you. Time yourself and see how much.",
-      link: { label: "See it at the ModNod counter", href: "/work/modnod-erp" },
+      links: [
+        { label: "See it at the ModNod counter", href: "/work/modnod-erp" },
+        { label: "Ask the map in Claims Intelligence", href: "/work/claims-intelligence#demo" },
+      ],
     },
     {
       id: "immersive",
       title: "Immersive computing",
       question: "What can someone understand by moving through a virtual space that they might miss in a photograph or floor plan?",
       invitation: "Judge a bedroom from its floor plan. Then go and stand in it.",
-      link: { label: "See it in GTD", href: "/work/gtd" },
+      links: [{ label: "See it in GTD", href: "/work/gtd" }],
     },
     {
       id: "agency",

@@ -68,11 +68,17 @@ export default function Explorations({ items }: { items: AboutContent["exploring
         <div className="lg:col-span-5">
           <p className={`${displaySerif.className} text-3xl leading-tight lg:text-4xl`}>{item.question}</p>
           <p className="mt-6 max-w-[46ch] text-lg text-muted-foreground">{item.invitation}</p>
-          {item.link && (
-            <Link href={item.link.href} className="group mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-lg transition-colors hover:border-brand hover:text-brand">
-              {item.link.label}
-              <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 transition-transform group-hover:translate-x-1" />
-            </Link>
+          {item.links && (
+            <ul className="mt-6 space-y-3">
+              {item.links.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className="group inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-lg transition-colors hover:border-brand hover:text-brand">
+                    {l.label}
+                    <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-5 w-5 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
         <div className="min-w-0 lg:col-span-7">

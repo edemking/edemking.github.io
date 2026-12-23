@@ -115,7 +115,7 @@ export type AboutContent = {
   /** The editorial moment: the statement and what it means to David. */
   interlude: { title: string; body: string[] };
   /** Areas David is exploring: each is a question, not a finding. */
-  exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; link?: WorkLink }[];
+  exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; links?: WorkLink[] }[];
   journey: { organisation: string; body: string }[];
   /** One verified line; the formal record belongs in the CV. */
   educationLine: string;
