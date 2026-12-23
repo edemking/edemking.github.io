@@ -17,7 +17,8 @@ export type FeaturedItem = {
 
 /**
  * Each product is staged in its own way: GTD as a space you lean into,
- * ModNod on a measured grid, Flexaurine tilted like a sticker on a wall.
+ * ModNod on a measured grid, Flexaurine tilted like a sticker on a wall,
+ * Claims Intelligence rising like a page put on the table.
  */
 const STAGE: Record<ProductShowcase["personality"], { enter: TargetAndTransition; rest: TargetAndTransition; frame: string }> = {
   spatial: {
@@ -35,12 +36,17 @@ const STAGE: Record<ProductShowcase["personality"], { enter: TargetAndTransition
     rest: { opacity: 1, rotate: -1.5, y: 0 },
     frame: "rounded-[1.25rem]",
   },
+  analytical: {
+    enter: { opacity: 0, y: 24 },
+    rest: { opacity: 1, y: 0 },
+    frame: "rounded-lg",
+  },
 };
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * The design chapter's selected work: three products in an editorial list.
+ * The design chapter's selected work: the products in an editorial list.
  * Hovering, focusing or tapping a name brings its picture forward; each
  * entry links to its case study (or the live product when there is none).
  */

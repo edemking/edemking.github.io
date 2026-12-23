@@ -97,7 +97,7 @@ function Spatial({ item, index }: { item: FlagshipItem; index: number }) {
   );
 }
 
-/** ModNod: one day's work, a step at a time. */
+/** ModNod and Claims Intelligence: the work, a step at a time. */
 function Operational({ item, index }: { item: FlagshipItem; index: number }) {
   const frames = item.showcase.frames;
   const [active, setActive] = useState(0);
@@ -106,7 +106,7 @@ function Operational({ item, index }: { item: FlagshipItem; index: number }) {
     <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
       <div className="lg:col-span-5">
         <Details item={item} index={index} />
-        <ol className="mt-10 border-t border-border" aria-label="A day in ModNod">
+        <ol className="mt-10 border-t border-border" aria-label={`Inside ${item.project.title}`}>
           {frames.map((f, i) => (
             <li key={f.src + i} className="border-b border-border">
               <button
@@ -181,6 +181,6 @@ function Social({ item, index }: { item: FlagshipItem; index: number }) {
 
 export default function Flagship({ item, index }: { item: FlagshipItem; index: number }) {
   if (item.showcase.personality === "spatial") return <Spatial item={item} index={index} />;
-  if (item.showcase.personality === "operational") return <Operational item={item} index={index} />;
+  if (item.showcase.personality === "operational" || item.showcase.personality === "analytical") return <Operational item={item} index={index} />;
   return <Social item={item} index={index} />;
 }

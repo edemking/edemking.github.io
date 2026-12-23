@@ -10,7 +10,7 @@ import type { CaseStudy } from "../types";
  * Content rules: no client names other than the product's own, no real
  * people, figures, screenshots or data. Demos use src/content/demo-data/.
  */
-/** Confirmed by David on 22 December 2026, for all three products. */
+/** Confirmed by David: GTD, ModNod and Flexaurine on 22 December 2026, Claims Intelligence on 23 December 2026. */
 const ROLE = "Contractor. All design and engineering, on my own";
 
 export const caseStudies: CaseStudy[] = [
@@ -74,5 +74,25 @@ export const caseStudies: CaseStudy[] = [
     stack: ["Expo (React Native)", "Laravel", "PostgreSQL", "TypeScript"],
     simulator: "flexaurine",
     approval: { approvedBy: "David Edem Ndanu", date: "2026-12-21", record: "Approved by David in the portfolio session on 21 December 2026." },
+  },
+  {
+    slug: "claims-intelligence",
+    title: "Claims Intelligence",
+    tagline: "A claims review system that shows its working",
+    question: "How does a committee get from a question to an answer it can trust?",
+    intro: [
+      "When a borrower dies or can no longer work, someone has to record a claim, check the evidence and bring it to a committee. The committee then has wider questions. Where are claims coming from? How long do people wait before reporting?",
+      "Claims Intelligence keeps the casework and those questions in one place. It was designed for a public institution in Ghana, which is not named here.",
+    ],
+    seoTitle: "Claims Review and Analytics Software · Case Study",
+    summary:
+      "A claims review and reporting system for a public institution in Ghana. Staff record claims and evidence, and committee members use ready-made reports, a guided analysis or a map of Ghana to answer their own questions. Every screen shown uses made-up records.",
+    kind: "Claims review and analytics",
+    stage: "Working demonstration",
+    year: "2026",
+    role: ROLE,
+    stack: ["Laravel 13", "Inertia.js", "React 19", "TypeScript", "Tailwind CSS", "three.js", "ECharts", "MariaDB", "Playwright"],
+    simulator: "claims",
+    approval: { approvedBy: "David Edem Ndanu", date: "2026-12-23", record: "Requested by David in the portfolio session on 23 December 2026. The institution is not named." },
   },
 ];

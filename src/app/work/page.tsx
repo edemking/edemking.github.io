@@ -19,6 +19,7 @@ const IDENTITY: Record<ProductShowcase["personality"], string> = {
   spatial: "An immersive spatial experience",
   operational: "A dynamic business workflow",
   social: "A mobile-first social and event experience",
+  analytical: "A guided route from question to answer",
 };
 
 /** Approved studies only; drafts shown with SHOW_DRAFTS do not make the page indexable. */
@@ -96,7 +97,7 @@ export default async function WorkIndexPage() {
                     tabIndex={-1}
                     aria-hidden="true"
                     className={`group relative block overflow-hidden bg-surface lg:col-span-7 ${flip ? "lg:order-2" : ""} ${
-                      show.personality === "spatial" ? "aspect-[4/3] rounded-[1.75rem]" : show.personality === "operational" ? "aspect-[16/10] rounded-lg ring-1 ring-border" : "aspect-[16/10] rounded-[1.25rem]"
+                      show.personality === "spatial" ? "aspect-[4/3] rounded-[1.75rem]" : show.personality === "operational" || show.personality === "analytical" ? "aspect-[16/10] rounded-lg ring-1 ring-border" : "aspect-[16/10] rounded-[1.25rem]"
                     }`}
                   >
                     <Image

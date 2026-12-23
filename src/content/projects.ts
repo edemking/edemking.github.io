@@ -2,14 +2,15 @@ import type { Project } from "./types";
 
 /** Projects page introduction. */
 export const projectsIntro =
-  "These are some of the systems, websites and interactive experiences I've worked on. I designed and built the three products on my own, as the contractor.";
+  "These are some of the systems, websites and interactive experiences I've worked on. I designed and built the four products on my own, as the contractor.";
 
 /**
  * Selected work. Order here is the order on the site; `featured` ones
  * also appear on the homepage. Keep descriptions to what David has
  * confirmed and what each public page shows: no launch status, metrics,
  * client names. David confirmed on 22 December 2026 that he designed and
- * built GTD, ModNod and Flexaurine alone, as the contractor; for the
+ * built GTD, ModNod and Flexaurine alone, as the contractor, and on
+ * 23 December 2026 the same for Claims Intelligence; for the
  * websites, say nothing about who did what until he confirms it.
  */
 export const projects: Project[] = [
@@ -48,6 +49,20 @@ export const projects: Project[] = [
     group: "product",
     url: "https://flex.devedem.com",
     image: { src: "/img/work/flexaurine/web-lobby-night.webp", alt: "Flexaurine homepage at night: a round lobby with neon arches opening onto a games room, a dance floor and a food market", width: 1600, height: 1000 },
+    featured: true,
+  },
+  {
+    slug: "claims-intelligence",
+    title: "Claims Intelligence",
+    caption: "Answering a committee's questions about claims",
+    description:
+      "Claims review and reporting for a public institution in Ghana. Staff record and review claims, and a committee can ask where, when and why without writing a query.",
+    category: "Claims review and analytics",
+    group: "product",
+    // The product opens on a staff sign-in, so the case study is the public page.
+    url: "https://devedem.com/work/claims-intelligence",
+    signInOnly: true,
+    image: { src: "/img/work/claims/map-amounts.webp", alt: "Claims Intelligence map of Ghana with a recorded amount standing on each region and a national summary beside it", width: 1600, height: 1000 },
     featured: true,
   },
   {

@@ -1,0 +1,76 @@
+## The problem and who it is for
+
+The system this one is meant to replace had a good habit. You chose a period, opened a report and saw one clear chart. People knew where to look. It was also limited to the reports someone had already thought of.
+
+The new system had to answer more questions without losing that directness, for people who do very different jobs.
+
+- Entry staff who register a claim and attach the evidence.
+- Medical reviewers who read that evidence and record a classification.
+- Committee members who decide on a claim and look for patterns across many.
+- Administrators who manage accounts and data, without access to medical documents.
+
+## Ask the map
+
+This is a small model of the map, with invented figures. Choose a question, then a region. Two regions will not give you a number, and they will tell you why.
+
+<Simulator />
+
+## Design decisions
+
+<Decisions>
+<Decision title="Start with a question">
+
+Every ready-made report is listed with the question it answers. The guided analysis asks what to count, how to break it down and for which years, one step at a time. Steps that are not ready yet say so.
+
+</Decision>
+<Decision title="A date is not a decision">
+
+Each claim carries the date it was verified. It would be easy to read that as approval, so the screens say plainly that it is not.
+
+</Decision>
+<Decision title="Unknown stays visible">
+
+Some claims have no region, status or amount. They are counted and named beside the total. They are never folded into another group or shown as zero.
+
+</Decision>
+<Decision title="The map gets the phone">
+
+On a small phone the map first had about 40% of the screen, behind seven controls. Those controls now sit behind a few buttons, and the map takes 82%.
+
+</Decision>
+</Decisions>
+
+<Frames />
+
+## Engineering decisions
+
+<Decisions>
+<Decision title="One calculation, many views">
+
+The overview, reports, guided analysis and map all ask the same calculation for their figures. The map only draws what it is given, so two screens should not disagree about a total.
+
+</Decision>
+<Decision title="Permission is checked on the server">
+
+Hiding a menu item protects nothing. Each protected action is checked on the server, and running the system does not give an administrator access to medical evidence.
+
+</Decision>
+</Decisions>
+
+<Detail summary="Why one small number hides two">
+
+A group of fewer than five people could point to someone. Hiding only that group is not enough, because anyone could subtract the others from the total. The system hides a second group as well. The limit of five is a working assumption for the institution to confirm.
+
+</Detail>
+
+## Constraints and tradeoffs
+
+Saying what a figure means takes space. There are more explanations on these screens than a typical dashboard would carry, and a regular user will not need them every time. I would still choose a slower first reading over a confident wrong one.
+
+## Where it stands
+
+This is a working demonstration, filled with made-up records. It is not in live use. Its automated tests cover desktop, tablet and phone sizes. It has not been tested with staff, with a screen reader or on a range of real phones.
+
+## What I would investigate next
+
+I would like to give a committee member a question they already care about and watch where they go first: a report, the guided analysis or the map. I would also ask them to explain the answer back, because reaching a number and understanding it are different things.
