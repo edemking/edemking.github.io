@@ -19,21 +19,14 @@ export type Profile = {
   timeZone: string;
   summary: string;
   email: string;
-  /** Public CV. Leave unset until a version without third-party contact details is approved; every CV link is hidden while unset. */
+  /** Every CV link is hidden while this is unset. */
   cvPath?: string;
   headshot: { src: string; alt: string; width: number; height: number };
   social: SocialLink[];
-  /** Kind words from David's father, shown on the homepage. */
+  /** A quote from my father, shown on the homepage. */
   motivation: { quote: string; author: string; relation: string };
   /** Tracks shown in the playlist card (Spotify track ids). */
   playlist: string[];
-};
-
-export type ExperienceItem = {
-  period: string;
-  role: string;
-  company: string;
-  arrangement: string;
 };
 
 export type EducationItem = {
@@ -84,7 +77,6 @@ export type HomeLink = {
 export type Chapter = {
   /** Used as the section's anchor, e.g. /#design. */
   id: string;
-  number: string;
   title: string;
   /** The question the chapter answers, shown above the title. */
   question: string;
@@ -111,10 +103,10 @@ export type FaqItem = { question: string; answer: string };
 export type WorkLink = { label: string; href: string };
 
 export type AboutContent = {
-  intro: { lead: string; body: { label: string; text: string }[] };
-  /** The editorial moment: the statement and what it means to David. */
+  intro: { lead: string; body: string[] };
+  /** The statement on the dark panel. */
   interlude: { title: string; body: string[] };
-  /** Areas David is exploring: each is a question, not a finding. */
+  /** Open questions, each with something to try. */
   exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; links?: WorkLink[] }[];
   journey: { organisation: string; body: string }[];
   /** One verified line; the formal record belongs in the CV. */
@@ -167,15 +159,6 @@ export type DesignStage = {
   image: Visual;
 };
 
-export type CaseStudyApproval = {
-  /** Who approved publication, e.g. the client's representative. */
-  approvedBy: string;
-  /** ISO date of the written approval. */
-  date: string;
-  /** Where the written approval is kept (not the approval itself). */
-  record?: string;
-};
-
 export type CaseStudy = {
   slug: string;
   title: string;
@@ -193,11 +176,10 @@ export type CaseStudy = {
   /** Where the product stands, in words, e.g. "In development". */
   stage: string;
   year: string;
-  /** David's role, as he confirmed it. */
   role?: string;
   stack: string[];
   /** Which simulator the page shows. */
   simulator: "gtd" | "modnod" | "flexaurine" | "claims";
-  /** Null until the client has approved publication in writing. Drafts are never built. */
-  approval: CaseStudyApproval | null;
+  /** Unpublished studies are never built for the live site. */
+  published: boolean;
 };

@@ -8,14 +8,7 @@ import { Dotted } from "@/components/brand/Dot";
 import { displaySerif } from "@/lib/fonts";
 import type { AboutContent } from "@/content/types";
 
-/**
- * About: who David is, what he believes about the work, what he is
- * exploring, where he has worked, what he can help build, the tools he
- * uses and a few practical questions. A server component; the desk, the
- * sketch, the explorations and the tools are small client islands.
- *
- * Copy comes from src/content/about.ts; the FAQ doubles as FAQPage schema.
- */
+/** The About page. Copy comes from src/content/about.ts. */
 
 const pageTitle = `${displaySerif.className} text-6xl sm:text-7xl lg:text-8xl leading-[1.02]`;
 const sectionTitle = `${displaySerif.className} text-5xl sm:text-6xl lg:text-7xl leading-[1.05] text-balance`;
@@ -38,17 +31,18 @@ export default function AboutView({ about }: { about: AboutContent }) {
             <Workspace />
           </div>
         </div>
-        <ol className="mt-20 grid gap-10 border-t border-border pt-10 md:grid-cols-3 lg:mt-28">
-          {about.intro.body.map((p) => (
-            <li key={p.label}>
-              <p className="text-sm text-brand">{p.label}</p>
-              <p className="mt-3 max-w-[42ch] text-lg text-muted-foreground">{p.text}</p>
-            </li>
-          ))}
-        </ol>
+        <div className="mt-20 grid border-t border-border pt-10 lg:mt-28 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-6 lg:col-span-7">
+            {about.intro.body.map((paragraph) => (
+              <p key={paragraph} className="max-w-[62ch] text-lg text-muted-foreground lg:text-xl">
+                {paragraph}
+              </p>
+            ))}
+          </div>
+        </div>
       </section>
 
-      {/* Why David does the work: from a sketch to software people use */}
+      {/* From a sketch to software people use */}
       <section aria-labelledby="belief-title" className="px-4 lg:px-20">
         <div className="grid gap-12 overflow-hidden rounded-3xl bg-[#0c0a0a] px-6 py-16 text-white sm:px-12 lg:grid-cols-12 lg:items-center lg:px-16 lg:py-24">
           <div className="lg:col-span-6">
@@ -67,31 +61,30 @@ export default function AboutView({ about }: { about: AboutContent }) {
         </div>
       </section>
 
-      {/* What David is exploring */}
+      {/* Open questions */}
       <section id="exploring" aria-labelledby="exploring-title" className="scroll-mt-28 px-4 lg:px-20 py-24 lg:py-36">
         <h2 id="exploring-title" className={sectionTitle}>
-          <Dotted text="What I'm exploring" />
+          What I&apos;m exploring
         </h2>
-        <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">These are questions, not findings. Each one comes with something to try.</p>
+        <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">Three open questions, each with something to try.</p>
         <div className="mt-12">
           <Explorations items={about.exploring} />
         </div>
       </section>
 
-      {/* Professional experience; the formal record lives in the CV */}
+      {/* Experience */}
       <section id="journey" aria-labelledby="journey-title" className="scroll-mt-28 bg-surface-soft px-4 lg:px-20 py-24 lg:py-36">
         <h2 id="journey-title" className={sectionTitle}>
-          <Dotted text="Professional experience" />
+          Professional experience
         </h2>
-        <ol className="mt-14 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-3">
-          {about.journey.map((step, i) => (
-            <li key={step.organisation} className="group bg-background p-6 transition-colors hover:bg-card lg:p-8">
-              <span className="text-sm tabular-nums text-brand">0{i + 1}</span>
-              <h3 className={`${displaySerif.className} mt-6 text-3xl leading-tight lg:text-4xl`}>{step.organisation}</h3>
-              <p className="mt-4 max-w-[40ch] text-lg text-muted-foreground">{step.body}</p>
+        <ul className="mt-14 border-b border-foreground/20">
+          {about.journey.map((step) => (
+            <li key={step.organisation} className="grid gap-3 border-t border-foreground/20 py-8 lg:grid-cols-12 lg:gap-12 lg:py-10">
+              <h3 className={`${displaySerif.className} text-3xl leading-tight lg:col-span-5 lg:text-4xl`}>{step.organisation}</h3>
+              <p className="max-w-[60ch] text-lg text-muted-foreground lg:col-span-7">{step.body}</p>
             </li>
           ))}
-        </ol>
+        </ul>
         <p className="mt-8 text-lg">
           <span className="text-muted-foreground">Education. </span>
           {about.educationLine}
@@ -101,7 +94,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
       {/* Capabilities */}
       <section aria-labelledby="services-title" className="px-4 lg:px-20 py-24 lg:py-36">
         <h2 id="services-title" className={sectionTitle}>
-          <Dotted text="What I can help you build" />
+          What I can help you build
         </h2>
         <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2">
           {about.capabilities.map((s) => (
@@ -123,7 +116,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
       <section aria-labelledby="tools-title" className="bg-surface-soft px-4 lg:px-20 py-24 lg:py-36">
         <div className="max-w-3xl">
           <h2 id="tools-title" className={sectionTitle}>
-            <Dotted text="Tools I build with" />
+            Tools I build with
           </h2>
           <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">{about.toolsIntro}</p>
         </div>
@@ -132,12 +125,12 @@ export default function AboutView({ about }: { about: AboutContent }) {
         </div>
       </section>
 
-      {/* Questions people ask, answered in full sentences so they read well when quoted */}
+      {/* Common questions */}
       <section aria-labelledby="faq-title" className="px-4 lg:px-20 py-24 lg:py-36">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <h2 id="faq-title" className={sectionTitle}>
-              <Dotted text="Questions, answered" />
+              Common questions
             </h2>
           </div>
           <dl className="lg:col-span-7 lg:col-start-6">

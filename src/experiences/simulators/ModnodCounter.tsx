@@ -91,7 +91,7 @@ export default function ModnodCounter() {
   return (
     <SimulatorFrame
       title={`Counter at ${modnodDemo.business}`}
-      description="Take on the three challenges, or explore freely. The guardrails are the point."
+      description="Try the three challenges below, or sell whatever you like."
       onReset={reset}
     >
       <ol className="mb-6 grid gap-2 md:grid-cols-3" aria-label="Challenges">

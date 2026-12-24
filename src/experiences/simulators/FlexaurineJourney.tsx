@@ -49,7 +49,7 @@ export default function FlexaurineJourney() {
 
   return (
     <SimulatorFrame
-      title="From discovering an event to being there"
+      title="Go to an event"
       description="Pick a city, decide to go, and watch when the passport stamp actually appears. Payments and door checks are simulated."
       onReset={reset}
     >

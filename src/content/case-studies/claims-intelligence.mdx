@@ -1,8 +1,8 @@
-## The problem and who it is for
+## What version 1 got right
 
-The system this one is meant to replace had a good habit. You chose a period, opened a report and saw one clear chart. People knew where to look. It was also limited to the reports someone had already thought of.
+I began the first version in 2020. It did one thing well: you chose a period, opened a report and saw one clear chart. People knew where to look. But it had 25 reports, and it could only answer the questions those reports were made for.
 
-The new system had to answer more questions without losing that directness, for people who do very different jobs.
+In 2026 I designed and built version 2. It keeps all 25 reports and lets people ask questions of their own. It also had to stay that direct for people who do very different jobs.
 
 - Entry staff who register a claim and attach the evidence.
 - Medical reviewers who read that evidence and record a classification.
@@ -11,29 +11,29 @@ The new system had to answer more questions without losing that directness, for 
 
 ## Ask the map
 
-This is a small model of the map, with invented figures. Choose a question, then a region. Two regions will not give you a number, and they will tell you why.
+Choose a question, then a region. The figures are invented. Two regions will not give you a number, and they say why.
 
 <Simulator />
 
-## Design decisions
+## Making figures hard to misread
 
-<Decisions>
+<Decisions rows>
 <Decision title="Start with a question">
 
 Every ready-made report is listed with the question it answers. The guided analysis asks what to count, how to break it down and for which years, one step at a time. Steps that are not ready yet say so.
 
 </Decision>
-<Decision title="A date is not a decision">
+<Decision title="Verified does not mean approved">
 
-Each claim carries the date it was verified. It would be easy to read that as approval, so the screens say plainly that it is not.
-
-</Decision>
-<Decision title="Unknown stays visible">
-
-Some claims have no region, status or amount. They are counted and named beside the total. They are never folded into another group or shown as zero.
+Each claim carries the date it was verified. It would be easy to read that as approval, so the screens say that it is not.
 
 </Decision>
-<Decision title="The map gets the phone">
+<Decision title="Unknown claims are still counted">
+
+Some claims have no region, status or amount. They are counted separately and shown beside the total.
+
+</Decision>
+<Decision title="More map on a phone">
 
 On a small phone the map first had about 40% of the screen, behind seven controls. Those controls now sit behind a few buttons, and the map takes 82%.
 
@@ -42,17 +42,17 @@ On a small phone the map first had about 40% of the screen, behind seven control
 
 <Frames />
 
-## Engineering decisions
+## Totals and permissions
 
-<Decisions>
-<Decision title="One calculation, many views">
+<Decisions rows>
+<Decision title="Every screen uses one calculation">
 
 The overview, reports, guided analysis and map all ask the same calculation for their figures. The map only draws what it is given, so two screens should not disagree about a total.
 
 </Decision>
-<Decision title="Permission is checked on the server">
+<Decision title="Medical evidence stays private">
 
-Hiding a menu item protects nothing. Each protected action is checked on the server, and running the system does not give an administrator access to medical evidence.
+The server checks permission for every protected action. An administrator can run the system without being able to open medical evidence.
 
 </Decision>
 </Decisions>
@@ -63,14 +63,14 @@ A group of fewer than five people could point to someone. Hiding only that group
 
 </Detail>
 
-## Constraints and tradeoffs
+## Slower to read
 
-Saying what a figure means takes space. There are more explanations on these screens than a typical dashboard would carry, and a regular user will not need them every time. I would still choose a slower first reading over a confident wrong one.
+There are more explanations on these screens than a typical dashboard would carry, and a regular user will not need them every time. I kept them because a committee acts on these figures, and misreading one is worse than reading it slowly.
 
 ## Where it stands
 
-This is a working demonstration, filled with made-up records. It is not in live use. Its automated tests cover desktop, tablet and phone sizes. It has not been tested with staff, with a screen reader or on a range of real phones.
+Version 2 is a working demonstration, filled with made-up records. It is not in live use. Its automated tests cover desktop, tablet and phone sizes. It has not been tested with staff, with a screen reader or on a range of real phones.
 
-## What I would investigate next
+## The test I want to run
 
-I would like to give a committee member a question they already care about and watch where they go first: a report, the guided analysis or the map. I would also ask them to explain the answer back, because reaching a number and understanding it are different things.
+I would like to give a committee member a question they already care about and watch where they go first: a report, the guided analysis or the map. Then I would ask them to explain the answer back to me.

@@ -6,7 +6,7 @@ import { breadcrumbSchema, faqSchema, pageMetadata, profilePageSchema } from "@/
 export const metadata = pageMetadata({
   title: "About David Edem Ndanu · Devedem",
   description:
-    "Learn how David moved from building websites to leading software teams, and why he is exploring human-computer interaction and immersive computing.",
+    "David Edem Ndanu has built software since 2018. Where he has worked, what he can build for you, and three questions he is exploring.",
   path: "/about",
 });
 

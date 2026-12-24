@@ -16,12 +16,12 @@ export type FlagshipItem = {
 const link =
   "group inline-flex items-center gap-2 border-b border-foreground/30 pb-1 text-base transition-colors hover:border-brand hover:text-brand";
 
-function Details({ item, index }: { item: FlagshipItem; index: number }) {
+function Details({ item }: { item: FlagshipItem }) {
   const { project, showcase, study } = item;
   return (
     <div>
       <p className="text-sm text-muted-foreground">
-        <span className="tabular-nums text-brand">0{index + 1}</span> · {study?.kind ?? project.category}
+        {study?.kind ?? project.category}
         {study && <> · {study.stage}</>}
       </p>
       <h3 className={`${displaySerif.className} mt-3 text-5xl leading-[1.05] lg:text-6xl`}>{project.title}</h3>
@@ -51,7 +51,7 @@ function Shot({ visual, className = "", sizes, priority = false }: { visual: Vis
 }
 
 /** GTD: from the listing into the space. */
-function Spatial({ item, index }: { item: FlagshipItem; index: number }) {
+function Spatial({ item }: { item: FlagshipItem }) {
   const { showcase } = item;
   const listing = showcase.frames[0];
   const [inside, setInside] = useState(false);
@@ -91,21 +91,21 @@ function Spatial({ item, index }: { item: FlagshipItem; index: number }) {
       </div>
       <p className="mt-3 text-sm text-muted-foreground">{inside || !listing ? showcase.hero.caption : listing.caption}</p>
       <div className="mt-10 lg:w-1/2">
-        <Details item={item} index={index} />
+        <Details item={item} />
       </div>
     </div>
   );
 }
 
 /** ModNod and Claims Intelligence: the work, a step at a time. */
-function Operational({ item, index }: { item: FlagshipItem; index: number }) {
+function Operational({ item }: { item: FlagshipItem }) {
   const frames = item.showcase.frames;
   const [active, setActive] = useState(0);
   const frame = frames[active] ?? item.showcase.hero;
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
       <div className="lg:col-span-5">
-        <Details item={item} index={index} />
+        <Details item={item} />
         <ol className="mt-10 border-t border-border" aria-label={`Inside ${item.project.title}`}>
           {frames.map((f, i) => (
             <li key={f.src + i} className="border-b border-border">
@@ -114,10 +114,9 @@ function Operational({ item, index }: { item: FlagshipItem; index: number }) {
                 aria-pressed={i === active}
                 onClick={() => setActive(i)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
-                className="flex w-full items-baseline gap-4 py-3 text-left"
+                className="w-full py-3 text-left"
               >
-                <span className={`text-xs tabular-nums ${i === active ? "text-brand" : "text-muted-foreground"}`}>0{i + 1}</span>
-                <span className={i === active ? "" : "text-muted-foreground"}>{f.caption?.split(":")[0]}</span>
+                <span className={i === active ? "text-brand" : "text-muted-foreground"}>{f.caption?.split(":")[0]}</span>
               </button>
             </li>
           ))}
@@ -140,7 +139,7 @@ function Operational({ item, index }: { item: FlagshipItem; index: number }) {
 }
 
 /** Flexaurine: the website and the phone, side by side. */
-function Social({ item, index }: { item: FlagshipItem; index: number }) {
+function Social({ item }: { item: FlagshipItem }) {
   const { showcase } = item;
   const [lifted, setLifted] = useState<number | null>(null);
   return (
@@ -150,7 +149,7 @@ function Social({ item, index }: { item: FlagshipItem; index: number }) {
           <div className="relative aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-surface">
             <Shot visual={showcase.hero} sizes="(max-width: 1024px) 100vw, 58vw" className="object-cover object-top" />
           </div>
-          <ul className="-mt-16 flex justify-center gap-2 px-2 sm:-mt-24 sm:gap-3" aria-label="The journey in the app">
+          <ul className="-mt-16 flex justify-center gap-2 px-2 sm:-mt-24 sm:gap-3" aria-label="Screens from the app">
             {showcase.frames.map((f, i) => (
               <li key={f.src} className="w-[19%] max-w-[7.5rem]">
                 <button
@@ -173,14 +172,14 @@ function Social({ item, index }: { item: FlagshipItem; index: number }) {
         </div>
       </div>
       <div className="lg:col-span-5 lg:order-1">
-        <Details item={item} index={index} />
+        <Details item={item} />
       </div>
     </div>
   );
 }
 
-export default function Flagship({ item, index }: { item: FlagshipItem; index: number }) {
-  if (item.showcase.personality === "spatial") return <Spatial item={item} index={index} />;
-  if (item.showcase.personality === "operational" || item.showcase.personality === "analytical") return <Operational item={item} index={index} />;
-  return <Social item={item} index={index} />;
+export default function Flagship({ item }: { item: FlagshipItem }) {
+  if (item.showcase.personality === "spatial") return <Spatial item={item} />;
+  if (item.showcase.personality === "operational" || item.showcase.personality === "analytical") return <Operational item={item} />;
+  return <Social item={item} />;
 }

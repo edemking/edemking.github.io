@@ -7,7 +7,7 @@
  */
 import { site } from "@/content/site";
 import { profile } from "@/content/profile";
-import { education, experience } from "@/content/experience";
+import { education } from "@/content/experience";
 import { projects, projectsIntro } from "@/content/projects";
 import { home } from "@/content/home";
 import { about } from "@/content/about";
@@ -17,7 +17,6 @@ import type {
   AboutContent,
   CaseStudy,
   EducationItem,
-  ExperienceItem,
   HomeContent,
   Profile,
   Project,
@@ -31,10 +30,6 @@ export async function getSite(): Promise<SiteConfig> {
 
 export async function getProfile(): Promise<Profile> {
   return profile;
-}
-
-export async function getExperience(): Promise<ExperienceItem[]> {
-  return experience;
 }
 
 export async function getEducation(): Promise<EducationItem[]> {
@@ -58,13 +53,13 @@ export async function getProjectsIntro(): Promise<string> {
 }
 
 /**
- * Case studies that may be built: approved ones, plus drafts when
+ * Published case studies, plus unpublished ones when
  * SHOW_DRAFTS=1 is set for a local preview. Drafts never reach a deploy
  * unless that variable is set on purpose.
  */
 export async function getCaseStudies(): Promise<CaseStudy[]> {
   const showDrafts = process.env.SHOW_DRAFTS === "1";
-  return caseStudies.filter((c) => c.approval !== null || showDrafts);
+  return caseStudies.filter((c) => c.published || showDrafts);
 }
 
 export async function getCaseStudy(slug: string): Promise<CaseStudy | undefined> {

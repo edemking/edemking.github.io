@@ -1,8 +1,8 @@
-## The problem and who it is for
+## A day at the factory
 
-A factory's day is a chain of custody. Materials leave a store, people make something, finished goods sit in a named place, a sale can only happen from a sales point, and the accounts have to say what changed.
+Materials leave a store. People make something with them. The finished goods go to a warehouse, then to a shop, where they are sold. At the end of it the accounts have to match.
 
-The hard part is not a shortage of features. It is keeping each of those steps recognisable to the person doing it, in the units and words that person already uses, in a Ghanaian business where money moves as cash and as mobile money.
+Each of those steps belongs to a different person. The hard part was making every screen use the units and words that person already uses, in a Ghanaian business where customers pay in cash and with mobile money.
 
 - An owner who moves across the business and needs to see what needs attention.
 - A teller whose job is to finish a sale at a counter.
@@ -12,31 +12,31 @@ The hard part is not a shortage of features. It is keeping each of those steps r
 
 ## Try the counter
 
-A small model of the counter, built from invented data. Take on the three challenges, or explore it freely. It is not the product and makes no network requests.
+This is a small model of the counter with invented products. Try the three challenges, or just sell something.
 
 <Simulator />
 
-## Design decisions
+## What each person sees
 
 <Decisions>
-<Decision title="The counter is a different room">
+<Decision title="The counter has its own screen">
 
 The point-of-sale screen leaves the dense ERP sidebar behind. The person at the counter gets large product tiles, a readable quantity with a +1 button, the amount due always in view and one action: complete the sale.
 
 </Decision>
-<Decision title="Cash and MoMo are equal choices">
+<Decision title="Cash and MoMo get the same space">
 
-Both are large, side by side, because that is how money actually moves. Neither is tucked behind a menu.
+Customers pay with both, so both buttons are large and sit side by side.
 
 </Decision>
-<Decision title="Missing is not zero">
+<Decision title="Blank until someone counts it">
 
 An open production run shows **Not recorded** for quantities nobody has entered yet, instead of 0. A zero would invite the next person to confirm a count that never happened.
 
 </Decision>
-<Decision title="Money is explained where it confuses">
+<Decision title="The accounting explains itself">
 
-Purchases say that goods received are not yet money owed to the supplier. Accounting says that a raw-material difference is not a profit figure. Status is always a word, and colour only supports it.
+Purchases say that goods received are not yet money owed to the supplier. Accounting says that a raw-material difference is not a profit figure. Every status is written out as well as coloured.
 
 </Decision>
 </Decisions>
@@ -49,17 +49,17 @@ A single sale can change stock levels, customer balances and financial reports. 
 
 <BreakTheSale />
 
-## Engineering decisions
+## Keeping the stock count right
 
 <Decisions>
-<Decision title="Place is part of the number">
+<Decision title="Stock belongs to a location">
 
-Stock is never just "3 on hand". It is three in the warehouse, none in the shop and none on a truck. The counter refuses to sell from a warehouse and says why in a sentence, not only with a disabled button.
+ModNod shows how much is in the warehouse, in the shop and on a truck. If the shop has none, the counter will not sell what is in the warehouse, and it says why in a sentence.
 
 </Decision>
-<Decision title="Modules, not editions">
+<Decision title="Each client picks its modules">
 
-Each client licenses a core and turns on only the modules it needs: sales, point of sale, inventory, procurement, manufacturing, accounting, HR and more. Modules are separated by job and joined by their consequences.
+Each client licenses a core and turns on only the modules it needs: sales, point of sale, inventory, procurement, manufacturing, accounting, HR and more. They share the same records, so a sale at the counter also reaches inventory and accounting.
 
 </Decision>
 </Decisions>
@@ -70,14 +70,14 @@ A sale always names the stock location it came from. The receipt names the item,
 
 </Detail>
 
-## Constraints and tradeoffs
+## The cost of a strict counter
 
-The counter does less on purpose. A teller cannot sell what is sitting in the warehouse; someone has to move it to the shop first. That is an extra step on a busy day, and it is the step that keeps every location's count honest.
+A teller cannot sell what is sitting in the warehouse; someone has to move it to the shop first. That is an extra step on a busy day. I kept it because without it the count for each location stops being reliable.
 
-## Where it stands
+## In use today
 
-A business uses ModNod today. The decisions above are visible in the product and written into its design standards. No formal user research, literacy testing or accessibility audit has been carried out yet.
+A business uses ModNod today. I have not yet done formal user research or an accessibility audit with its staff.
 
-## What I would investigate next
+## What I want to find out
 
-The next question is whether these interface decisions make daily tasks easier for the people using the system. I would like to evaluate how tellers respond to stock exceptions, how quickly new staff understand the sales workflow and where additional guidance is needed.
+I would like to watch tellers at work: what they do when stock runs out, how long a new person takes to learn a sale, and where they stop and ask for help.

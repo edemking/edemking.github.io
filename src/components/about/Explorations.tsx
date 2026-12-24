@@ -17,7 +17,7 @@ const DEMOS = {
 };
 
 /**
- * Three questions David is exploring, as tabs. Each comes with something to
+ * Three open questions, as tabs. Each comes with something to
  * try, so the visitor runs into the question before reading about it.
  */
 export default function Explorations({ items }: { items: AboutContent["exploring"] }) {
@@ -52,7 +52,6 @@ export default function Explorations({ items }: { items: AboutContent["exploring
               onKeyDown={(e) => onKeyDown(e, i)}
               className={`flex items-baseline gap-3 p-5 text-left transition-colors ${on ? "bg-inverse text-inverse-foreground" : "bg-background hover:bg-surface"}`}
             >
-              <span className={`text-sm tabular-nums ${on ? "" : "text-brand"}`}>0{i + 1}</span>
               <span className="text-lg">{it.title}</span>
             </button>
           );

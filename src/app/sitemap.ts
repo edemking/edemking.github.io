@@ -13,10 +13,10 @@ const routes = [
 
 /** lastModified is omitted: the build date says nothing about when content changed. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Only approved case studies are listed; drafts are never in the sitemap.
-  const approved = (await getCaseStudies()).filter((c) => c.approval !== null);
-  const caseStudyRoutes = approved.length
-    ? [{ path: "/work", priority: 0.9 }, ...approved.map((c) => ({ path: `/work/${c.slug}`, priority: 0.9 }))]
+  // Unpublished case studies stay out of the sitemap.
+  const published = (await getCaseStudies()).filter((c) => c.published);
+  const caseStudyRoutes = published.length
+    ? [{ path: "/work", priority: 0.9 }, ...published.map((c) => ({ path: `/work/${c.slug}`, priority: 0.9 }))]
     : [];
 
   return [...routes, ...caseStudyRoutes].map(({ path, priority }) => ({

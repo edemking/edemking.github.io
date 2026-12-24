@@ -14,15 +14,15 @@ const MODE_BY_CHAPTER: Record<string, LogoMode> = {
 };
 
 const CAPTION: Record<LogoMode, string> = {
-  design: "Design: the mark as it was constructed, its outline and the points its curves pass through.",
-  engineering: "Engineering: the same mark taken apart, so you can see how its layers and parts fit together.",
-  nuanced: "Nuanced experience: the finished object, polished and lit, turning towards you.",
+  design: "Design: the outline of the mark, with its construction points.",
+  engineering: "Engineering: the same mark in separate layers.",
+  nuanced: "Nuanced experience: the finished mark.",
 };
 
 const headerStyle = `${displaySerif.className} text-4xl sm:text-5xl lg:text-7xl text-wrap`;
 
 /**
- * "Three questions. One approach." The 3D mark answers each question in
+ * The 3D mark answers each question in
  * its own way. Hovering or focusing a question previews its state; the
  * buttons under the mark choose one for touch screens and keyboards.
  * Leaving the list returns the mark to whatever was chosen, by default the

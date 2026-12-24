@@ -17,19 +17,17 @@ All site content lives in `src/content/`. Edit a file, commit, and the site rebu
 | File | What it holds |
 | --- | --- |
 | `src/content/site.ts` | Site URL, title, description, footer note |
-| `src/content/profile.ts` | Name, role, contact, CV path (unset for now), headshot, profile links, playlist, motivation |
-| `src/content/experience.ts` | Education, plus a private work-history record that is not published |
+| `src/content/profile.ts` | Name, role, contact, CV path, headshot, profile links, playlist, motivation |
+| `src/content/experience.ts` | Education |
 | `src/content/about.ts` | About page copy: story, interests, selected journey, services, tools and FAQ |
 | `src/content/projects.ts` | Products and client websites (order here = order on the site) |
 | `src/content/home.ts` | Homepage copy: hero and the three chapters |
-| `src/content/case-studies/` | Case studies: `registry.ts` for facts and approval, one `.mdx` file per study |
+| `src/content/case-studies/` | Case studies: `registry.ts` for facts, one `.mdx` file per study |
 | `src/content/demo-data/` | Invented data for the case-study simulators |
 
 Pages never import these files directly. They read them through `src/lib/content.ts`, so content can later come from a Laravel API by changing that one module.
 
-The CV is not published. The original contains referees' contact details and lives in the git-ignored `private/` folder. To publish a CV, put a checked copy without third-party details in `public/` and set `profile.cvPath`; the footer link appears automatically.
-
-Add profile links (LinkedIn and others) to `profile.social`: they feed the structured data search and AI engines use.
+Set `profile.cvPath` to show a CV link in the footer.
 
 ## Images
 
@@ -51,23 +49,17 @@ This writes `public/img/<name>.webp` (max 1920 px wide) and prints the dimension
 
 ## 3D logo
 
-`src/experiences/logo/` extrudes the vector mark (`public/brand/devedem-mark.svg`, paths in `src/lib/brand/mark.ts`) with three.js at runtime, so there is no model file.
-
-- The SVG poster paints first; the three.js chunk loads only when the logo nears the screen and `webglCapability()` in `src/lib/device.ts` allows it (no reduced motion, no data saver, at least 4 GB memory and 4 cores, WebGL available).
-- Rendering stops off-screen, and the logo returns to the poster if it runs below 30 fps.
-- Test it on a device at `/playground/logo`: it shows the mode, frame rate and pixel ratio. The page is kept out of search results until the Playground launches.
+`src/experiences/logo/` extrudes the vector mark (`src/lib/brand/mark.ts`) with three.js in the browser. The SVG shows first and stays if the device is slow, saves data or prefers reduced motion. `/playground/logo` shows the mode and frame rate on the current device.
 
 ## Case studies
 
-Case studies are drafts until the client approves them in writing:
+1. Write the study in `src/content/case-studies/<slug>.mdx`. Put `<Simulator />` where the demo should appear.
+2. Add its facts to `registry.ts` with `published: false`, then preview with `SHOW_DRAFTS=1 npm run dev`.
+3. Set `published: true` to build the page and add it to `/work`, the sitemap and `llms.txt`.
 
-1. Write or edit the study in `src/content/case-studies/<slug>.mdx`. Put `<Simulator />` where the demo should appear.
-2. Preview drafts locally: `SHOW_DRAFTS=1 npm run dev`, then open `/work/<slug>`.
-3. To publish, fill in `approval` (who approved, the date, where the written approval is kept) and `role` in `registry.ts`. Only then is the page built, listed at `/work`, and added to the sitemap and `llms.txt`.
+Simulators live in `src/experiences/simulators/` and use only the invented data in `src/content/demo-data/`. A lint rule stops them making network requests.
 
-Never set `SHOW_DRAFTS` on a deploy. Simulators live in `src/experiences/simulators/`, use only `src/content/demo-data/`, and a lint rule blocks any network request from them.
-
-## Search and AI visibility
+## Search
 
 Generated at build time from the content files:
 

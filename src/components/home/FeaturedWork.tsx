@@ -71,9 +71,8 @@ export default function FeaturedWork({ items }: { items: FeaturedItem[] }) {
                 onClick={() => setActive(i)}
                 onPointerEnter={(e) => e.pointerType === "mouse" && setActive(i)}
                 onFocus={() => setActive(i)}
-                className="group flex w-full items-baseline gap-5 py-6 text-left"
+                className="group block w-full py-6 text-left"
               >
-                <span className={`text-sm tabular-nums transition-colors ${on ? "text-brand" : "text-muted-foreground"}`}>0{i + 1}</span>
                 <span className="min-w-0">
                   <span
                     className={`${displaySerif.className} block text-4xl leading-[1.05] transition-[opacity,transform] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:text-5xl ${
@@ -142,7 +141,7 @@ export default function FeaturedWork({ items }: { items: FeaturedItem[] }) {
                 href={`/work/${study.slug}`}
                 className="group inline-flex items-center gap-2 border-b border-foreground/30 pb-1 transition-colors hover:border-brand hover:text-brand"
               >
-                Explore the case study<span className="sr-only">: {project.title}</span>
+                Read the case study<span className="sr-only">: {project.title}</span>
                 <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Link>
             )}

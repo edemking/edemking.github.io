@@ -23,7 +23,7 @@ const ITEMS: Item[] = [
     id: "laptop",
     name: "Laptop",
     note: "Where most days begin: the systems businesses run on, the products people carry with them and the occasional website.",
-    link: { label: "See the work", href: "/projects" },
+    link: { label: "See my work", href: "/projects" },
     grow: 3,
     drawing: (
       <svg viewBox="0 0 160 100" className="h-full w-full">
@@ -36,7 +36,7 @@ const ITEMS: Item[] = [
   {
     id: "notebook",
     name: "Notebook",
-    note: "The questions I keep coming back to: how people make decisions with software, what a space can teach, and who stays in control.",
+    note: "Questions I keep coming back to, about decisions, virtual spaces and AI.",
     link: { label: "Read the questions", href: "#exploring" },
     grow: 1.4,
     drawing: (
@@ -69,7 +69,8 @@ const ITEMS: Item[] = [
   {
     id: "headphones",
     name: "Headphones",
-    note: "There is music on this site, but it never starts by itself. Switch it on from the header if you'd like some company while you read.",
+    note: "I usually have music on while I build. The homepage has four of the tracks I listen to.",
+    link: { label: "Hear the tracks", href: "/#nuanced-experience" },
     grow: 1.4,
     drawing: (
       <svg viewBox="0 0 80 100" className="h-full w-full">
@@ -82,8 +83,8 @@ const ITEMS: Item[] = [
   {
     id: "model",
     name: "Spatial model",
-    note: "A development you can walk around before visiting it. GTD is where I explore what a space explains that a photograph cannot.",
-    link: { label: "Explore GTD", href: "/work/gtd" },
+    note: "GTD has a 3D room you can walk through in the browser. I want to know what it explains that a photograph cannot.",
+    link: { label: "Read about GTD", href: "/work/gtd" },
     grow: 1.6,
     drawing: (
       <svg viewBox="0 0 90 100" className="h-full w-full">
@@ -96,7 +97,7 @@ const ITEMS: Item[] = [
   {
     id: "devedem",
     name: "Devedem mark",
-    note: "The dot inside the D is the same dot that ends the headings on this site. Devedem is the name most people online know me by.",
+    note: "The dot inside the D is the one that ends the page titles here. Devedem is the name most people online know me by.",
     grow: 1.2,
     drawing: (
       <svg viewBox={`-200 -200 ${MARK_VIEWBOX.width + 400} ${MARK_VIEWBOX.height + 400}`} className="h-full w-full">
@@ -108,7 +109,7 @@ const ITEMS: Item[] = [
 ];
 
 /**
- * David's desk, as a row of objects. Each one is a button: choosing it
+ * My desk, as a row of objects. Each one is a button: choosing it
  * says what it stands for and, where there is one, links to the work.
  * The same content is reachable by keyboard and screen reader in order.
  */

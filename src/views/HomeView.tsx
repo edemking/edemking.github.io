@@ -14,7 +14,7 @@ import type { Chapter, HomeContent, HomeLink, Profile } from "@/content/types";
 
 /**
  * The homepage as a story in three chapters: Design, Engineering and
- * Nuanced experience. Their initials, D, E and N, are David's, and are set
+ * Nuanced experience. Their initials, D, E and N, are mine, and are set
  * in brand purple wherever the three titles appear, echoing the hero. This
  * is a server component; only the small islands it renders (the hero, the
  * 3D mark, the work selector, the living business, the little things and the piano)
@@ -60,7 +60,7 @@ function ChapterIntro({ chapter }: { chapter: Chapter }) {
   return (
     <>
       <p data-reveal className="text-sm text-muted-foreground">
-        <span className="tabular-nums text-brand">{chapter.number}</span> · {chapter.question}
+        {chapter.question}
       </p>
       <h2 data-reveal id={`${chapter.id}-title`} className={`mt-4 ${chapterTitle}`}>
         <Initialled text={chapter.title} dotted />
@@ -119,7 +119,7 @@ function EngineeringChapter({ chapter }: { chapter: Chapter }) {
   );
 }
 
-/** Nuanced experience: the details, the words David works by, then the music. */
+/** Nuanced experience: the details, a quote, then the music. */
 function NuanceChapter({ chapter, profile }: { chapter: Chapter; profile: Profile }) {
   return (
     <section id={chapter.id} data-chapter aria-labelledby={`${chapter.id}-title`} className="scroll-mt-28 px-4 lg:px-20 py-24 lg:py-36">
@@ -181,7 +181,7 @@ export default function HomeView({ home, profile, featured }: { home: HomeConten
     <>
       <ScrollStory />
 
-      {/* Hero: the headline becomes David's name, then its dot opens onto his portrait */}
+      {/* Hero: the headline becomes my name, then its dot opens onto his portrait */}
       <HeroDotReveal hero={home.hero} profile={profile} />
 
       {/* Where the three chapters meet: the 3D mark answers each question */}
