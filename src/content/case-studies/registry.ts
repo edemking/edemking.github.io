@@ -74,7 +74,7 @@ export const caseStudies: CaseStudy[] = [
     question: "How does a committee get from a question to an answer it can trust?",
     intro: [
       "When a borrower dies or can no longer work, someone has to record a claim, check the evidence and bring it to a committee. The committee then has wider questions. Where are claims coming from? How long do people wait before reporting?",
-      "Claims Intelligence handles the casework and answers those questions. I designed it for a public institution in Ghana, which I have not named here.",
+      "Claims Intelligence handles the casework and answers those questions. I built both versions of it for a public institution in Ghana, which I have not named here.",
     ],
     seoTitle: "Claims Review and Analytics Software · Case Study",
     summary:
