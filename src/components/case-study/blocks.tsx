@@ -3,20 +3,18 @@ import type { ReactNode } from "react";
 import { displaySerif } from "@/lib/fonts";
 import type { DesignStage, Visual } from "@/content/types";
 
-/*
- * Building blocks for case studies written in MDX. Each study uses the
- * same blocks; the product's own pictures and the page's accent give it
- * its character. None of them needs JavaScript.
- */
+/* Building blocks for the case studies written in MDX. None of them needs JavaScript. */
 
-/** A row of decisions, read side by side on wide screens. */
-export function Decisions({ children }: { children: ReactNode }) {
-  return <div className="mt-8 grid gap-px overflow-hidden rounded-2xl border border-border bg-border md:grid-cols-2">{children}</div>;
+/** A set of decisions: side by side by default, or one to a row with the title on the left. */
+export function Decisions({ rows = false, children }: { rows?: boolean; children: ReactNode }) {
+  return (
+    <div className={rows ? "group/rows is-rows mt-10 border-b border-border" : "mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2 lg:gap-x-16"}>{children}</div>
+  );
 }
 
 export function Decision({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="bg-background p-6 lg:p-8 [&>p:first-of-type]:mt-3">
+    <section className="[&>p:first-of-type]:mt-3 group-[.is-rows]/rows:grid group-[.is-rows]/rows:border-t group-[.is-rows]/rows:border-border group-[.is-rows]/rows:py-8 md:group-[.is-rows]/rows:grid-cols-[2fr_3fr] md:group-[.is-rows]/rows:gap-10 md:group-[.is-rows]/rows:[&>p:first-of-type]:mt-0">
       <h3 className={`${displaySerif.className} text-2xl leading-tight lg:text-3xl`}>{title}</h3>
       {children}
     </section>
@@ -69,8 +67,7 @@ export function Frames({ frames, tall = false }: { frames: Visual[]; tall?: bool
               <Image src={f.src} alt={f.alt} fill sizes={tall ? "(max-width: 640px) 50vw, 20vw" : frames.length > 1 ? "(max-width: 768px) 100vw, 45vw" : "(max-width: 1100px) 100vw, 64rem"} unoptimized loading="lazy" className="object-cover object-top" />
             </div>
             {f.caption && (
-              <figcaption className="mt-3 flex gap-2 text-sm text-muted-foreground">
-                {frames.length > 1 && <span className="tabular-nums text-brand">0{i + 1}</span>}
+              <figcaption className="mt-3 text-sm text-muted-foreground">
                 {f.caption}
               </figcaption>
             )}

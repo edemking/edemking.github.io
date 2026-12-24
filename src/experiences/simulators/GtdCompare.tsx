@@ -62,7 +62,7 @@ export default function GtdCompare() {
   return (
     <SimulatorFrame
       title={`${gtdDemo.development}, by ${gtdDemo.developer}`}
-      description="Choose how you want to live there, then pick a unit in the list or on the plan: it is the same unit, with the same ID, in both."
+      description="Choose to buy, rent or lease, then pick a unit in the list or on the plan."
       onReset={reset}
     >
       <div role="radiogroup" aria-label="How do you want to live there?" className="inline-flex rounded-full bg-surface p-1">

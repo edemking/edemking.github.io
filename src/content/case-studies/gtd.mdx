@@ -1,51 +1,51 @@
-## The problem and who it is for
+## Buyers and developers
 
 Someone looking for a home should be able to sit in Accra with a phone, compare what different developers actually offer, and arrange to see a specific property. A developer should be able to join from the same website, publish their inventory under their own name and respond to the people who are interested.
 
-## Try the comparison
+## Compare the offers
 
-Compare offers and pick a unit on a small site plan, with an invented development. Choose a unit on the plan or in the list: it is the same unit in both. This is a portfolio model, not the production platform, and it makes no network requests.
+This is a small model with an invented development. Compare the offers, then pick a unit on the site plan or in the list.
 
 <Simulator />
 
-## Design decisions
+## Making offers easy to compare
 
-<Decisions>
-<Decision title="Real terms, side by side">
+<Decisions rows>
+<Decision title="The terms sit side by side">
 
-A visitor first chooses Buy, Rent or Lease. Rent and longer leases carry their own duration, upfront charges and renewal details where the provider discloses them, so offers are compared on terms, not just on a headline price.
-
-</Decision>
-<Decision title="No account before the first step">
-
-Guest browsing, a shortlist that stays on the device and a viewing request without an account: the first conversation should not start with a password.
+A visitor first chooses Buy, Rent or Lease. Rent and longer leases carry their own duration, upfront charges and renewal details where the provider discloses them, so people can compare the whole offer and see more than the headline price.
 
 </Decision>
-<Decision title="Ownership is explicit">
+<Decision title="You can start without an account">
 
-The marketplace owns the public experience. Providers own their property terms and the follow-up. Developer identities appear with the projects they represent, and every listing is reviewed before it is published.
+Visitors can browse, keep a shortlist on their device and ask for a viewing before they ever create a password.
 
 </Decision>
-<Decision title="Plain facts stay plain">
+<Decision title="Who is responsible for what">
 
-Price, location and provider are always plain, selectable text, whether they appear in a listing or beside the 3D room.
+The marketplace runs the website and reviews every listing before it is published. Each developer sets their own terms, answers their own enquiries and is named beside their projects.
+
+</Decision>
+<Decision title="Price and location are always text">
+
+Price, location and provider can be read, selected and copied, in a listing or beside the 3D room.
 
 </Decision>
 </Decisions>
 
 <Frames />
 
-## Engineering decisions
+## Connecting the list and the 3D view
 
-<Decisions>
-<Decision title="The unit you mean">
+<Decisions rows>
+<Decision title="One ID for each unit">
 
 Where a development includes plots or units, each one has a stable ID. A visitor can select the same unit in a list and in the 3D estate scene, so "the corner plot" means the same thing to the buyer and the developer.
 
 </Decision>
-<Decision title="Motion where it earns it">
+<Decision title="One big animation">
 
-The homepage opens on an estate taking shape, with the longest motion saved for that one moment. Interior pages use a light canvas and familiar controls.
+The homepage opens on an estate taking shape, and that is the longest animation on the site. The other pages are light and use familiar controls.
 
 </Decision>
 </Decisions>
@@ -56,14 +56,14 @@ A poster stands in for the scene where motion or WebGL is not suitable, so a slo
 
 </Detail>
 
-## Constraints and tradeoffs
+## On an older phone
 
-A 3D scene asks a lot of an older phone or a slow connection. It is never the only way in: listings, prices and terms work without it, and the scene adds understanding rather than holding the facts hostage.
+A 3D scene asks a lot of an older phone or a slow connection. So the listings, prices and terms all work without it.
 
-## Where it stands
+## What is left to build
 
-The marketplace is in development. A travelling showroom is planned to bring the same experience to events; it is not built yet. Paid transactions and contract signing are later business decisions and are not part of the first release.
+The marketplace is in development. A travelling showroom is planned to bring the same experience to events; it is not built yet. Payments and contract signing are not in the first release.
 
-## What I would investigate next
+## Does the 3D view help?
 
-Whether moving through a development helps someone understand a property better than photographs and a floor plan is still an open question. I would like to compare how people describe where a plot sits after each, and where the 3D view helps or gets in the way.
+I do not know yet whether moving through a development explains a property better than photographs and a floor plan. I would like to compare how people describe where a plot sits after each, and where the 3D view helps or gets in the way.
