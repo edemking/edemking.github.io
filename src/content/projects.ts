@@ -2,17 +2,9 @@ import type { Project } from "./types";
 
 /** Projects page introduction. */
 export const projectsIntro =
-  "These are some of the systems, websites and interactive experiences I've worked on. I designed and built the four products on my own, as the contractor.";
+  "Four products I designed and built on my own, on contract, and some of the websites I've worked on.";
 
-/**
- * Selected work. Order here is the order on the site; `featured` ones
- * also appear on the homepage. Keep descriptions to what David has
- * confirmed and what each public page shows: no launch status, metrics,
- * client names. David confirmed on 22 December 2026 that he designed and
- * built GTD, ModNod and Flexaurine alone, as the contractor, and on
- * 23 December 2026 the same for Claims Intelligence; for the
- * websites, say nothing about who did what until he confirms it.
- */
+/** Selected work, in the order shown on the site. `featured` ones also appear on the homepage. */
 export const projects: Project[] = [
   {
     slug: "gtd",
@@ -36,7 +28,7 @@ export const projects: Project[] = [
     group: "product",
     url: "https://erp.devedem.com",
     signInOnly: true,
-    image: { src: "/img/work/modnod/pos-cart.webp", alt: "ModNod point of sale with an item in the cart, Cash and MoMo payment choices and the amount due", width: 1600, height: 1000 },
+    image: { src: "/img/work/modnod/pos-cart.webp", alt: "ModNod point of sale with three items in the cart, Cash and MoMo payment choices and the amount due", width: 1600, height: 1000 },
     featured: true,
   },
   {
@@ -90,7 +82,7 @@ export const projects: Project[] = [
     slug: "gb-hub-africa",
     title: "GB Hub Africa",
     caption: "Finding an innovation programme",
-    description: "Innovation programmes and entrepreneurial opportunities from across Africa, gathered in one place to discover.",
+    description: "Innovation programmes and opportunities for entrepreneurs across Africa.",
     category: "Innovation platform",
     group: "website",
     url: "https://gb-hub-africa.vercel.app",
@@ -100,7 +92,7 @@ export const projects: Project[] = [
     slug: "top-star-shipping",
     title: "Top Star Shipping",
     caption: "Understanding shipping services and enquiring",
-    description: "Shipping services explained plainly, with a direct route for prospective customers to enquire about what they need.",
+    description: "A shipping company's services, with a way for new customers to enquire.",
     category: "Logistics",
     group: "website",
     url: "https://topstarshippingweb.vercel.app",
@@ -110,7 +102,7 @@ export const projects: Project[] = [
     slug: "ulani",
     title: "Ulani",
     caption: "Exploring an art collective's work",
-    description: "A digital home for an art collective, with room for visitors to explore the group's work.",
+    description: "The website of an art collective, showing the group's work.",
     category: "Arts and culture",
     group: "website",
     url: "https://ulani-website.vercel.app",
@@ -121,7 +113,7 @@ export const projects: Project[] = [
     slug: "alfield-engineering",
     title: "Alfield Engineering",
     caption: "Presenting engineering capabilities",
-    description: "The company's engineering capabilities, set out for prospective business clients.",
+    description: "An engineering company's services, written for business clients.",
     category: "Engineering services",
     group: "website",
     url: "https://alfieldeng.com",
@@ -131,7 +123,7 @@ export const projects: Project[] = [
     slug: "governor",
     title: "Governor",
     caption: "Exploring a designer's creative work",
-    description: "Governor's visual direction, translated into a responsive portfolio of his design work.",
+    description: "A designer's portfolio, built to his own visual direction.",
     category: "Creative portfolio",
     group: "website",
     url: "https://degovernor.com",
@@ -142,7 +134,7 @@ export const projects: Project[] = [
     slug: "indigin",
     title: "Indigin",
     caption: "Introducing a group's businesses and property",
-    description: "A corporate website introducing the group's businesses, services and property interests.",
+    description: "The corporate website of a property group.",
     category: "Real estate",
     group: "website",
     url: "https://indigin.com.gh",

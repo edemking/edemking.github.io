@@ -5,28 +5,14 @@ const MODNOD: WorkLink = { label: "ModNod ERP", href: "/work/modnod-erp" };
 const FLEX: WorkLink = { label: "Flexaurine", href: "/work/flexaurine" };
 const THIS_SITE: WorkLink = { label: "This website", href: "/" };
 
-/**
- * About-page copy, also used for the FAQ schema. Every fact traces to
- * something David has confirmed. Journey entries name organisations only;
- * titles and dates stay in the CV until they are verified. Tool links
- * point only to products whose published stack includes the tool.
- */
+/** About-page copy, also used for the FAQ schema. A tool links to a product only if that product uses it. */
 export const about: AboutContent = {
   intro: {
     lead: "I'm David Edem Ndanu, a software engineer from Ghana. Most people online know me as Devedem.",
     body: [
-      {
-        label: "2018",
-        text: "I started building websites in 2018. Over the years, my work grew into developing the systems businesses use to manage their people, operations and money.",
-      },
-      {
-        label: "Along the way",
-        text: "Working closely with the people who use those systems changed how I think about software. I became just as interested in why someone struggles with an interface as I was in the code behind it.",
-      },
-      {
-        label: "Today",
-        text: "Today, that curiosity is taking me further into interaction design, immersive computing and the relationship between people and intelligent systems.",
-      },
+      "I started building websites in 2018. Over the years, my work grew into developing the systems businesses use to manage their people, operations and money.",
+      "Working closely with the people who use those systems changed how I think about software. I became just as interested in why someone struggles with an interface as I was in the code behind it.",
+      "That curiosity is now taking me further into interaction design, immersive computing and the relationship between people and intelligent systems.",
     ],
   },
   interlude: {

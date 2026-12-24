@@ -54,7 +54,7 @@ export default function PlaylistCard({ tracks }: { tracks: string[] }) {
       {tracks.map((track, i) => (
         <iframe
           key={`${track}-${spotifyTheme}`}
-          title={`David's playlist, track ${i + 1} of ${tracks.length} (Spotify)`}
+          title={`Playlist, track ${i + 1} of ${tracks.length} (Spotify)`}
           className="block w-full overflow-hidden rounded-xl"
           frameBorder={0}
           style={{ border: 0 }}

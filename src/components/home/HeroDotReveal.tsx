@@ -83,9 +83,9 @@ type Props = { hero: HomeContent["hero"]; profile: Profile };
  * 2. The Devedem dot drops from the top, bounces three times, each lower than
  *    the last, and settles as the closing full stop.
  * 3. Every letter but the initials D, E and N falls away, and
- *    the initials grow into David, Edem and Ndanu. The dot follows.
+ *    the initials grow into my three names. The dot follows.
  * 4. The dot becomes a lens and grows until it fills the screen, revealing
- *    David's portrait on the right, fading into the dark side that holds
+ *    the portrait on the right, fading into the dark side that holds
  *    his name. The name stays put and turns white where the lens passes.
  * 5. One line on who he is and the next steps appear under the name.
  *

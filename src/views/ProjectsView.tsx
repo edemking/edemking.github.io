@@ -84,12 +84,12 @@ export default function ProjectsView({ intro, flagships, websites }: { intro: st
 
       <section aria-labelledby="product-title" className="pb-24 lg:pb-32">
         <h2 id="product-title" className={`${groupTitle} mb-12 lg:mb-16`}>
-          <Dotted text="Products and platforms" />
+          Products
         </h2>
         <ol className="space-y-28 lg:space-y-40">
-          {flagships.map((item, i) => (
+          {flagships.map((item) => (
             <li key={item.project.slug}>
-              <Flagship item={item} index={i} />
+              <Flagship item={item} />
             </li>
           ))}
         </ol>
@@ -98,7 +98,7 @@ export default function ProjectsView({ intro, flagships, websites }: { intro: st
       {websites.length > 0 && (
         <section aria-labelledby="website-title" className="border-t border-border pt-24 pb-24 lg:pt-32 lg:pb-32">
           <h2 id="website-title" className={`${groupTitle} mb-12 lg:mb-16`}>
-            <Dotted text="Websites" />
+            Websites
           </h2>
           <ul className="grid grid-cols-1 gap-x-10 gap-y-16 md:grid-cols-2 lg:grid-cols-3 lg:gap-x-12 lg:gap-y-20">
             {websites.map((project, i) => (
@@ -108,9 +108,9 @@ export default function ProjectsView({ intro, flagships, websites }: { intro: st
             ))}
           </ul>
           <p className="mt-16 max-w-[60ch] text-base text-muted-foreground">
-            Want to know how the products came together?{" "}
+            For the thinking behind the products,{" "}
             <Link href="/work" className="text-foreground underline underline-offset-4 hover:text-brand">
-              Read the case studies
+              read the case studies
             </Link>
             .
           </p>

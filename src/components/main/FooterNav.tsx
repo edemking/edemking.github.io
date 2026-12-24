@@ -46,7 +46,7 @@ const FooterNav = ({
           <Magnetic strength={0.4}>
             <a
               href={`mailto:${profile.email}`}
-              className="footer-cta flex aspect-square w-40 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-end text-center text-lg text-white shadow-[0_20px_60px_-20px_rgba(124,61,253,0.7)] transition-transform duration-500 hover:scale-105 active:scale-[0.98] lg:w-48"
+              className="footer-cta flex aspect-square w-40 items-center justify-center rounded-full bg-gradient-to-br from-brand to-brand-end text-center text-lg text-white transition-transform duration-500 hover:scale-105 active:scale-[0.98] lg:w-48"
             >
               Get in touch
             </a>

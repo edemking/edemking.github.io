@@ -1,6 +1,6 @@
 /**
  * The Devedem dot: the round mark inside the logo's D, used as the full
- * stop at the end of every major heading. It keeps a real "." for screen
+ * stop at the end of page titles and the homepage chapters. It keeps a real "." for screen
  * readers, search engines and copy-paste. DotEffects drops it in with a
  * small bounce when it scrolls into view.
  */
