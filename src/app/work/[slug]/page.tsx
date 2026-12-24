@@ -13,7 +13,7 @@ import { breadcrumbSchema, caseStudySchema, ogImage, pageMetadata } from "@/lib/
 export const dynamicParams = false;
 
 /**
- * Static export needs at least one param. While no case study is approved,
+ * Static export needs at least one param. While no case study is published,
  * a placeholder is built that renders the not-found page (noindex).
  */
 const PLACEHOLDER = "_none";
@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props) {
   return {
     // The full summary runs past what search results show, so the snippet is the question and its first sentence.
     ...pageMetadata({ title: `${study.seoTitle} · Devedem`, description: `${study.question} ${study.summary.split(". ")[0].replace(/\.?$/, ".")}`, path: `/work/${study.slug}`, image: { ...ogImage, url: `/img/share/${study.slug}.jpg`, alt: `${study.title}: ${study.question}` } }),
-    ...(study.approval ? {} : { robots: { index: false, follow: false } }),
+    ...(study.published ? {} : { robots: { index: false, follow: false } }),
   };
 }
 
@@ -57,7 +57,7 @@ export default async function CaseStudyPage({ params }: Props) {
   const load = bodies[slug];
   if (!study || !load) notFound();
   const { default: Body } = await load();
-  const isDraft = study.approval === null;
+  const isDraft = !study.published;
   const showcase = showcases.find((s) => s.slug === slug);
   const project = projects.find((p) => p.slug === slug);
   const next = studies[(studies.findIndex((s) => s.slug === slug) + 1) % studies.length];
@@ -96,8 +96,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <header className="px-4 lg:px-20">
         {isDraft && (
           <p role="status" className="mb-8 rounded-2xl bg-[#ffe27a] px-5 py-3 text-black">
-            <strong>Draft preview.</strong> Not approved for publication. Role and year still need David&apos;s confirmation, and the
-            client&apos;s written approval is required before this page can be built for the live site.
+            <strong>Draft preview.</strong> Not published on the live site.
           </p>
         )}
         <p className="text-sm text-muted-foreground">
@@ -144,8 +143,7 @@ export default async function CaseStudyPage({ params }: Props) {
       {/* The central question, then the facts a recruiter or client looks for first */}
       <section aria-labelledby="question" className="mt-20 grid gap-12 px-4 lg:mt-28 lg:grid-cols-12 lg:px-20">
         <div className="lg:col-span-8">
-          <p className="text-sm text-brand">The question</p>
-          <h2 id="question" className={`${displaySerif.className} mt-4 text-4xl leading-[1.1] lg:text-6xl`}>
+          <h2 id="question" className={`${displaySerif.className} text-4xl leading-[1.1] lg:text-6xl`}>
             {study.question}
           </h2>
           {study.intro.map((p) => (
@@ -181,7 +179,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <Body components={components} />
         </div>
         <p className="mt-16 text-sm text-muted-foreground">
-          Every demo on this page uses invented data. No client system, record or person appears in it.
+          The demo and the screens on this page use invented data.
         </p>
       </div>
 
@@ -193,7 +191,7 @@ export default async function CaseStudyPage({ params }: Props) {
               <p className={`${displaySerif.className} mt-3 text-5xl transition-colors group-hover:text-brand lg:text-7xl`}>{next.title}</p>
               <p className="mt-3 max-w-[48ch] text-lg text-muted-foreground">{next.question}</p>
               <span className="mt-6 inline-flex items-center gap-2 border-b border-foreground/30 pb-1 group-hover:border-brand group-hover:text-brand">
-                Read it
+                Read the case study
                 <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-4 w-4 transition-transform group-hover:translate-x-1" />
               </span>
             </div>

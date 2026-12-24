@@ -13,13 +13,13 @@ export const metadata = pageMetadata({
 
 export default async function ProjectsPage() {
   const [projects, intro, studies, showcases] = await Promise.all([getProjects(), getProjectsIntro(), getCaseStudies(), getShowcases()]);
-  const approved = studies.filter((s) => s.approval !== null);
+  const published = studies.filter((s) => s.published);
 
   // Products with showcase material get the exhibition treatment; the rest are listed as websites.
   const flagships = projects.flatMap((project): FlagshipItem[] => {
     const showcase = showcases.find((s) => s.slug === project.slug);
     if (project.group !== "product" || !showcase) return [];
-    const study = approved.find((s) => s.slug === project.slug);
+    const study = published.find((s) => s.slug === project.slug);
     return [{ project, showcase, study: study && { slug: study.slug, stage: study.stage, kind: study.kind } }];
   });
   const websites = projects.filter((p) => !flagships.some((f) => f.project.slug === p.slug));

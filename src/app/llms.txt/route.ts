@@ -16,7 +16,7 @@ export async function GET() {
     getCaseStudies(),
     getAbout(),
   ]);
-  const approved = studies.filter((c) => c.approval !== null);
+  const published = studies.filter((c) => c.published);
 
   const lines = [
     `# ${profile.name} (${profile.brand})`,
@@ -29,13 +29,13 @@ export async function GET() {
     `- [Home](${absoluteUrl("/")}): introduction and selected work`,
     `- [About](${absoluteUrl("/about")}): background, interests, professional experience, capabilities and tools`,
     `- [Work](${absoluteUrl("/projects")}): selected websites and digital platforms`,
-    ...(approved.length ? [`- [Case studies](${absoluteUrl("/work")}): problems, decisions and fictional-data demos`] : []),
+    ...(published.length ? [`- [Case studies](${absoluteUrl("/work")}): problems, decisions and fictional-data demos`] : []),
     "",
     "## Interests",
     ...about.exploring.map((e) => `- ${e.title}`),
     "",
-    ...(approved.length
-      ? ["## Case studies", ...approved.map((c) => `- [${c.title}](${absoluteUrl(`/work/${c.slug}`)}): ${c.summary}`), ""]
+    ...(published.length
+      ? ["## Case studies", ...published.map((c) => `- [${c.title}](${absoluteUrl(`/work/${c.slug}`)}): ${c.summary}`), ""]
       : []),
     "## Selected projects",
     ...projects.map((p) => `- [${p.title}](${p.signInOnly ? absoluteUrl(`/work/${p.slug}`) : p.url}): ${p.category}. ${p.description}`),

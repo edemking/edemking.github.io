@@ -43,7 +43,6 @@ export function pageMetadata({
 const personId = absoluteUrl("/#person");
 const websiteId = absoluteUrl("/#website");
 
-/** The one fact set about David that search and AI engines should agree on. */
 export function personSchema() {
   return {
     "@type": "Person",
@@ -137,7 +136,7 @@ export function breadcrumbSchema(items: { name: string; path: string }[]) {
   };
 }
 
-/** A published case study. Only built for studies with client approval. */
+/** A published case study. */
 export function caseStudySchema(study: CaseStudy) {
   return {
     "@type": "CreativeWork",
