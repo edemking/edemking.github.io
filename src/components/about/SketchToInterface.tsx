@@ -2,12 +2,24 @@
 
 import { useEffect, useRef, useState } from "react";
 
+const PRODUCTS = [
+  ["Sobolo 1L", "GH₵18"],
+  ["Shito, hot", "GH₵28"],
+  ["Groundnuts", "GH₵12"],
+  ["Ginger drink", "GH₵7"],
+  ["Lemongrass tea", "GH₵16"],
+  ["Prekese", "GH₵15"],
+];
+const CART = [
+  ["2 × Sobolo", "36"],
+  ["1 × Shito", "28"],
+  ["2 × Groundnuts", "24"],
+];
+
 /**
- * A wireframe drawn as a sketch that settles into a working screen when
- * it scrolls into view: dashed outlines become filled panels, scribbles
- * become text and numbers. The switch replays it either way. Decorative,
- * so it is hidden from assistive technology; the statement beside it
- * carries the meaning.
+ * A sketch of the ModNod counter that settles into the working screen when
+ * it scrolls into view. The switch replays it either way. Decorative, so it
+ * is hidden from assistive technology.
  *
  * Never transition stroke-dasharray here: as the dashes shrink towards 0
  * the browser draws tens of thousands of them and the page freezes. Dashed
@@ -36,6 +48,13 @@ export default function SketchToInterface() {
     strokeDasharray: "6 6",
   });
 
+  const label = (delay: number) => ({
+    className: t,
+    fill: "currentColor",
+    style: { opacity: built ? 1 : 0, transitionDelay: built ? `${delay}ms` : "0ms" },
+  });
+  const scribble = { className: t, fill: "none", stroke: "currentColor", strokeWidth: 1.5, style: { opacity: built ? 0 : 0.7 } };
+
   return (
     <div ref={ref}>
       <svg aria-hidden="true" viewBox="0 0 420 280" className="w-full text-white">
@@ -57,41 +76,65 @@ export default function SketchToInterface() {
             style={{ opacity: solid === built ? 1 : 0 }}
           />
         ))}
-        {/* sidebar */}
-        <rect x="18" y="20" width="80" height="240" rx="8" {...box(0)} fillOpacity={built ? 0.08 : 0} />
-        {[44, 70, 96, 122].map((y, i) => (
-          <rect key={y} x="30" y={y} width={built ? 56 : 40 + i * 4} height="8" rx="4" {...box(80 + i * 40)} fillOpacity={built ? (i === 0 ? 0.9 : 0.35) : 0} />
-        ))}
-        {/* headline figure */}
-        <rect x="114" y="20" width="140" height="70" rx="8" {...box(200)} fillOpacity={built ? 0.08 : 0} />
-        <text x="128" y="70" className={t} style={{ opacity: built ? 1 : 0, transitionDelay: built ? "500ms" : "0ms" }} fill="currentColor" fontSize="26">
-          GH₵436
-        </text>
-        <path d="M128 64c10-8 20 6 30-2s20 6 30-2 20 6 30-2" fill="none" stroke="currentColor" strokeWidth="1.5" className={t} style={{ opacity: built ? 0 : 0.7 }} />
-        {/* status */}
-        <rect x="266" y="20" width="136" height="70" rx="8" {...box(260)} fillOpacity={built ? 0.08 : 0} />
-        <circle cx="290" cy="55" r="8" className={`${t} text-brand`} fill="currentColor" style={{ opacity: built ? 1 : 0, transitionDelay: built ? "560ms" : "0ms" }} />
-        <circle cx="290" cy="55" r="8" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="4 4" className={t} style={{ opacity: built ? 0 : 0.7 }} />
-        <rect x="306" y="51" width="80" height="8" rx="4" {...box(600)} fillOpacity={built ? 0.6 : 0} />
-        {/* chart */}
-        <rect x="114" y="104" width="288" height="156" rx="8" {...box(320)} fillOpacity={built ? 0.08 : 0} />
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-          const h = [40, 62, 50, 84, 70, 96, 110][i];
+        {/* products */}
+        {PRODUCTS.map(([name, price], i) => {
+          const x = 18 + (i % 2) * 116;
+          const y = 20 + Math.floor(i / 2) * 82;
           return (
-            <rect
-              key={i}
-              x={138 + i * 36}
-              y={built ? 244 - h : 236}
-              width="20"
-              height={built ? h : 8}
-              rx="3"
-              className={`${t} ${i === 6 ? "text-brand" : ""}`}
-              style={{ transitionDelay: built ? `${420 + i * 50}ms` : "0ms" }}
-              fill="currentColor"
-              fillOpacity={built ? (i === 6 ? 1 : 0.45) : 0.2}
-            />
+            <g key={name}>
+              <rect x={x} y={y} width="106" height="72" rx="8" {...box(i * 60)} fillOpacity={built ? 0.08 : 0} />
+              <text x={x + 12} y={y + 24} {...label(300 + i * 60)} fontSize="11">
+                {name}
+              </text>
+              <text x={x + 12} y={y + 54} {...label(340 + i * 60)} fontSize="15">
+                {price}
+              </text>
+              <path d={`M${x + 12} ${y + 24}c8-7 16 5 24-2s16 5 24-2`} {...scribble} />
+              <path d={`M${x + 12} ${y + 50}h28`} {...scribble} />
+            </g>
           );
         })}
+        {/* cart */}
+        <rect x="252" y="20" width="150" height="236" rx="8" {...box(260)} fillOpacity={built ? 0.08 : 0} />
+        {CART.map(([name, amount], i) => (
+          <g key={name}>
+            <text x="264" y={46 + i * 24} {...label(560 + i * 80)} fontSize="11">
+              {name}
+            </text>
+            <text x="390" y={46 + i * 24} textAnchor="end" {...label(560 + i * 80)} fontSize="11">
+              {amount}
+            </text>
+            <path d={`M264 ${44 + i * 24}h${70 + i * 12}`} {...scribble} />
+          </g>
+        ))}
+        {["Cash", "MoMo"].map((name, i) => (
+          <g key={name}>
+            <rect
+              x={264 + i * 65}
+              y="126"
+              width="61"
+              height="28"
+              rx="6"
+              {...box(700)}
+              className={`${t} ${i === 1 && built ? "text-brand" : ""}`}
+              fillOpacity={built ? (i === 1 ? 1 : 0.16) : 0}
+            />
+            <text x={294.5 + i * 65} y="144" textAnchor="middle" {...label(760)} fontSize="11">
+              {name}
+            </text>
+          </g>
+        ))}
+        <text x="264" y="186" {...label(820)} fontSize="11">
+          Amount due
+        </text>
+        <text x="264" y="212" {...label(820)} fontSize="24">
+          GH₵88
+        </text>
+        <path d="M264 206c10-8 20 6 30-2s20 6 30-2 20 6 30-2" {...scribble} />
+        <rect x="264" y="224" width="126" height="22" rx="11" {...box(900)} fillOpacity={built ? 0.9 : 0} />
+        <text x="327" y="239" textAnchor="middle" {...label(960)} fill="#0b0b0c" fontSize="11">
+          Complete sale
+        </text>
       </svg>
       <button
         type="button"

@@ -1,21 +1,11 @@
 import type { ProductShowcase } from "./types";
 
-/**
- * Visual material for the flagship products. Every image is the
- * product's own portfolio capture, taken with fictional demonstration data
- * (ModNod: "Devedem Manufacturing"; Flexaurine: the demo member "Leo Brook";
- * GTD: the concept interior of its Experience Center). Ticket codes were
- * covered before capture. The Flexaurine website captures come from the live
- * site on 22 December 2026; its app screens date from 30 November 2026. Third-party developer material from GTD is not
- * used until the developers approve it. The Claims Intelligence captures come
- * from an isolated copy of its demonstration dataset on 23 December 2026, with
- * the institution's name and logo removed.
- */
+/** Pictures of the products. Every one uses demonstration data. */
 export const showcases: ProductShowcase[] = [
   {
     slug: "gtd",
     personality: "spatial",
-    line: "Exploring property before getting there.",
+    line: "Walk through a property before you visit it.",
     hero: {
       src: "/img/work/gtd/experience-center.webp",
       alt: "The GTD Experience Center, a 3D showroom with a round hologram table, a curved screen and a sales and advisory area",
@@ -45,14 +35,14 @@ export const showcases: ProductShowcase[] = [
     line: "From the factory floor to the sales counter.",
     hero: {
       src: "/img/work/modnod/pos-cart.webp",
-      alt: "ModNod point of sale with groundnut paste in the cart, a low stock warning, Cash and MoMo payment choices and the amount due",
+      alt: "ModNod point of sale with nine products in stock, three items in the cart, Cash and MoMo payment choices and GH₵88 due",
       width: 1600,
       height: 1000,
-      caption: "The counter: one job, the amount due always in view.",
+      caption: "The counter, with the amount due always in view.",
     },
     portrait: {
       src: "/img/work/modnod/mobile-pos.webp",
-      alt: "ModNod point of sale on a phone, with today's sales, the shift and an Open shift button stacked",
+      alt: "ModNod point of sale on a phone, with today's sales above the cart, payment choices and amount due",
       width: 600,
       height: 1298,
     },
@@ -62,25 +52,25 @@ export const showcases: ProductShowcase[] = [
         alt: "An in-progress production run in ModNod showing Not recorded for output and materials that nobody has entered yet",
         width: 1600,
         height: 1000,
-        caption: "Production: a quantity nobody has entered reads Not recorded, never 0.",
+        caption: "Production: quantities read Not recorded until someone enters them.",
       },
       {
         src: "/img/work/modnod/inventory-by-place.webp",
         alt: "ModNod finished goods inventory, with stock split into warehouse, shop and truck columns",
         width: 1600,
         height: 1000,
-        caption: "Inventory: stock is always in a named place.",
+        caption: "Inventory: stock is listed by location.",
       },
       {
         src: "/img/work/modnod/pos-cart.webp",
-        alt: "ModNod point of sale with an item in the cart and the payment column",
+        alt: "ModNod point of sale with three items in the cart and the payment column",
         width: 1600,
         height: 1000,
-        caption: "Counter: Cash and MoMo are equal choices.",
+        caption: "Counter: Cash and MoMo side by side.",
       },
       {
         src: "/img/work/modnod/receipt.webp",
-        alt: "A completed ModNod sale receipt naming the item, teller, customer and stock location",
+        alt: "A completed ModNod sale receipt naming the items, the teller and the shop",
         width: 1600,
         height: 1000,
         caption: "Receipt: the sale names where the goods came from.",
@@ -90,13 +80,13 @@ export const showcases: ProductShowcase[] = [
   {
     slug: "flexaurine",
     personality: "social",
-    line: "From discovering an event to being there.",
+    line: "Find a night out, and see who is running it.",
     hero: {
       src: "/img/work/flexaurine/web-lobby-night.webp",
       alt: "Flexaurine homepage at night: a round red lobby with neon arches opening onto a games room, a dance floor and a food market",
       width: 1600,
       height: 1000,
-      caption: "The homepage opens in a lobby. Each door leads to a different kind of night.",
+      caption: "The homepage opens in a lobby. Each door leads to a different kind of event.",
     },
     portrait: {
       src: "/img/work/flexaurine/web-phone-night.webp",
@@ -147,14 +137,14 @@ export const showcases: ProductShowcase[] = [
         alt: "The Nightlife door opened in place, listing three upcoming nights in Amsterdam, Barcelona and London with a Step in button",
         width: 1600,
         height: 1000,
-        caption: "Press a door and it answers with its next nights.",
+        caption: "Press a door to see its next events.",
       },
       {
         src: "/img/work/flexaurine/web-lobby-day.webp",
         alt: "The same lobby in Day Vibe, with bright walls, paper signs above the doors and a torn paper edge",
         width: 1600,
         height: 1000,
-        caption: "Day Vibe: the same lobby, in paper instead of neon.",
+        caption: "Day Vibe, the daytime version of the lobby.",
       },
     ],
     stages: [
@@ -229,13 +219,13 @@ export const showcases: ProductShowcase[] = [
   {
     slug: "claims-intelligence",
     personality: "analytical",
-    line: "From a question to an answer you can check.",
+    line: "Answers a committee can check.",
     hero: {
       src: "/img/work/claims/map-amounts.webp",
       alt: "A map of Ghana with a recorded amount standing on each of the 16 regions, and a national summary beside it",
       width: 1600,
       height: 1000,
-      caption: "The map: one measure at a time, with what it does and does not mean written beside it. All records are made up.",
+      caption: "The map shows one measure at a time and explains it alongside. All records are made up.",
     },
     portrait: {
       src: "/img/work/claims/phone-map.webp",
