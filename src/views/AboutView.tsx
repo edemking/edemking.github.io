@@ -81,7 +81,13 @@ export default function AboutView({ about }: { about: AboutContent }) {
           {about.journey.map((step) => (
             <li key={step.organisation} className="grid gap-3 border-t border-foreground/20 py-8 lg:grid-cols-12 lg:gap-12 lg:py-10">
               <h3 className={`${displaySerif.className} text-3xl leading-tight lg:col-span-5 lg:text-4xl`}>{step.organisation}</h3>
-              <p className="max-w-[60ch] text-lg text-muted-foreground lg:col-span-7">{step.body}</p>
+              <div className="lg:col-span-7">
+                <p className="flex flex-wrap items-baseline justify-between gap-x-6 text-lg">
+                  <span>{step.role}</span>
+                  <span className="text-base tabular-nums text-muted-foreground">{step.period}</span>
+                </p>
+                <p className="mt-2 max-w-[60ch] text-lg text-muted-foreground">{step.body}</p>
+              </div>
             </li>
           ))}
         </ul>

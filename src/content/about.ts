@@ -50,14 +50,20 @@ export const about: AboutContent = {
   journey: [
     {
       organisation: "Indigin Group",
-      body: "I led development of enterprise applications across several businesses, working with the departments that use the software every day.",
+      role: "Lead Engineer",
+      period: "2023 to present",
+      body: "I lead development of enterprise applications across several businesses, working with the departments that use the software every day.",
     },
     {
       organisation: "Diba Marketing Partners",
-      body: "I worked with designers and developers to deliver digital platforms, e-commerce experiences and business websites.",
+      role: "Lead Engineer",
+      period: "2024 to present",
+      body: "I work with designers and developers to deliver digital platforms, online shops and business websites.",
     },
     {
       organisation: "Bitsweaver Limited",
+      role: "Web Developer",
+      period: "2018 to 2021",
       body: "I began my career building websites and learning how frontend and backend decisions affect one another.",
     },
   ],
