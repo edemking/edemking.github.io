@@ -108,7 +108,7 @@ export type AboutContent = {
   interlude: { title: string; body: string[] };
   /** Open questions, each with something to try. */
   exploring: { id: "hci" | "immersive" | "agency"; title: string; question: string; /** What the visitor is invited to try. */ invitation: string; links?: WorkLink[] }[];
-  journey: { organisation: string; body: string }[];
+  journey: { organisation: string; role: string; period: string; body: string }[];
   /** One verified line; the formal record belongs in the CV. */
   educationLine: string;
   /** `project` names verified use in a published product. */
