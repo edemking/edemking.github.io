@@ -87,4 +87,24 @@ export const caseStudies: CaseStudy[] = [
     simulator: "claims",
     published: true,
   },
+  {
+    slug: "which-side",
+    title: "Which Side?",
+    tagline: "Stand on a plot, and see what is really there",
+    question: "Can a buyer tell what is there today from what is only planned?",
+    intro: [
+      "A site plan can draw every road and home in the same ink. A road that is open today and a road that may open in five years can look exactly alike.",
+      "Which Side? turns a developer's plan into a 3D place a buyer can stand in. One switch moves between the estate as it is today and the estate as planned.",
+    ],
+    seoTitle: "Which Side? · See a Site Plan in 3D Before You Buy",
+    summary:
+      "A browser tool that turns a property developer's site plan into a 3D place a buyer can stand in, keeping what exists today apart from what is only planned. Buyers walk around a plot, check what they understood and take a checklist to the site visit. It is a working prototype with a made-up example estate, and it has not been tested with buyers.",
+    kind: "Property planning tool",
+    stage: "Working prototype",
+    year: "2026",
+    role: "Sole designer and engineer, my own project",
+    stack: ["JavaScript", "WebGL 2", "Canvas 2D"],
+    simulator: "which-side",
+    published: true,
+  },
 ];

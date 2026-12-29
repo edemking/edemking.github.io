@@ -2,7 +2,7 @@ import type { Project } from "./types";
 
 /** Projects page introduction. */
 export const projectsIntro =
-  "Four products I designed and built on my own, on contract, and some of the websites I've worked on.";
+  "Five products I designed and built on my own, and some of the websites I've worked on.";
 
 /** Selected work, in the order shown on the site. `featured` ones also appear on the homepage. */
 export const projects: Project[] = [
@@ -55,6 +55,18 @@ export const projects: Project[] = [
     url: "https://devedem.com/work/claims-intelligence",
     signInOnly: true,
     image: { src: "/img/work/claims/map-amounts.webp", alt: "Claims Intelligence map of Ghana with a recorded amount standing on each region and a national summary beside it", width: 1600, height: 1000 },
+    featured: true,
+  },
+  {
+    slug: "which-side",
+    title: "Which Side?",
+    caption: "Standing on a plot before buying it",
+    description:
+      "Draw or trace a site plan and stand inside it in 3D, with what exists today kept apart from what is only planned. It runs in the browser.",
+    category: "Property planning tool",
+    group: "product",
+    url: "https://devedem.com/which-side/index.html",
+    image: { src: "/img/work/which-side/estate-planned.webp", alt: "A made-up estate from above, with a gate, red earth roads, walled homes, and labels on the road and homes that are only planned", width: 1920, height: 1080 },
     featured: true,
   },
   {

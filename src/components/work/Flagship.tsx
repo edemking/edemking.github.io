@@ -50,10 +50,13 @@ function Shot({ visual, className = "", sizes, priority = false }: { visual: Vis
   return <Image src={visual.src} alt={visual.alt} fill sizes={sizes} unoptimized priority={priority} className={className} />;
 }
 
-/** GTD: from the listing into the space. */
+/** GTD: from the listing into the space. Which Side?: one view in two states, so the pictures stay lined up. */
 function Spatial({ item }: { item: FlagshipItem }) {
   const { showcase } = item;
   const listing = showcase.frames[0];
+  const [first, second] = showcase.states ?? ["The listing", "Walk through"];
+  // Two states of one view cross-fade in place; anything else moves as if stepping inside.
+  const away = showcase.states ? { first: "opacity-0", second: "opacity-0" } : { first: "scale-110 opacity-0", second: "scale-[0.92] opacity-0" };
   const [inside, setInside] = useState(false);
   return (
     <div>
@@ -63,18 +66,18 @@ function Spatial({ item }: { item: FlagshipItem }) {
         onPointerLeave={(e) => e.pointerType === "mouse" && setInside(false)}
       >
         {listing && (
-          <div className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${inside ? "scale-110 opacity-0" : "opacity-100"}`}>
+          <div className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${inside ? away.first : "opacity-100"}`}>
             <Shot visual={listing} sizes="100vw" className="object-cover object-top" priority />
           </div>
         )}
-        <div className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${inside || !listing ? "scale-100 opacity-100" : "scale-[0.92] opacity-0"}`}>
-          <Shot visual={showcase.hero} sizes="100vw" className="object-cover sm:object-center" />
+        <div className={`absolute inset-0 transition-[opacity,transform] duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${inside || !listing ? "scale-100 opacity-100" : away.second}`}>
+          <Shot visual={showcase.hero} sizes="100vw" className={`object-cover ${showcase.states ? "object-top" : "sm:object-center"}`} />
         </div>
         {listing && (
           <div role="group" aria-label="View" className="absolute bottom-4 left-4 flex rounded-full bg-black/55 p-1 text-sm text-white backdrop-blur-sm">
             {[
-              { on: !inside, label: "The listing", set: false },
-              { on: inside, label: "Walk through", set: true },
+              { on: !inside, label: first, set: false },
+              { on: inside, label: second, set: true },
             ].map((b) => (
               <button
                 key={b.label}
