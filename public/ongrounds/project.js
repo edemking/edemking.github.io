@@ -5,12 +5,15 @@
    To add something new to a project: give it a home here, in read(), then raise VERSION if older copies need changing.
 
    {v, name, money, phases:[{id,name,due}], roads:[{id,name,a,b,w,built,bend?,phase?}],
-    plots:[{id,name,c,f,w,d,home,phase?,style?,sale?,price?}], marks:[{type,c}], gate:{c,f,road}|null, offer: a plot's id | null}
+    plots:[{id,name,c,f,w,d,home,phase?,style?,sale?,price?,house?,items?}], marks:[{type,c,turn?,built?,phase?}], gate:{c,f,road}|null, offer: a plot's id | null}
    offer is the plot a visit starts at. Whether a plot is for sale is its own sale: open, held or sold. No sale means nobody has said.
+   A plan for one home is one road and one plot with a house on it (see house.js), the unit its owner thinks in, and
+   gaps:{front,side,back}, the space they were told to leave, in metres.
+   items are what is around that home, and marks are an estate's shared places (see things.js).
    price is a whole number in the project's money. style is a place in HOMES; without one the app picks.
    due is '2028' or '2028-06'. A phase only means something for a road or home that is still planned. */
 const Project=(()=>{
-  const VERSION=3,MOST={roads:60,plots:80,marks:30,phases:12},LONG={name:40,road:40,plot:12,phase:40},REACH=5000;
+  const VERSION=3,MOST={roads:60,plots:80,marks:30,phases:12,items:12},LONG={name:40,road:40,plot:12,phase:40},REACH=5000;
   const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
   const SALES={open:'available',held:'reserved',sold:'sold'},MONEY={GHS:['GH₵','Ghana cedis'],USD:['$','US dollars'],EUR:['€','euros'],GBP:['£','pounds'],NGN:['₦','naira']},DEAREST=1e10;
   const wrong=say=>{const e=new Error(say);e.say=say;return e},need=(ok,say='That doesn’t look like an OnGrounds project.')=>{if(!ok)throw wrong(say)};
@@ -19,6 +22,7 @@ const Project=(()=>{
   /* names are words: no markup, no control characters, no runs of spaces */
   const words=(v,most)=>{if(v===undefined||v===null)return'';need(typeof v==='string');return v.replace(/[<>\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ').replace(/\s+/g,' ').trim().slice(0,most).trim()};
   const isDue=v=>/^20\d\d(-(0[1-9]|1[0-2]))?$/.test(v);
+  const isTurn=n=>Number.isInteger(n)&&n>=0&&n<360;
   const isPrice=n=>Number.isInteger(n)&&n>0&&n<=DEAREST;
   const single=l=>need(new Set(l.map(x=>x.id)).size===l.length);
   /* each step takes a project from one version to the next */
@@ -38,11 +42,14 @@ const Project=(()=>{
     const plots=list(p.plots,MOST.plots).map((o,i)=>{need(o&&typeof o==='object'&&['none','built','planned'].includes(o.home));const f=pair(o.f),l=Math.hypot(...f);need(l>.9&&l<1.1&&num(o.w)>=5&&o.w<=200&&num(o.d)>=5&&o.d<=200);
       const q={id:ident(o.id,'P'),name:words(o.name,LONG.plot)||String(i+1),c:pair(o.c),f:f.map(n=>n/l),w:o.w,d:o.d,home:o.home};
       if(o.sale){need(typeof o.sale==='string'&&Object.hasOwn(SALES,o.sale));q.sale=o.sale}if(o.price){need(isPrice(o.price));q.price=o.price}
-      if(q.home!=='none'&&o.style!==undefined&&o.style!==null){need(Number.isInteger(o.style)&&!!HOMES[o.style]);q.style=o.style}return q.home==='planned'?{...q,...phase(o)}:q});single(plots);
-    const marks=list(p.marks,MOST.marks).map(m=>{need(m&&['tank','tree'].includes(m.type));return{type:m.type,c:pair(m.c)}});
+      if(q.home!=='none'&&o.style!==undefined&&o.style!==null){need(Number.isInteger(o.style)&&!!HOMES[o.style]);q.style=o.style}
+      if(q.home!=='none'&&o.house){const h=o.house;need(typeof h==='object'&&Math.abs(num(h.x))<=q.w/2&&Math.abs(num(h.z))<=q.d/2&&Number.isInteger(h.turn)&&h.turn>=0&&h.turn<360&&h.turn%15===0);q.house={x:h.x,z:h.z,turn:h.turn};if(h.w!==undefined){need([h.w,h.d].every(v=>num(v)>=3&&v<=40)&&(h.floors===1||h.floors===2));Object.assign(q.house,{w:h.w,d:h.d,floors:h.floors})}
+        if(o.items!==undefined){const l=list(o.items,MOST.items).map(t=>{need(t&&Things.PLOT.includes(t.type)&&Math.abs(num(t.x))<=q.w/2&&Math.abs(num(t.z))<=q.d/2&&isTurn(t.turn)&&t.turn%15===0);return{type:t.type,x:t.x,z:t.z,turn:t.turn}});if(l.length)q.items=l}}return q.home==='planned'?{...q,...phase(o)}:q});single(plots);
+    const marks=list(p.marks,MOST.marks).map(m=>{need(m&&Things.ESTATE.includes(m.type));const q={type:m.type,c:pair(m.c)};if(Things.plain(q.type))return q;need(isTurn(m.turn)&&typeof m.built==='boolean');Object.assign(q,{turn:m.turn,built:m.built});return q.built?q:{...q,...phase(m)}});
     const road=p.gate&&roads.find(r=>r.id===p.gate.road);
     const money=p.money||'GHS';need(typeof money==='string'&&Object.hasOwn(MONEY,money));
-    return{v:VERSION,name:words(p.name,LONG.name),money,phases,roads,plots,marks,gate:road?{c:pair(p.gate.c),f:pair(p.gate.f),road:road.id}:null,offer:plots.some(o=>o.id===p.offer)?p.offer:null}}
+    need(p.unit===undefined||p.unit==='ft'||p.unit==='m');const gaps={};if(p.gaps){need(typeof p.gaps==='object');for(const k of['front','side','back'])if(p.gaps[k]){need(num(p.gaps[k])>0&&p.gaps[k]<=50);gaps[k]=p.gaps[k]}}
+    return{v:VERSION,name:words(p.name,LONG.name),money,...(p.unit?{unit:p.unit}:{}),...(Object.keys(gaps).length?{gaps}:{}),phases,roads,plots,marks,gate:road?{c:pair(p.gate.c),f:pair(p.gate.f),road:road.id}:null,offer:plots.some(o=>o.id===p.offer)?p.offer:null}}
   const isPlanned=x=>x.built===false||x.home==='planned';
   const phaseOf=(p,x)=>isPlanned(x)&&x.phase&&(p.phases||[]).find(f=>f.id===x.phase)||null;
   return{VERSION,LONG,MOST,MONTHS,SALES,MONEY,read,words,isDue,isPlanned,phaseOf,

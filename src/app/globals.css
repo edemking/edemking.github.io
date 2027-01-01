@@ -358,3 +358,14 @@ body::after {
     transform: none;
   }
 }
+
+/* Anything that can be pressed looks it, and gives a little under the finger. */
+@layer base {
+  :where(button, [role="button"], summary, select, label[for], a[href]):not(:disabled, [aria-disabled="true"]) {
+    cursor: pointer;
+  }
+  :where(button, select, input):disabled,
+  :where([aria-disabled="true"]) {
+    cursor: not-allowed;
+  }
+}
