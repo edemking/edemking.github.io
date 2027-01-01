@@ -305,6 +305,20 @@ export const showcases: ProductShowcase[] = [
         caption: "Checking: turn until the line points to the gate.",
       },
       {
+        src: "/img/work/ongrounds/plot-evening.webp",
+        alt: "The view from plot 14 after sunset: a planned two-storey home across the road, with its rooms and gate lamps lit",
+        width: 1600,
+        height: 1000,
+        caption: "Evening: the same view after sunset, with the lamps on.",
+      },
+      {
+        src: "/img/work/ongrounds/home.webp",
+        alt: "A two-storey white home close up, with a shaded terrace, large windows, timber posts and a stair tower, inside a low white wall",
+        width: 1600,
+        height: 1000,
+        caption: "Homes: one of four stand-in designs the app draws.",
+      },
+      {
         src: "/img/work/ongrounds/checklist.webp",
         alt: "A results panel with the buyer's answers and a list of things to check at the site visit",
         width: 1600,

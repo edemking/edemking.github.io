@@ -65,24 +65,12 @@ function complete(plan){const said=[];if(!plan.roads.length)return['Draw at leas
 
 /* ---------- 3D ---------- */
 class PlanMesh extends Mesh{
-  constructor(){super();this.solids=[];this.at([0,0],[0,1])}
+  constructor(){super();this.solids=[];this.lamps=[];this.at([0,0],[0,1])}
   at(c,f,s=1){this.c=c;this.f=f;this.s=s;return this}
   W(x,z){const{c,f,s}=this;return[c[0]+(x*f[1]+z*f[0])*s,c[1]+(-x*f[0]+z*f[1])*s]}
   put(p,n,c,m){const f=this.f,q=this.W(p[0],p[2]);this.v.push(q[0],p[1]*this.s,q[1],n[0]*f[1]+n[2]*f[0],n[1],-n[0]*f[0]+n[2]*f[1],c[0],c[1],c[2],m)}
+  lamp(x,z,r,up=0){this.lamps.push([...this.W(x,z),r*this.s,up])}
   solid(x,z,w,d,top,from=0){this.solids.push({c:this.W(x,z),f:this.f,w:w*this.s,d:d*this.s,top:top*this.s,from:from*this.s})}}
-function homeOn(m,p,k){
-  const W=p.w,D=p.d,s=Math.min(1,(W-3)/11.9,(D-7)/12.5),back=lin(['#e3c49c','#efe6d3','#d99a6c','#cfd0bd','#e8b78f','#f2ddb8'][k%6]),bz=D/2-6.2-3.8*s,R=rng(k*37+3),C0=p.c,F0=p.f;
-  m.at(p.c,p.f);const at=m.W(0,bz);m.at(at,p.f,s);building(m,0,0,1,k,k%2?'tank':'tree');const two=k%4===1;
-  m.solid(0,.9,12,11.6,two?9.4:6.2);m.solid(k%2?-4.2:4.2,-5.4,1.6,1.6,4);
-  m.at(C0,F0);const w=W/2-.16,d=D/2-.16,h=1.6,cap=(x,z,a,b)=>{m.box(x,0,z,a,h,b,back,1);m.box(x,h,z,a+.12,.09,b+.12,C.white);m.solid(x,z,a,b,h+.1)};
-  cap(-w,0,.18,D-.3);cap(w,0,.18,D-.3);cap(0,-d,W-.3,.18);
-  const g=W*.22,L=-W/2+.2,a=g-2.1,b=g+2.1,E=W/2-.2;cap((L+a)/2,d,a-L,.18);cap((b+E)/2,d,E-b,.18);
-  for(const x of[a,b]){m.box(x,0,d,.44,1.95,.44,C.white,1);m.box(x,1.95,d,.58,.1,.58,C.white)}
-  m.box(g,0,D/2-3.1,3.9,.07,6.2,C.pave,8);const go=p.reach||2.7;m.box(g,.0,D/2+go/2-.05,3.9,.05,go,C.pave,8);
-  if(k%4===2){m.car(g,D/2-3.6,1,[lin('#b8bcc0'),lin('#7e1f1a'),lin('#26394c')][k%3]);m.solid(g,D/2-3.6,2,4.6,1.6)}
-  for(let i=0;i<5;i++)m.leaves(L+1+i*1.25,.75,d-.9,.6,34,.19,lin('#4b6d2e'));m.solid(L+3.5,d-.9,6.4,1.2,1.4);
-  if(k%3===0)for(let i=0;i<4;i++)m.leaves(L+.8+i*.8,1.6+R()*.3,d+.05,.5,44,.16,lin(i%3?'#b21e5e':'#4b6d2e'));
-  if(k%2===0){m.tree(-W/2+3,-D/2+3.2,5.4,1.8,240,lin('#476a2c'));m.solid(-W/2+3,-D/2+3.2,.8,.8,3);m.solid(-W/2+3,-D/2+3.2,4.6,4.6,8,3)}}
 function buildPlan(src,view){                              // view: 'today' or 'planned'
   const plan=JSON.parse(JSON.stringify(src)),pts=[...plan.roads.flatMap(r=>stops(r).map(s=>s.p)),...plan.plots.flatMap(corners)],lo=[0,1].map(i=>Math.min(...pts.map(p=>p[i]))),hi=[0,1].map(i=>Math.max(...pts.map(p=>p[i]))),mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],mv=p=>[p[0]-mid[0],p[1]-mid[1]];
   plan.roads.forEach(r=>{r.a=mv(r.a);r.b=mv(r.b)});plan.plots.forEach(p=>p.c=mv(p.c));plan.gate.c=mv(plan.gate.c);plan.marks.forEach(p=>p.c=mv(p.c));
@@ -101,12 +89,13 @@ function buildPlan(src,view){                              // view: 'today' or '
   let palms=0;const free=q=>!boxes.some((_,j)=>onRoad(j,q,2,1.6))&&!drives.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<4.2)&&Math.hypot(q[0]-G.c[0],q[1]-G.c[1])>9;
   plan.roads.forEach((r,i)=>{if(!here(r))return;const L=len(r);let last=null;for(let x=-L/2+11,k=0;x<L/2-5;x+=12.3,k++){const{p:c,e:dir}=roadAt(r,x+L/2);m.at(c,[-dir[1],dir[0]]);const e=k%2?1:-1,q=m.W(0,e*(r.w/2+1.7));if(k%2===0&&palms<16&&free(q)){m.palm(0,e*(r.w/2+1.7),7+R()*2);m.solid(0,e*(r.w/2+1.7),.7,.7,9);m.solid(0,e*(r.w/2+1.7),8,8,11,4);palms++}
       else if(k%2){if(!free(m.W(0,r.w/2+1.7)))continue;const z=r.w/2+.95,top=[-.65,.65].map(u=>m.W(0,z+u));m.cyl(0,0,z,.13,8,C.trunk,10,8,.09);m.box(0,7.5,z,.1,.1,1.5,C.trunk,10);m.solid(0,z,.5,.5,8);home();if(last)for(const u of[0,1])for(let j=0;j<8;j++){const A0=last[u],B0=top[u],f=t=>[A0[0]+(B0[0]-A0[0])*t,7.65-4*t*(1-t),A0[1]+(B0[1]-A0[1])*t],A=f(j/8),B=f((j+1)/8);m.quad(A,B,[B[0],B[1]-.045,B[2]],[A[0],A[1]-.045,A[2]],C.dark,0)}if(last){const a=[0,1].map(i=>(last[0][i]+last[1][i])/2),b=[0,1].map(i=>(top[0][i]+top[1][i])/2),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.at([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1])/l,(b[0]-a[0])/l]);m.solid(0,0,l,1.8,8,6)}last=top}}});
+  m.many=plan.plots.filter(p=>shown(p,view)).length>30;
   plan.plots.forEach((p,k)=>{const on=p.home==='built'||p.home==='planned'&&view==='planned';if(on){homeOn(m,p,k);return}
     m.at(p.c,p.f);const off=p.id===plan.offer;if(off)m.flat(0,0,p.w-.2,p.d-.2,.03,C.sand,3);else{const line=lin('#c9b48a'),e=.34;for(const a of[-1,1]){m.flat(a*(p.w/2-e/2),0,e,p.d,.035,line,0);m.flat(0,a*(p.d/2-e/2),p.w,e,.035,line,0)}}
     for(const a of[-1,1])for(const b of[-1,1]){const x=a*(p.w/2-.12),z=b*(p.d/2-.12),h=off?.85:.5;m.box(x,0,z,.2,h,.2,C.white);m.box(x,h,z,.21,.24,.21,off?C.red:C.conc);m.solid(x,z,.3,.3,1.1)}
     if(p.home==='planned')for(const[x,z,a,b]of[[0,p.d/2-10,11,.3],[0,p.d/2-19,11,.3],[-5.5,p.d/2-14.5,.3,9.3],[5.5,p.d/2-14.5,.3,9.3]])if(p.d>20)m.flat(x,z,a,b,.05,[.9,.9,.88],0)});
   /* gate */
-  {m.at(G.c,G.f);const cream=lin('#ead6b4');for(const s of[-1,1]){m.box(s*5.4,0,0,1.7,.5,1.9,C.conc,1);m.box(s*5.4,.5,0,1.35,5.2,1.5,cream,1);m.box(s*5.4,5.7,0,1.8,.25,2,C.white);m.box(s*8.4,0,0,4.6,2,.3,cream,1);m.box(s*8.4,2,0,4.6,.12,.5,C.white);m.solid(s*7.9,0,6.6,2,7.5)}m.box(0,5.95,0,13.2,1.15,1.1,lin('#7a2f1c'),1);m.hip(0,7.1,0,14.6,2.8,1.1,lin('#7d4333'));m.solid(0,0,15,3.2,8.4,5.4);for(let i=0;i<13;i++)m.box(-5.7+i*.95,6.25,.56,.44,.5,.06,i%2?C.sun:C.white)}
+  {m.at(G.c,G.f);m.lamp(0,0,9);const cream=lin('#ead6b4');for(const s of[-1,1]){m.box(s*5.4,0,0,1.7,.5,1.9,C.conc,1);m.box(s*5.4,.5,0,1.35,5.2,1.5,cream,1);m.box(s*5.4,5.7,0,1.8,.25,2,C.white);m.box(s*8.4,0,0,4.6,2,.3,cream,1);m.box(s*8.4,2,0,4.6,.12,.5,C.white);m.solid(s*7.9,0,6.6,2,7.5)}m.box(0,5.95,0,13.2,1.15,1.1,lin('#7a2f1c'),1);m.hip(0,7.1,0,14.6,2.8,1.1,lin('#7d4333'));m.solid(0,0,15,3.2,8.4,5.4);for(let i=0;i<13;i++)m.box(-5.7+i*.95,6.25,.56,.44,.5,.06,i%2?C.sun:C.white)}
   for(const k of plan.marks){m.at(k.c,[0,1]);if(k.type==='tank'){for(const a of[-1,1])for(const b of[-1,1])m.cyl(a*1.7,0,b*1.7,.24,11.6,C.conc,1,8);for(const y of[3.8,7.7])for(const a of[-1,1]){m.box(0,y,a*1.7,3.4,.22,.22,C.conc,1);m.box(a*1.7,y,0,.22,.22,3.4,C.conc,1)}m.box(0,11.6,0,4.9,.35,4.9,C.conc,1);m.cyl(0,11.95,0,1.95,3.6,C.tank,7,28);m.cyl(0,15.55,0,1.9,.55,C.tank,7,28,.6);m.solid(0,0,5,5,16.2)}
     else{m.cyl(0,0,0,1.1,8,C.bark,10,12,.6,.3,.2);for(let i=0;i<9;i++){const a=i*2.4,q=i?3.2:0;m.leaves(Math.cos(a)*q,11.4+Math.sin(i*1.7)*1.5,Math.sin(a)*q,2.6,210,.36,lin('#41652a'))}m.solid(0,0,2.4,2.4,8);m.solid(0,0,13,13,16,7)}}
   home();
@@ -115,7 +104,7 @@ function buildPlan(src,view){                              // view: 'today' or '
     m.cyl(X,0,Z,.25,s,C.bark,10,5,.15);m.leaves(X,s*1.2,Z,s*.9,64,1.05,lin(R()<.5?'#4f6b30':'#667a38'),.72);m.solid(X,Z,.9,.9,s);m.solid(X,Z,s*2.1,s*2.1,s*2.2,s*.5)}
   const O=plan.plots.find(p=>p.id===plan.offer);
   const over=m.solids.filter(s=>Math.hypot(...s.c)<half+30),top=Math.max(12,...over.map(s=>s.top));
-  return{mesh:m,plan,half,span,offer:O,solids:m.solids,cruise:top+7}}
+  return{mesh:m,plan,half,span,offer:O,solids:m.solids,lamps:m.lamps,cruise:top+7}}
 /* long grass around whichever plot someone is standing on. Kept apart from the estate, so choosing a plot doesn't rebuild everything */
 const shown=(o,view)=>o.home==='built'||o.home==='planned'&&view==='planned';
 function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.filter(r=>r.built||view==='planned').flatMap(roadBoxes);if(shown(O,view))return m;m.at(O.c,O.f);

@@ -17,7 +17,7 @@ You are on the plot that is for sale. Switch to As planned, then back again.
 <Decisions rows>
 <Decision title="It opens on Today">
 
-You see an estate as it is now before anything planned is added. A planned road is a dashed outline and a planned home is a rectangle on the grass. As planned puts them up in 3D, and the labels still say Planned. You can switch while standing on the plot and stay in the same spot.
+You see an estate as it is now before anything planned is added. A planned road is a dashed outline and a planned home is a rectangle on the grass. As planned puts them up in 3D, and the labels still say Planned. You can switch while standing on the plot and stay in the same spot. An evening light shows the same place after sunset.
 
 </Decision>
 <Decision title="People draw the plan themselves">
@@ -41,11 +41,11 @@ Coming down from the air, the camera crosses above the tallest thing on the esta
 
 ## Kept in your browser
 
-There is no account and no server behind it. The drawing is saved in the visitor's own browser, and a picture of a plan is never uploaded. To show someone your estate, you send them a link. The whole estate is packed inside the link itself, so it opens in their browser without an account, and anyone who has the link can open it. To keep editing on another device, you copy the drawing as text and paste it in.
+There is no account and no server behind it. The drawing is saved in the visitor's own browser, and a picture of a plan is never uploaded. To show someone your estate, you send them a link. The whole estate is packed inside the link itself, so it opens in their browser without an account, and anyone who has the link can open it. To keep editing on another device, you save the project as a file and open it there.
 
 <Detail summary="How the 3D is drawn">
 
-It is plain JavaScript, with no framework and no 3D library. The drawing board uses Canvas 2D. The estate is built from the plan as one set of triangles and drawn with WebGL 2, with its own sunlight, shadows and materials. On a slower device it lowers the sharpness of the picture to keep moving smoothly.
+It is plain JavaScript, with no framework and no 3D library. The drawing board uses Canvas 2D. The estate is built from the plan as one set of triangles and drawn with WebGL 2, with its own sunlight, shadows and materials. For the evening view, every lamp on the estate is painted into one small picture from above, so a street of lit homes costs no more to light than one. On a slower device it lowers the sharpness of the picture to keep moving smoothly.
 
 </Detail>
 
