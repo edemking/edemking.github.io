@@ -73,7 +73,7 @@ const Design=(()=>{
     if(L.solar){if(roof==='flat'){const n=Math.max(1,Math.min(5,Math.floor((w-(L.deck?4.2:1.6))/1.12)));if(!L.deck||d>=7)solar(L.deck?w/2-.7-Math.min(n,3)*1.12:-n*.56,-d/2+.7,H+.37,L.deck?Math.min(n,3):n)}
       else{/* panels lie on the slope that faces forward, or on the left when the ridge runs front to back */
         const alongX=wide||roof==='shed',half=roof==='shed'?D:(alongX?D:W)/2,run=roof==='hip'?Math.abs(W-D)+(half*.7):(alongX?W:D)-1.4,clear=alongX&&roof!=='shed'&&R.z1<d/2-.01?[L.o0+(L.o0>X0?e:-.3),L.o1-e]:null,mid=clear?(clear[0]+clear[1])/2:cx,n=clamp(Math.floor((clear?Math.min(run,clear[1]-clear[0]-.6):run)/1.1),1,6),base=roof==='shed'?H+.2:H+.17,P=(u,s)=>{const y=roof==='shed'?base+rh*(1-s)+.05:base+rh*s+.05,t=(1-s)*half;return alongX?[mid+u,y,roof==='shed'?R.z1-s*D:cz+t]:[cx-t,y,cz+u]};
-        const a=.2,z=Math.min(.78,a+1.75/Math.hypot(half,rh)+(half>4?.0:.05));for(let i=0;i<n;i++){const u=(i-n/2)*1.08,o=[cx,H-3,cz];m.quad(P(u,a),P(u+1,a),P(u+1,z),P(u,z),N.solar,7,o)}}}
+        const a=.2,z=Math.min(.78,a+1.75/Math.hypot(half,rh)+(half>4?.0:.05));for(let i=0;i<n;i++){const u=(i-n/2)*1.08,o=[cx,H-3,cz];m.quad(P(u,a),P(u+1,a),P(u+1,z),P(u,z),N.solar,28,o)}}}
     return lamps}
 
   /* ready designs. Each is only a set of choices, so every one can be changed afterwards */

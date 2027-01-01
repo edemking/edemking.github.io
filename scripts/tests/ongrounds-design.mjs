@@ -89,6 +89,22 @@ for (const shape of Object.keys(Things.SHAPES)) for (const [w, d] of [[2.5, 2], 
 // A small plot gets a small pool, and a pool is never put where it doesn't fit.
 { const p = House.blank().plots[0]; assert.ok(House.room(p, "pool", { shape: "rect", w: 6.5, d: 3.3 })); Object.assign(p, { w: 15.24, d: 15 }); assert.equal(House.room(p, "pool", { shape: "rect", w: 12, d: 6 }), null); }
 
+// Designed homes on an estate: every plot can have one, and a plan with a single plot is still an estate.
+{
+  const estate = plain(example()), look = looks.at(-1), items = [{ type: "pool", x: -5, z: -9, turn: 0, pool: { shape: "ell", w: 5, d: 2.5 } }];
+  Object.assign(estate, { estate: true, unit: "ft", gaps: { front: 3 } });
+  for (const p of estate.plots) { p.home = "planned"; delete p.style; Object.assign(p, { house: { x: 0, z: 1, turn: 0, w: 9, d: 8, floors: 2 }, look, items }); }
+  const file = Project.read(JSON.stringify(estate)), url = await Share.link(file), link = await Share.read(new URL(url).hash);
+  for (const r of [file, link]) { assert.ok(r.estate && !House.solo(r) && r.unit === "ft" && r.gaps.front === 3); r.plots.forEach((p) => assert.deepEqual(plain([p.house, p.look, p.items]), plain([estate.plots[0].house, look, items]))); }
+  assert.ok(url.length < 3000, `a link for 24 designed homes is ${url.length} long`);
+  const t0 = performance.now(), W = buildPlan(file, "planned"), ms = performance.now() - t0;
+  assert.ok(W.mesh.v.every(Number.isFinite) && ms < 2500, `${ms} ms`);
+  for (const p of W.plan.plots) assert.ok(inside(p, landing(W.solids, p)), `somewhere to stand on plot ${p.name}`);
+  const alone = { ...plain(estate), plots: [plain(estate.plots[0])], offer: null }, back = await Share.read(new URL(await Share.link({ ...Project.read(alone), offer: alone.plots[0].id })).hash);
+  assert.ok(!House.solo(Project.read(alone)) && !House.solo(back)); delete alone.estate; assert.ok(House.solo(Project.read(alone)));
+  console.log(`estate of 24 designed homes: ${Math.round(ms)} ms to build, ${W.mesh.v.length / 30 | 0} triangles, link ${url.length} characters`);
+}
+
 const pool = (q) => home(null, { items: [{ type: "pool", x: 0, z: -12, turn: 0, pool: q }] });
 const bad = [home("brick"), home([]), home({ wall: "gold" }), home({ wall: 3 }), home({ roof: "toString" }), home({ with: "porch" }), home({ with: ["moat"] }), home({ with: [["porch"]] }), home({ with: Array(9).fill("porch") }), pool("big"), pool({ shape: "star", w: 5, d: 3 }), pool({ shape: "rect", w: 50, d: 3 }), pool({ shape: "rect", w: "5", d: 3 }), pool({ shape: "rect", w: 5 }), home(null, { items: [{ type: "hut", x: 0, z: -12, turn: 0, pool: { shape: "rect", w: 5, d: 3 } }] })];
 bad.forEach((q, i) => assert.throws(() => Project.read(q), (e) => typeof e.say === "string", `bad ${i}`));
