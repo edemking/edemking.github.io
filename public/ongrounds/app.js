@@ -65,7 +65,7 @@ const air=()=>.0011*Math.min(1,58/Math.max(...world.span));
 const around3=()=>(source.plots[0].items||[]).length>0;
 const aerial=()=>one()?{az:around3()?House.lookFrom(source.plots[0],46):-24,el:around3()?46:34,d:aspect()<1?.62:around3()?.56:.5,c:[0,0,aspect()<1?8:5]}:({az:0,el:48,d:1.04,c:[0,0,world.span[1]*(aspect()<1?.34:.38)]});
 /* on a tall screen, bring the estate into the open space above the words, so every plot can be tapped */
-const clearOfWords=()=>{if(aspect()>=1)return;const g=aerial(),H=cv.clientHeight,up=.5-(72+H-say.offsetHeight-30)/2/H,D=orbitAt(g)[1]/Math.sin(g.el*RAD);orbit({...g,c:[0,0,Math.max(g.c[2],up*2*D*Math.tan(fov()/2)/Math.sin(g.el*RAD))]})};
+const clearOfWords=()=>{if(aspect()>=1)return;const g=aerial(),H=cv.clientHeight,up=.5-(72+H-say.offsetHeight-30)/2/H,D=orbitAt(g)[1]/Math.sin(g.el*RAD);const s=Math.max(Math.hypot(g.c[0],g.c[2]),up*2*D*Math.tan(fov()/2)/Math.sin(g.el*RAD)),a=g.az*RAD;/* towards the camera, whichever side it looks from */orbit({...g,c:[-Math.sin(a)*s,0,Math.cos(a)*s]})};
 const bear=(a,b)=>Math.atan2(b[0]-a[0],-(b[1]-a[1]))/RAD;
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=async()=>{const v=b.dataset.m;if(busy||v===view)return;busy=true;say.inert=true;switched=true;document.querySelectorAll('#mode .ready').forEach(x=>x.classList.remove('ready'));const m=mode;document.querySelectorAll('#mode button').forEach(x=>x.setAttribute('aria-pressed',x===b));await painted();setTags([]);
   if(v==='today')await lift(false);load(source,v);if(m==='walk'){const q=walk(world.solids,landing(world.solids,plot()),[cam.p[0],cam.p[2]]),a=[cam.p[0],cam.p[2]];if(Math.hypot(q[0]-a[0],q[1]-a[1])>.05)tween(450,t=>{const e=ease(t);cam.p[0]=a[0]+(q[0]-a[0])*e;cam.p[2]=a[1]+(q[1]-a[1])*e})}
