@@ -270,7 +270,7 @@ export const showcases: ProductShowcase[] = [
     line: "See what is there, and what is still a promise.",
     hero: {
       src: "/img/work/ongrounds/estate-planned.webp",
-      alt: "The made-up example estate from above as planned: a gate, three red earth roads and walled homes, with labels on road 3 and the homes that are only planned",
+      alt: "The made-up example estate from above as planned: a gate, three red earth roads and walled homes, with a coloured edge on each plot for available, reserved or sold, and labels on what is only planned",
       width: 1920,
       height: 1080,
       caption: "The example estate as planned. The estate is made up.",
@@ -292,10 +292,10 @@ export const showcases: ProductShowcase[] = [
       },
       {
         src: "/img/work/ongrounds/drawing-board.webp",
-        alt: "The drawing board with the example plan from above: two built roads, one dashed planned road, 24 numbered plots and drawing tools at the side",
+        alt: "The drawing board with the example plan from above: two built roads, one dashed planned road, 24 numbered plots marked available, reserved or sold, and a side panel for choosing plot 17's home design",
         width: 1600,
         height: 1000,
-        caption: "Drawing: anything that is only planned has a dashed line.",
+        caption: "Drawing: choose a home, a status and a price for each plot.",
       },
       {
         src: "/img/work/ongrounds/gate-question.webp",
@@ -316,7 +316,14 @@ export const showcases: ProductShowcase[] = [
         alt: "A two-storey white home close up, with a shaded terrace, large windows, timber posts and a stair tower, inside a low white wall",
         width: 1600,
         height: 1000,
-        caption: "Homes: one of four stand-in designs the app draws.",
+        caption: "Homes: one of four stand-in designs to choose from.",
+      },
+      {
+        src: "/img/work/ongrounds/plot-sheet.webp",
+        alt: "The sheet for plot 17, with buttons to print it or save it as a picture, its status and made-up price, and a picture of its planned home",
+        width: 1600,
+        height: 1000,
+        caption: "Plot sheet: one plot on one page, to print or send. The price is made up.",
       },
       {
         src: "/img/work/ongrounds/checklist.webp",

@@ -90,19 +90,21 @@ function tower(m){const{b,glass,rail,solar,lamp,post,garage,door,N}=parts(m);
 
 /* top: the highest point, for walking and for the camera. lamps: where light falls, [x, z, reach, upstairs?] in the home's own metres */
 const HOMES=[
-  {build:stoneWall,top:7.6,wall:'white',gate:'stone',panel:'timber',lamps:[[-3.2,4.6,4.6],[.7,4.6,3.6],[3.9,4.2,4],[3.9,4.2,3.4,1],[-1,3.4,3.6,1]]},
-  {build:longRoof,top:4.7,wall:'warm',gate:'char',panel:'stone',lamps:[[-3.6,4.5,4.8],[.6,4.5,4],[3.9,4,3.8]]},
-  {build:whiteRoom,top:6.9,wall:'white',gate:'char',panel:'timber',lamps:[[-3.4,4,4.6],[.6,4,4],[3.8,3.6,3.2],[-2.4,4.6,4.4,1]]},
-  {build:tower,top:7.8,wall:'white',gate:'grey',panel:'timber',lamps:[[-3.4,4.4,4.6],[.2,4.4,3.8],[4.1,3.9,3.8],[-2.2,2.6,4,1]]}];
+  {name:'Stone wall',build:stoneWall,top:7.6,wall:'white',gate:'stone',panel:'timber',lamps:[[-3.2,4.6,4.6],[.7,4.6,3.6],[3.9,4.2,4],[3.9,4.2,3.4,1],[-1,3.4,3.6,1]]},
+  {name:'Long roof',build:longRoof,top:4.7,wall:'warm',gate:'char',panel:'stone',lamps:[[-3.6,4.5,4.8],[.6,4.5,4],[3.9,4,3.8]]},
+  {name:'White room',build:whiteRoom,top:6.9,wall:'white',gate:'char',panel:'timber',lamps:[[-3.4,4,4.6],[.6,4,4],[3.8,3.6,3.2],[-2.4,4.6,4.4,1]]},
+  {name:'Stair tower',build:tower,top:7.8,wall:'white',gate:'grey',panel:'timber',lamps:[[-3.4,4.4,4.6],[.2,4.4,3.8],[4.1,3.9,3.8],[-2.2,2.6,4,1]]}];
 
 /* plants with a shape of their own */
 function agave(m,x,z,r){const g=lin('#7d9a86');for(let i=0;i<22;i++){const a=i*2.4,up=.25+.95*(i/22),c=Math.cos(a),s=Math.sin(a),L=r*(1.1-.35*i/22),w=r*.13,t=[x+c*L*(1.15-up*.7),.06+L*up,z+s*L*(1.15-up*.7)],h=[x+c*L*.45,.12+L*up*.3,z+s*L*.45],k=shade(g,.65+.4*i/22);for(const e of[-1,1])for(const v of[[x,.04,z],[h[0]-s*w*e,h[1]+.03,h[2]+c*w*e],t])m.put(v,[c*.35-s*e*.3,.85,s*.35+c*e*.3],k,6)}}
 function reeds(m,x,z,r){const R=m.r;for(let i=0;i<46;i++){const a=R()*6.28,q=R()*r*.35,o=r*(.5+R()*.8),h=r*(1.3+R()*.8),c=Math.cos(a),s=Math.sin(a),p=[x+c*q,.02,z+s*q],t=[p[0]+c*o,h,p[2]+s*o],k=shade(lin(i%4?'#8a9a4a':'#c2ab6c'),.7+R()*.5);for(const v of[[p[0]-s*.025,p[1],p[2]+c*.025],[p[0]+s*.025,p[1],p[2]-c*.025],t])m.put(v,[c*.3,.9,s*.3],k,6.4)}}
 
+/* the design a plot's home follows: the one chosen for it, or the next in turn */
+const designOf=(p,k)=>HOMES[p.style??k%HOMES.length];
 /* a home on its plot, inside its own wall. k is the plot's place in the estate, so neighbours are never the same version.
    m.many is set on a big estate, where lighter planting keeps phones quick */
 function homeOn(m,p,k){
-  const H=HOMES[k%HOMES.length],W=p.w,D=p.d,s=Math.min(1,(W-3)/11.9,(D-7)/12.5),bz=D/2-6.2-3.8*s,N=NEW,C0=p.c,F0=p.f,coat=N[H.wall],post=[N[H.gate],H.gate==='stone'?17:16],panel=[N[H.panel],H.panel==='stone'?17:15];
+  const H=designOf(p,k),W=p.w,D=p.d,s=Math.min(1,(W-3)/11.9,(D-7)/12.5),bz=D/2-6.2-3.8*s,N=NEW,C0=p.c,F0=p.f,coat=N[H.wall],post=[N[H.gate],H.gate==='stone'?17:16],panel=[N[H.panel],H.panel==='stone'?17:15];
   m.at(C0,F0);const at=m.W(0,bz);m.at(at,F0,s);H.build(m);m.box(-4.2,0,-5.4,1.4,.5,1.4,N.char,16);m.cyl(-4.2,.5,-5.4,.62,1.35,C.tank,7,16);m.cyl(-4.2,1.85,-5.4,.6,.18,C.tank,7,16,.22);
   m.solid(0,.9,12,11.6,H.top);m.solid(-4.2,-5.4,1.6,1.6,4);for(const[x,z,r,up]of H.lamps)m.lamp(x,z,r,up);
   m.at(C0,F0);const w=W/2-.16,d=D/2-.16,h=1.7,L=-W/2+.2,E=W/2-.2,g=W*.22,a=g-2.1,e=g+2.1,cap=(x,z,A,B)=>{m.box(x,0,z,A,h,B,coat,16);m.box(x,h,z,A+.06,.05,B+.06,N.char,16);m.solid(x,z,A,B,h+.1)};
