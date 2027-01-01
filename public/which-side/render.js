@@ -72,11 +72,13 @@ function Renderer(cv){
   const maps=[depth(2048),depth(2048),depth(1024)],empty=gl.createVertexArray();let mats=[];
   const upload=mesh=>{const vao=gl.createVertexArray(),b=gl.createBuffer(),v=new Float32Array(mesh.v);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,v,gl.STATIC_DRAW);[3,3,3,1].reduce((o,n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o);return o+n*4},0);gl.bindVertexArray(null);return{vao,b,n:v.length/10}};
   const drop=o=>{if(o){gl.deleteVertexArray(o.vao);gl.deleteBuffer(o.b)}};
-  const S={scene:null,lines:null,room:[0,0,0],fog:.0016,grow:1,scale:1,M:null};
+  const S={scene:null,lines:null,grass:null,room:[0,0,0],fog:.0016,grow:1,scale:1,M:null};
   S.set=(mesh,focus,rm,half=88)=>{S.half=half;drop(S.scene);S.scene=upload(mesh);S.room=rm||[0,0,0];S.look(focus)};
   S.look=focus=>{mats=S.room[2]?[ortho(SUN,[0,1,-3],9,30),ortho(SUN,[0,1,-3],7,30),ortho([0,1,0],[0,0,0],20,30)]:[ortho(SUN,[0,0,0],S.half,S.half*2.6+60),ortho(SUN,[focus[0],0,focus[2]],24,120),ortho([0,1,0],[0,0,0],S.half,60)];
     gl.useProgram(D.p);gl.bindVertexArray(S.scene.vao);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);
-    maps.forEach((m,i)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,m.f);gl.viewport(0,0,m.size,m.size);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(D.u('M'),false,mats[i]);gl.drawArrays(gl.TRIANGLES,0,S.scene.n)});gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
+    maps.forEach((m,i)=>{gl.bindFramebuffer(gl.FRAMEBUFFER,m.f);gl.viewport(0,0,m.size,m.size);gl.clear(gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(D.u('M'),false,mats[i]);gl.bindVertexArray(S.scene.vao);gl.drawArrays(gl.TRIANGLES,0,S.scene.n);if(S.grass){gl.bindVertexArray(S.grass.vao);gl.drawArrays(gl.TRIANGLES,0,S.grass.n)}});gl.disable(gl.POLYGON_OFFSET_FILL);gl.bindFramebuffer(gl.FRAMEBUFFER,null)};
+  /* dress the ground around one spot, and sharpen the shadows there */
+  S.stand=(mesh,focus)=>{drop(S.grass);S.grass=mesh&&mesh.v.length?upload(mesh):null;S.look(focus)};
   S.setLines=m=>{drop(S.lines);S.lines=m&&upload(m)};
   S.draw=(cam,fov,t)=>{const k=Math.min(devicePixelRatio||1,2)*S.scale,w=Math.max(2,Math.round(cv.clientWidth*k)),h=Math.max(2,Math.round(cv.clientHeight*k));if(!S.scene||cv.clientWidth<2)return;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
@@ -84,7 +86,7 @@ function Renderer(cv){
     const W=[r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(r,e),-dot(u,e),-dot(b,e),1],nr=e[1]>12?2:.12,fr=1600,f=1/Math.tan(fov/2),M=S.M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],W);
     gl.useProgram(A.p);gl.uniformMatrix4fv(A.u('M'),false,M);['LA','LB','LZ'].forEach((n,i)=>gl.uniformMatrix4fv(A.u(n),false,mats[i]));['sa','sb','sz'].forEach((n,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,maps[i].t);gl.uniform1i(A.u(n),i)});
     gl.uniform3fv(A.u('S'),SUN);gl.uniform3fv(A.u('E'),e);gl.uniform3fv(A.u('RM'),S.room);gl.uniform1f(A.u('t'),t);gl.uniform1f(A.u('G'),S.grow);gl.uniform1f(A.u('fogk'),S.fog);
-    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(S.scene.vao);gl.drawArrays(gl.TRIANGLES,0,S.scene.n);
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(S.scene.vao);gl.drawArrays(gl.TRIANGLES,0,S.scene.n);if(S.grass){gl.bindVertexArray(S.grass.vao);gl.drawArrays(gl.TRIANGLES,0,S.grass.n)}
     {gl.useProgram(Q.p);gl.bindVertexArray(empty);const a=w/h;gl.uniform3fv(Q.u('S'),SUN);gl.uniform3fv(Q.u('rx'),r.map(v=>v*a/f));gl.uniform3fv(Q.u('ry'),u.map(v=>v/f));gl.uniform3fv(Q.u('rz'),b.map(v=>-v));gl.uniform1f(Q.u('t'),t);gl.drawArrays(gl.TRIANGLES,0,3)}
     if(S.lines){gl.disable(gl.DEPTH_TEST);gl.useProgram(A.p);gl.bindVertexArray(S.lines.vao);gl.drawArrays(gl.TRIANGLES,0,S.lines.n)}};
   return S}
