@@ -145,6 +145,11 @@ export type ProductShowcase = {
   portrait: Visual;
   /** A short sequence through the product, in the order someone meets it. */
   frames: Visual[];
+  /**
+   * For a spatial product whose first frame and hero show the same view in two
+   * states: the names of those states, in that order. The pictures must line up.
+   */
+  states?: [string, string];
   /** Extra captures of the website, for products that also have an app. */
   web?: Visual[];
   /** How the design got here, oldest first. Every stage is a dated capture from the project's own files. */
@@ -180,7 +185,7 @@ export type CaseStudy = {
   role?: string;
   stack: string[];
   /** Which simulator the page shows. */
-  simulator: "gtd" | "modnod" | "flexaurine" | "claims";
+  simulator: "gtd" | "modnod" | "flexaurine" | "claims" | "which-side";
   /** Unpublished studies are never built for the live site. */
   published: boolean;
 };

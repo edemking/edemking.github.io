@@ -8,7 +8,7 @@ import { getCaseStudies, getShowcases } from "@/lib/content";
 import { displaySerif } from "@/lib/fonts";
 import { breadcrumbSchema, pageMetadata } from "@/lib/seo";
 
-const INTRO = "Four products, and the decisions behind each one. Every study has a demo you can try.";
+const INTRO = "Five products, and the decisions behind each one. Every study has a demo you can try.";
 
 /** Published studies only; drafts shown with SHOW_DRAFTS do not make the page indexable. */
 async function getPublished() {
