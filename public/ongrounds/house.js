@@ -1,5 +1,5 @@
 /* house.js: one home on one plot. How big it is, where it sits, how much space is left on each side, and its shape in 3D.
-   plot.house is {x, z, turn} for one of the designs, or {x, z, turn, w, d, floors} for somebody's own size.
+   plot.house is {x, z, turn} for one of the designs, or {x, z, turn, w, d, floors} for one made from choices, which are in plot.look (see design.js).
    plot.items are the things around it (see things.js), placed the same way.
    x and z are metres from the middle of the plot to the middle of the home: x to the right and z towards the road, as you face the plot from the road. */
 const House=(()=>{
@@ -7,14 +7,16 @@ const House=(()=>{
   const mm=v=>Math.round(v*1000)/1000,cm=v=>Math.round(v*100)/100,needOf={front:'front',back:'back',left:'side',right:'side'};
   /* a design's own size, measured from its shape: the outer edge of its walls and roofs, not its paving */
   const design=i=>known[i]||=(()=>{const m=new PlanMesh();HOMES[i].build(m);let a=[9e9,9e9],b=[-9e9,-9e9];for(let j=0;j<m.v.length;j+=10)if(m.v[j+1]>.5)[m.v[j],m.v[j+2]].forEach((v,k)=>{a[k]=Math.min(a[k],v);b[k]=Math.max(b[k],v)});return{w:b[0]-a[0],d:b[1]-a[1],c:[(a[0]+b[0])/2,(a[1]+b[1])/2],top:HOMES[i].top}})();
-  const size=p=>p.house.w?{w:p.house.w,d:p.house.d,c:[0,0],top:p.house.floors*3.1+.75}:design(p.style??0);
+  const size=p=>p.house.w?{w:p.house.w,d:p.house.d,c:[0,0],top:Design.top(p.house.w,p.house.d,p.house.floors,p.look)}:design(p.style??0);
   /* from the home's own directions to the plot's */
   const place=p=>{const{x,z,turn}=p.house,a=turn*Math.PI/180,s=Math.sin(a),c=Math.cos(a);return(u,v)=>[x+u*c+v*s,z-u*s+v*c]};
   const edges=p=>{const{w,d}=size(p),at=place(p);return[[-1,1],[1,1],[1,-1],[-1,-1]].map(([a,b])=>at(a*w/2,b*d/2))};
   function spaces(p){const q=edges(p),x=q.map(c=>c[0]),z=q.map(c=>c[1]);return{front:p.d/2-Math.max(...z),back:Math.min(...z)+p.d/2,left:Math.min(...x)+p.w/2,right:p.w/2-Math.max(...x)}}
   /* each side: the space there is, the space asked for (if any), and whether that is enough. Past the edge is never enough */
   function check(plan){const p=plan.plots[0],s=spaces(p),g=plan.gaps||{};return SIDES.map(side=>{const has=s[side],need=g[needOf[side]]||null;return{side,has,need,over:has<-near0,ok:has>=(need||0)-near0}})}
-  const cover=p=>{const{w,d}=size(p);return w*d/(p.w*p.d)};
+  const cover=p=>{const{w,d}=size(p);return(p.house.w?Design.area(w,d,p.house.floors,p.look):w*d)/(p.w*p.d)};
+  /* the home's real outline as boxes on the plot, for a drawing from above. porch marks the part that is only covered */
+  const outline=p=>{const h=p.house,at=place(p);return h.w?Design.ground(h.w,h.d,h.floors,p.look).map(([x0,x1,z0,z1,porch])=>({porch:!!porch,l:[[x0,z1],[x1,z1],[x1,z0],[x0,z0]].map(([u,v])=>at(u,v))})):[]};
   const solo=plan=>plan.plots.length===1&&!!plan.plots[0].house;
   /* where the drive runs from the gateway: nothing may stand on it. It stops short of a home that is in the way */
   const drive=p=>{const g=p.w*.22,h=p.house,S=size(p),a=h.turn*Math.PI/180,s=Math.sin(a),c=Math.cos(a),far=(x,z)=>{const u=x-h.x,v=z-h.z,q=[u*c-v*s,u*s+v*c];return Math.hypot(Math.max(0,Math.abs(q[0])-S.w/2),Math.max(0,Math.abs(q[1])-S.d/2))};let y1=p.d/2-.3;while(y1>p.d/2-11&&[-1.9,-.95,0,.95,1.9].every(x=>far(g+x,y1)>.15))y1-=.25;return{g,y1,far}};
@@ -29,7 +31,7 @@ const House=(()=>{
   /* keep a thing inside the wall, however it is turned */
   const keepIn=(p,q)=>{const l=corners({...Things.box(q),c:[0,0]}),X=Math.max(...l.map(c=>c[0])),Z=Math.max(...l.map(c=>c[1])),a=Math.max(0,p.w/2-WALL-X),b=Math.max(0,p.d/2-WALL-Z);q.x=mm(Math.max(-a,Math.min(a,q.x)));q.z=mm(Math.max(-b,Math.min(b,q.z)));return q};
   /* the first free spot for a new thing: behind the home if there is room, then beside it, then in front */
-  const room=(p,type)=>{const l=p.items||[];for(const turn of[0,90]){const t={type,x:0,z:0,turn},A=corners(Things.box(t)),X=p.w/2-WALL-Math.max(...A.map(c=>c[0])),Z=p.d/2-WALL-Math.max(...A.map(c=>c[1]));if(X<0||Z<0)continue;for(let z=-Z;z<=Z+.001;z+=.5)for(let k=0;k*.5<=X+.001;k++)for(const s of k?[-1,1]:[1]){const q={type,x:mm(s*k*.5),z:mm(z),turn};if(!wrong(p,q,l))return q}}return null};
+  const room=(p,type,pool)=>{const more=pool?{pool}:{};const l=p.items||[];for(const turn of[0,90]){const t={type,x:0,z:0,turn,...more},A=corners(Things.box(t)),X=p.w/2-WALL-Math.max(...A.map(c=>c[0])),Z=p.d/2-WALL-Math.max(...A.map(c=>c[1]));if(X<0||Z<0)continue;for(let z=-Z;z<=Z+.001;z+=.5)for(let k=0;k*.5<=X+.001;k++)for(const s of k?[-1,1]:[1]){const q={type,x:mm(s*k*.5),z:mm(z),turn,...more};if(!wrong(p,q,l))return q}}return null};
   /* the way round to look from, so the home hides as little as it can of what is around it. Degrees, like the camera; the front is 0 */
   const lookFrom=(p,el)=>{const l=(p.items||[]).map(q=>Things.box(q)),b=body(p),top=size(p).top,rise=Math.tan(el*Math.PI/180),seen=az=>{const d=[-Math.sin(az*Math.PI/180),Math.cos(az*Math.PI/180)];let n=0;for(const o of l)for(const c of[o.c,...corners(o)]){let ok=1;for(let s=.5;s<25&&ok;s+=.5)if(s*rise<top&&inside(b,[c[0]+d[0]*s,c[1]+d[1]*s]))ok=0;n+=ok}return n};let best=-24,most=seen(-24);for(const az of[24,-50,50,-75,75,-105,105,-140,140]){const n=seen(az);if(n>most){most=n;best=az}}return best};
   /* half way between the spaces asked for */
@@ -48,19 +50,14 @@ const House=(()=>{
     const g=plan.gaps||{},left=['front','side','back'].filter(k=>!g[k]);
     return left.length===3?{ok:null,text:'It’s inside the plot. Type the space you were told to leave and we’ll check it.'}:left.length?{ok:null,text:`So far so good. You haven’t said how much space to leave at the ${and(left.map(k=>k==='side'?'sides':k))}.`}:{ok:true,text:'It fits. Every side has the space you typed.'}}
 
-  /* somebody's own house as a plain block of the right size: their design isn't known, so nothing is invented beyond doors and windows */
-  function block(m,w,d,floors){const{b,glass,door,lamp,N}=parts(m),x=w/2,z=d/2,H=floors*3.1+.35;
-    b(-x,x,0,.35,-z,z,N.slab,18);b(-x,x,.35,H,-z,z,N.white,16);b(-x,x,H,H+.4,-z,z,N.char,16);if(floors>1)b(-x-.01,x+.01,3.3,3.45,-z-.01,z+.01,N.char,16);
-    for(let f=0;f<floors;f++)for(const[side,l,at]of[['f',w,z],['b',w,-z],['r',d,x],['l',d,-x]]){const n=Math.max(1,Math.floor((l-.6)/3)),g=l/n,pane=Math.min(1.8,g*.6);if(pane<.5)continue;for(let i=0;i<n;i++){const mid=(i+.5)*g-l/2;if(side==='f'&&!f&&Math.abs(mid)<pane/2+1)continue;glass(side,at,mid,pane,f*3.1+1.15,1.5,pane>1.1?2:1,Math.min(3,(side==='f'||side==='b'?d:w)*.6))}}
-    door(-.725,z);lamp(-.6,.6,3.25,z+.12);return[[0,z+1,4],[0,-z-1,3]]}
   /* the home where it was put, inside the plot's wall, with planting only where there is room */
   function build(m,p){const h=p.house,own=!!h.w,S=size(p),H=own?{wall:'white',gate:'char',panel:'timber'}:HOMES[p.style??0],at=place(p),C=p.c,F=p.f,sp=spaces(p),a=h.turn*Math.PI/180,W=p.w,D=p.d;
     m.at(C,F);const mid=m.W(h.x,h.z),o=at(-S.c[0],-S.c[1]),from=m.W(o[0],o[1]),s=Math.sin(a),c=Math.cos(a),f=[F[1]*s+F[0]*c,-F[0]*s+F[1]*c];
-    m.at(from,f);const l=own?block(m,S.w,S.d,h.floors):(H.build(m),H.lamps);for(const[x,z,r,up]of l)m.lamp(x,z,r,up);m.at(mid,f);m.solid(0,0,S.w,S.d,S.top);
+    m.at(from,f);m.paint=Design.paint(p.look,'floor');const l=own?Design.build(m,S.w,S.d,h.floors,p.look):(H.build(m),H.lamps);m.paint=Design.paint(p.look,'paving');for(const[x,z,r,up]of l)m.lamp(x,z,r,up);m.at(mid,f);m.solid(0,0,S.w,S.d,S.top);
     const Y=yard(m,p,H),bad=troubles(p),on=(p.items||[]).filter((q,i)=>!bad[i]).map(q=>({q,o:Things.box(q)})),free=(x,z,w,d)=>!on.some(({o})=>hits({c:[x,z],f:[0,1],w,d},o)),{y1:end,far}=drive(p);
     let y1=end;while(y1<D/2-4.2&&!free(Y.g,y1+.2,3.9,.4))y1+=.25;for(let z=y1;z<D/2-4;z+=.5)if(!free(Y.g,z,3.9,.5))y1=z+.5;
-    for(const{q,o}of on){const k=m.at(C,F).W(...o.c),[u,v]=o.f;m.at(k,[F[1]*u+F[0]*v,-F[0]*u+F[1]*v]);Things.draw(m,q.type)}m.at(C,F);const go=p.reach||2.7;m.box(Y.g,0,(y1+D/2+go)/2,3.9,.06,D/2+go-y1,NEW.slab,18);
+    for(const{q,o}of on){const k=m.at(C,F).W(...o.c),[u,v]=o.f;m.at(k,[F[1]*u+F[0]*v,-F[0]*u+F[1]*v]);Things.draw(m,q.type,q.pool)}m.at(C,F);const go=p.reach||2.7;m.box(Y.g,0,(y1+D/2+go)/2,3.9,.06,D/2+go-y1,NEW.slab,18);
     if(sp.front>2.4&&Y.a-Y.L>2.4&&free((Y.L+Y.a)/2-.2,Y.d-.75,Y.a-Y.L-.7,1.3)){m.box((Y.L+Y.a)/2-.2,0,Y.d-.75,Y.a-Y.L-.7,.07,1.05,NEW.soil,0);m.solid((Y.L+Y.a)/2-.2,Y.d-.75,Y.a-Y.L-.7,1.05,1.2);for(let i=0,n=Math.floor((Y.a-Y.L-1)/1.15);i<n;i++)(i%2?reeds:agave)(m,Y.L+.9+i*1.15,Y.d-.75,i%2?.62:.72)}
-    for(const x of[-1,1]){const px=x*(W/2-2.4),pz=-D/2+2.4,r=Math.min(1.8,far(px,pz)-.4);if(r>1&&free(px,pz,r*1.7,r*1.7)){m.tree(px,pz,3+r,r,180,lin('#4f7a30'));m.solid(px,pz,.8,.8,3);m.solid(px,pz,r*2.4,r*2.4,8,2.4)}}}
-  return{FT,STEP,SIDES,LEAST,MOST,mm,cm,size,edges,spaces,check,cover,solo,middle,settle,lay,blank,show,both,verdict,build,needOf,troubles,trouble,lookFrom,keepIn,room}
+    for(const x of[-1,1]){const px=x*(W/2-2.4),pz=-D/2+2.4,r=Math.min(1.8,far(px,pz)-.4);if(r>1&&free(px,pz,r*1.7,r*1.7)){m.tree(px,pz,3+r,r,180,lin('#4f7a30'));m.solid(px,pz,.8,.8,3);m.solid(px,pz,r*2.4,r*2.4,8,2.4)}}m.paint=null}
+  return{outline,FT,STEP,SIDES,LEAST,MOST,mm,cm,size,edges,spaces,check,cover,solo,middle,settle,lay,blank,show,both,verdict,build,needOf,troubles,trouble,lookFrom,keepIn,room}
 })();

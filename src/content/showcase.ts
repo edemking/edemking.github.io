@@ -316,7 +316,7 @@ export const showcases: ProductShowcase[] = [
         alt: "A two-storey white home close up, with a shaded terrace, large windows, timber posts and a stair tower, inside a low white wall",
         width: 1600,
         height: 1000,
-        caption: "Homes: one of four stand-in designs to choose from.",
+        caption: "Homes: one of ten designs to start from.",
       },
       {
         src: "/img/work/ongrounds/plot-sheet.webp",
@@ -327,10 +327,10 @@ export const showcases: ProductShowcase[] = [
       },
       {
         src: "/img/work/ongrounds/one-home.webp",
-        alt: "A single plot from above with a home placed on it. A pool, a hut and a garden sit behind it. Green labels give the distance to each edge, and a message says it fits the space that was typed",
+        alt: "A two-storey brick home with gabled roofs and a porch, shown in 3D on its plot. Beside it is a panel of ten ready designs, the home's width and depth, and choices for its floors and shape",
         width: 1600,
         height: 1000,
-        caption: "One home: drag it into place and see the space left on every side.",
+        caption: "Designing a home: start from a ready design, then change its size, shape and finishes.",
       },
       {
         src: "/img/work/ongrounds/around-home.webp",
