@@ -44,35 +44,4 @@ class Mesh{
   extrude(x,z,ax,pts,w,col,m){                     // side profile pulled across the width; ax=0 points along x
     const P=(p,s)=>ax?[x+s*w/2,p[1],z+p[0]]:[x+p[0],p[1],z+s*w/2],cx=pts.reduce((a,p)=>a+p[0],0)/pts.length,cy=pts.reduce((a,p)=>a+p[1],0)/pts.length,o=P([cx,cy],0);
     pts.forEach((p,i)=>{const q=pts[(i+1)%pts.length];this.quad(P(p,-1),P(q,-1),P(q,1),P(p,1),col,m,o);for(const s of[-1,1])this.tri(P([cx,cy],s),P(p,s),P(q,s),col,m,o)})}
-  car(x,z,ax,col,van){const L=van?2.5:2.1,H=van?2.05:1.42;
-    this.extrude(x,z,ax,van?[[-L,.45],[-L,1.15],[-L+.25,H-.05],[-L+.5,H],[L-.75,H],[L-.2,1.2],[L,1.05],[L,.45]]:[[-L,.42],[-L,.86],[-L+.35,.93],[L-.75,.9],[L,.74],[L,.42]],1.72,col,7);
-    if(van)this.extrude(x,z,ax,[[-L+.3,1.2],[-L+.42,H-.18],[L-.85,H-.18],[L-.42,1.2]],1.75,C.glass,5);
-    else{this.extrude(x,z,ax,[[-1.55,.88],[-1.05,H-.03],[.35,H-.03],[1.1,.88]],1.5,C.glass,5);this.extrude(x,z,ax,[[-1.12,H-.06],[-1.0,H],[.3,H],[.42,H-.06]],1.46,col,7)}
-    for(const a of[-1,1])for(const s of[-1,1]){const u=a*(L-.72),X=ax?x+s*.8:x+u,Z=ax?z+u:z+s*.8;const o=[X,.33,Z];
-      for(let i=0;i<12;i++){const f=k=>{const t=k/12*6.2832;return[Math.cos(t)*.33,Math.sin(t)*.33]},p=f(i),q=f(i+1),W=(p,e)=>ax?[X+e*.1,.33+p[1],Z+p[0]]:[X+p[0],.33+p[1],Z+e*.1];this.quad(W(p,-1),W(q,-1),W(q,1),W(p,1),C.tank,0,o);this.tri(W([0,0],s),W(p,s),W(q,s),i%3?C.steel:C.dark,0,o)}}
-    const F=ax?[x,z+L]:[x+L,z];this.box(F[0],.62,F[1],ax?1.4:.06,.13,ax?.06:1.4,lin('#fff3d0'),7)}
-}
-
-
-const WALLS=['#e3c49c','#efe6d3','#d99a6c','#cfd0bd','#e8b78f','#f2ddb8'].map(lin),ROOFS={tank:['#7d4333','#3d5160','#64392f','#7a5342'],tree:['#3c5a4e','#7d4333','#4b5258','#64392f']};
-
-/* one home, front door facing +z */
-function building(m,x,z,f,k,mark){
-  const R=rng(k*91+5),two=k%4===1,w=10.2,d=7.6,h=two?6.5:3.35,wc=WALLS[k%6],rc=lin(ROOFS[mark][k%4]),s=k%2?1:-1,W=C.white;
-  const b=(lx,y,lz,a,c,e,col,t)=>m.box(x+lx*s,y,z+f*lz,a,c,e,col,t);
-  b(0,0,0,w+.4,.34,d+.4,C.conc,1);b(0,.3,0,w,h-.3,d,wc,1);
-  b(0,h-.02,0,w+1.7,.26,d+1.7,W);m.hip(x,h+.22,z,w+1.9,d+1.9,2.35,rc);
-  const win=(lx,y,lz,a,c,side)=>{const T=(p,q,t)=>side?[t,q,p]:[p,q,t],n=(e,off,dx,dy,p,q,col,mt)=>{const S=T(p,q,e);side?b(lx+off*Math.sign(lx),y+dy,lz+dx,S[0],S[1],S[2],col,mt):b(lx+dx,y+dy,lz+off*Math.sign(lz),S[0],S[1],S[2],col,mt)};
-    n(.16,.02,0,-.1,a+.24,c+.2,W);n(.2,.03,0,0,a,c,C.glass,5);n(.24,.05,0,0,.07,c,W);n(.24,.05,0,c*.62,a,.06,W);n(.34,.1,0,-.17,a+.4,.09,C.conc)};
-  const F=d/2;
-  for(let fl=0;fl<(two?2:1);fl++){const y=1.15+fl*3.2;win(-3.1,y,F,1.9,1.35);win(3.4,y,F,1.5,1.35);if(fl)win(.2,y-.6,F,1.6,1.95);win(-2.6,y,-F,1.6,1.2);win(2.4,y,-F,1.6,1.2);for(const q of[-1,1])for(const u of[-1.8,1.7])win(q*w/2,y,u,1.4,1.2,1)}
-  b(.4,.34,F,1.25,2.2,.2,W);b(.4,.34,F+.04,1.02,2.08,.2,C.door,10);b(.8,1.3,F+.16,.05,.22,.05,C.sun,7);
-  /* veranda */
-  b(.5,0,F+1.05,5.2,.3,2.1,C.conc,8);b(.5,0,F+2.3,2,.15,.5,C.conc,8);for(const q of[-1.95,.5,2.95])m.cyl(x+q*s,.3,z+f*(F+1.9),.13,2.6,W,0,12);
-  b(.5,2.88,F+1.05,5.6,.24,2.35,W);
-  if(two){b(0,3.18,0,w+.12,.18,d+.12,W);for(let i=0;i<14;i++)b(-1.95+i*.377,3.1,F+1.95,.045,.85,.045,C.dark);b(.5,3.93,F+1.95,5.2,.08,.09,C.dark);for(const q of[-1,1])b(.5+q*2.55,3.93,F+1,.09,.08,1.95,C.dark)}
-  else m.quad([x+(.5-3)*s,3.1,z+f*(F+2.35)],[x+(.5+3)*s,3.1,z+f*(F+2.35)],[x+(.5+2.6)*s,3.72,z+f*F],[x+(.5-2.6)*s,3.72,z+f*F],rc,2);
-  b(w/2+.2,2.2,-1.2-F*.4,.35,.6,.85,W);
-  /* back yard: water tank */
-  for(const q of[-.6,.6])for(const u of[-.6,.6])b(-4.2+q,0,-F-1.6+u,.1,2.1,.1,C.steel);b(-4.2,2.1,-F-1.6,1.5,.08,1.5,C.steel);m.cyl(x-4.2*s,2.18,z-f*(F+1.6),.62,1.35,C.tank,7,16);m.cyl(x-4.2*s,3.53,z-f*(F+1.6),.6,.18,C.tank,7,16,.22);
 }

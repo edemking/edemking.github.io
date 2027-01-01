@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
-vm.runInContext(["world.js", "plan.js", "project.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,bendRoad,nextPlot,nextRoad,plotName,roadName,Project,Share};", c);
+vm.runInContext(["world.js", "homes.js", "plan.js", "project.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,bendRoad,nextPlot,nextRoad,plotName,roadName,Project,Share};", c);
 const { Project, Share, ...K } = c.K;
 const plain = (v) => JSON.parse(JSON.stringify(v));
 const open = (url) => Share.read(new URL(url).hash);

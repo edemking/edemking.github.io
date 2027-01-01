@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console });
-vm.runInContext(["world.js", "plan.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES};", c);
+vm.runInContext(["world.js", "homes.js", "plan.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES,HOMES,PlanMesh,homeOn};", c);
 const K = c.K;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 let stood = 0, moved = 0, tapped = 0, hidden = 0;
@@ -45,6 +45,17 @@ for (const size of [0, 1, 2]) for (const turn of [0, 1, 2]) {
     }
     assert.equal(K.plotSeen(w.plan, view, [0, 50, 0], [0, 1, 0]), null, "the sky is not a plot");
   }
+}
+// Every version of the home stays inside the space walkers and the camera keep clear of.
+for (const [i, H] of K.HOMES.entries()) {
+  const m = new K.PlanMesh();
+  H.build(m);
+  for (let j = 0; j < m.v.length; j += 10) {
+    const [x, y, z] = [m.v[j], m.v[j + 1], m.v[j + 2]];
+    assert.ok(m.v.slice(j, j + 10).every(Number.isFinite), `home ${i + 1}: every number is a number`);
+    assert.ok(Math.abs(x) < 6.5 && z > -5 && z < 6.8 && y > -0.1 && y < H.top + 0.35, `home ${i + 1}: inside its footprint at ${[x, y, z].map((n) => n.toFixed(2))}`);
+  }
+  assert.ok(H.lamps.length, `home ${i + 1}: has lamps for the evening`);
 }
 assert.ok(hidden < tapped * 0.03, `too many plots hidden: ${hidden}`);
 console.log(`${stood} landings clear, ${tapped} taps picked the right plot (${hidden} had a home in front), ${moved} spots differ between Today and As planned`);
