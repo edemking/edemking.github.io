@@ -74,10 +74,10 @@ class PlanMesh extends Mesh{
   constructor(){super();this.solids=[];this.lamps=[];this.at([0,0],[0,1])}
   at(c,f,s=1){this.c=c;this.f=f;this.s=s;return this}
   W(x,z){const{c,f,s}=this;return[c[0]+(x*f[1]+z*f[0])*s,c[1]+(-x*f[0]+z*f[1])*s]}
-  put(p,n,c,m){const f=this.f,q=this.W(p[0],p[2]);this.v.push(q[0],p[1]*this.s,q[1],n[0]*f[1]+n[2]*f[0],n[1],-n[0]*f[0]+n[2]*f[1],c[0],c[1],c[2],m)}
+  put(p,n,c,m){const k=this.paint&&this.paint.get(c);if(k&&m===k[2]){c=k[0];m=k[1]}const f=this.f,q=this.W(p[0],p[2]);this.v.push(q[0],p[1]*this.s,q[1],n[0]*f[1]+n[2]*f[0],n[1],-n[0]*f[0]+n[2]*f[1],c[0],c[1],c[2],m)}
   lamp(x,z,r,up=0){this.lamps.push([...this.W(x,z),r*this.s,up])}
   solid(x,z,w,d,top,from=0){this.solids.push({c:this.W(x,z),f:this.f,w:w*this.s,d:d*this.s,top:top*this.s,from:from*this.s})}}
-function buildPlan(src,view){                              // view: 'today' or 'planned'
+function buildPlan(src,view,open=false){                   // view: 'today' or 'planned'. open leaves out the palms along the road, so they don't stand in front of a home being designed
   const plan=JSON.parse(JSON.stringify(src)),pts=[...plan.roads.flatMap(r=>stops(r).map(s=>s.p)),...plan.plots.flatMap(corners),...plan.marks.filter(k=>!Things.plain(k.type)).flatMap(k=>corners(Things.box(k)))],lo=[0,1].map(i=>Math.min(...pts.map(p=>p[i]))),hi=[0,1].map(i=>Math.max(...pts.map(p=>p[i]))),mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],mv=p=>[p[0]-mid[0],p[1]-mid[1]];
   plan.roads.forEach(r=>{r.a=mv(r.a);r.b=mv(r.b)});plan.plots.forEach(p=>p.c=mv(p.c));plan.gate.c=mv(plan.gate.c);plan.marks.forEach(p=>p.c=mv(p.c));
   const half=Math.max(50,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/2+8),span=[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2],m=new PlanMesh(),R=rng(21),here=r=>r.built||view==='planned',grass=C.grass;
@@ -94,7 +94,7 @@ function buildPlan(src,view){                              // view: 'today' or '
     for(let k=0,n=Math.floor(L/2.5);k<n;k++)for(const e of[-1,1]){on(((k+.5)/n-.5)*L);const q=m.W(0,e*(r.w/2+.14));if(boxes.some((_,j)=>j!==i&&here(plan.roads[j])&&onRoad(j,q,1,1)))continue;if(drives.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<4.4))continue;m.box(0,0,e*(r.w/2+.14),L/n*wide(e),.13,.28,C.conc,1)}});
   /* palms and power poles on the verge of roads that exist */
   let palms=0;const free=q=>!boxes.some((_,j)=>onRoad(j,q,2,1.6))&&!drives.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<4.2)&&Math.hypot(q[0]-G.c[0],q[1]-G.c[1])>9;
-  plan.roads.forEach((r,i)=>{if(!here(r))return;const L=len(r);let last=null;for(let x=-L/2+11,k=0;x<L/2-5;x+=12.3,k++){const{p:c,e:dir}=roadAt(r,x+L/2);m.at(c,[-dir[1],dir[0]]);const e=k%2?1:-1,q=m.W(0,e*(r.w/2+1.7));if(k%2===0&&palms<16&&free(q)){m.palm(0,e*(r.w/2+1.7),7+R()*2);m.solid(0,e*(r.w/2+1.7),.7,.7,9);m.solid(0,e*(r.w/2+1.7),8,8,11,4);palms++}
+  plan.roads.forEach((r,i)=>{if(!here(r))return;const L=len(r);let last=null;for(let x=-L/2+11,k=0;x<L/2-5;x+=12.3,k++){const{p:c,e:dir}=roadAt(r,x+L/2);m.at(c,[-dir[1],dir[0]]);const e=k%2?1:-1,q=m.W(0,e*(r.w/2+1.7));if(k%2===0&&palms<16&&!open&&free(q)){m.palm(0,e*(r.w/2+1.7),7+R()*2);m.solid(0,e*(r.w/2+1.7),.7,.7,9);m.solid(0,e*(r.w/2+1.7),8,8,11,4);palms++}
       else if(k%2){if(!free(m.W(0,r.w/2+1.7)))continue;const z=r.w/2+.95,top=[-.65,.65].map(u=>m.W(0,z+u));m.cyl(0,0,z,.13,8,C.trunk,10,8,.09);m.box(0,7.5,z,.1,.1,1.5,C.trunk,10);m.solid(0,z,.5,.5,8);home();if(last)for(const u of[0,1])for(let j=0;j<8;j++){const A0=last[u],B0=top[u],f=t=>[A0[0]+(B0[0]-A0[0])*t,7.65-4*t*(1-t),A0[1]+(B0[1]-A0[1])*t],A=f(j/8),B=f((j+1)/8);m.quad(A,B,[B[0],B[1]-.045,B[2]],[A[0],A[1]-.045,A[2]],C.dark,0)}if(last){const a=[0,1].map(i=>(last[0][i]+last[1][i])/2),b=[0,1].map(i=>(top[0][i]+top[1][i])/2),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.at([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1])/l,(b[0]-a[0])/l]);m.solid(0,0,l,1.8,8,6)}last=top}}});
   /* where each planned part sits in the list of triangles, and where it stands, so it can rise on its own */
   m.rise=[];const part=(c,f)=>{const a=m.v.length;f();m.rise.push([a/10,m.v.length/10,c])};

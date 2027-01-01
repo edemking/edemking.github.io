@@ -104,10 +104,10 @@ function yard(m,p,H){
   m.at(p.c,p.f);const W=p.w,D=p.d,N=NEW,coat=N[H.wall],post=[N[H.gate],H.gate==='stone'?17:16],panel=[N[H.panel],H.panel==='stone'?17:15],w=W/2-.16,d=D/2-.16,h=1.7,L=-W/2+.2,E=W/2-.2,g=W*.22,a=g-2.1,e=g+2.1,cap=(x,z,A,B)=>{m.box(x,0,z,A,h,B,coat,16);m.box(x,h,z,A+.06,.05,B+.06,N.char,16);m.solid(x,z,A,B,h+.1)};
   cap(-w,0,.18,D-.3);cap(w,0,.18,D-.3);cap(0,-d,W-.3,.18);cap((L+a)/2,d,a-L,.18);cap((e+E)/2,d,E-e,.18);
   m.box(L+(a-L)*.45,.35,d+.07,(a-L)*.5,1.1,.08,...panel);for(const x of[a,e]){m.box(x,0,d,.5,2.3,.5,...post);m.box(x,1.75,d+.27,.1,.3,.05,N.lamp,19);m.lamp(x,d+.8,1.9)}
-  m.flat(0,0,W-.5,D-.5,.015,N.lawn,20);
+  m.flat(0,0,W-.5,D-.5,.015,...Design.yard(p.look));
   return{w,d,L,E,g,a,e}}
-/* the design a plot's home follows: the one chosen for it, or the next in turn */
-const designOf=(p,k)=>HOMES[p.style??k%HOMES.length];
+/* the design a plot's home follows: the one chosen for it, or the next in turn. Only the first few take turns, so an estate drawn earlier keeps its homes */
+const PICKS=4,designOf=(p,k)=>HOMES[p.style??k%PICKS];
 /* a home on its plot, inside its own wall. k is the plot's place in the estate, so neighbours are never the same version.
    m.many is set on a big estate, where lighter planting keeps phones quick */
 function homeOn(m,p,k){

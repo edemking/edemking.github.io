@@ -54,6 +54,12 @@ void main(){
  else if(id==21){vec2 q=P.xz,r=vec2(ns(q*1.7+t*.35)-ns(q*1.7+vec2(3.1,7.7)-t*.3),ns(q*1.9+vec2(9.,2.)+t*.32)-ns(q*1.9+vec2(5.,1.)-t*.28))*(.25+.75*dt);n=normalize(vec3(r.x*.16,1.,r.y*.16));
   vec2 w=q-V.xz/max(V.y,.25)*.9+r*.16,e=abs(fract(w*2.)-.5);float cs=pow(1.-abs(ns(w*2.3+t*.25)-ns(w*2.3-t*.22+4.)),9.);al*=(.9+.18*h1(floor(w*2.)))*(1.-.16*dt*smoothstep(.44,.49,max(e.x,e.y)))+cs*.35*dt;
   float fr=.03+.6*pow(1.-max(dot(V,n),0.),4.);vec3 rf=reflect(-V,n);O.rgb=sky(vec3(rf.x,abs(rf.y)+.04,rf.z))*fr+K*LK*vec3(.45,1.05,1.2)*(.55+.45*ns(q*.5)+2.2*cs);al*=1.-fr;sp=.6;gl=220.;}
+ else if(id==22){dt*=1.-smoothstep(16.,42.,d);vec2 q=uv*vec2(4.4,12.5);float rw=floor(q.y);q.x+=.5*mod(rw,2.);vec2 f=fract(q);float jo=smoothstep(0.,.07,min(f.x,1.-f.x))*smoothstep(0.,.16,min(f.y,1.-f.y));al*=.72+.5*h1(vec2(floor(q.x),rw));al=mix(al*.86+.03,mix(vec3(.46,.42,.37),al,jo),dt)*(.9+.2*fb(uv*2.));}
+ else if(id==23){vec2 q=uv*1.35,g=floor(q),c0=vec2(0);float a1=9.,a2=9.;for(int i=-1;i<2;i++)for(int j=-1;j<2;j++){vec2 k=g+vec2(i,j);float l=length(k+.5+.72*(vec2(h1(k),h1(k+19.))-.5)-q);if(l<a1){a2=a1;a1=l;c0=k;}else a2=min(a2,l);}al*=(.74+.46*h1(c0+3.))*(.86+.26*fb(uv*6.))*mix(.9,mix(.4,1.,smoothstep(.02,.09,a2-a1)),dt);sp=.06;gl=30.;}
+ else if(id==24){float g=ns(P.xz*38.),h=ns(P.xz*85.+7.);al*=(.78+.3*fb(P.xz*.8))*(1.+((g-.5)*.75+(h-.5)*.7)*dt);n=normalize(n+vec3(g-.5,0,h-.5)*.6*dt);}
+ else if(id==25){vec2 q=P.xz*2.6,f=min(fract(q),1.-fract(q));al*=(.8+.4*h1(floor(q)))*(.9+.18*fb(P.xz*4.))*mix(.95,mix(.5,1.,smoothstep(.015,.045,min(f.x,f.y))),dt);sp=.16;gl=46.;}
+ else if(id==26){float g=ns(P.xz*44.),h=ns(P.xz*61.+11.);al=mix(al,vec3(.24,.17,.13),smoothstep(.74,.8,g)*.75*dt);al=mix(al,vec3(.36,.38,.36),smoothstep(.76,.82,h)*.8*dt);vec2 f=abs(fract(P.xz*.8)-.5);al*=1.-.25*dt*smoothstep(.488,.495,max(f.x,f.y));sp=.34;gl=80.;}
+ else if(id==27){dt*=1.-smoothstep(14.,40.,d);float k=P.z*5.6,r=fract(k),c0=floor(k);al*=(.74+.45*h1(vec2(c0,floor(P.x*.45+h1(vec2(c0,5.))*3.))))*(.82+.32*fb(vec2(P.x*1.2,k*2.)))*mix(.85,mix(.25,1.,smoothstep(.04,.13,min(r,1.-r))),dt);sp=.08;gl=24.;}
  float an=6.283*h1(gl_FragCoord.xy);mat2 ro=mat2(cos(an),sin(an),-sin(an),cos(an));
  vec3 ub=b.xyz/b.w;float ib=step(max(abs(ub.x),abs(ub.y)),.96);
  float sh=ib>.5?pcf(sb,b,.0011,.0006,ro):mix(1.,pcf(sa,a,.0009,.0012,ro),1.-smoothstep(.9,.99,max(abs(a.x),abs(a.y))));
