@@ -90,7 +90,7 @@ export default function LivingBusiness({ children }: { children: React.ReactNode
       <canvas
         ref={canvas}
         role="img"
-        aria-label="A small business seen from above. Materials reach a factory, crates go to a warehouse, trucks carry them to two shops, and the money from each sale reaches the accounts."
+        aria-label="A small business seen from above. Materials reach a factory, crates go to a warehouse, trucks carry them to two shops, and the money from each sale reaches the accounts. When a shop runs out, its buyers queue until the next truck arrives."
         className={`order-2 h-[46rem] w-full [mask-image:linear-gradient(transparent,black_7%,black_96%,transparent)] transition-opacity duration-700 md:h-[32rem] lg:absolute lg:inset-0 lg:h-full ${ready ? "opacity-100" : "opacity-0"}`}
       />
       <div className="relative order-1 px-4 lg:pointer-events-none lg:px-20 lg:pt-28">{children}</div>

@@ -111,10 +111,11 @@ export type AboutContent = {
   journey: { organisation: string; role: string; period: string; body: string }[];
   /** One verified line; the formal record belongs in the CV. */
   educationLine: string;
-  /** `project` names verified use in a published product. */
-  tools: { group: string; items: { name: string; project?: WorkLink }[] }[];
+  /** Each name needs a logo in src/components/about/toolLogos.ts. */
+  tools: { group: string; items: string[] }[];
   toolsIntro: string;
-  capabilities: (TitledText & { link?: WorkLink })[];
+  /** What visitors can hire David for. `need` is how the problem sounds before it has a name. */
+  capabilities: (TitledText & { id: "business" | "app" | "space" | "data"; need: string; /** What the crates are building, for screen readers. */ picture: string; link: WorkLink })[];
   faq: FaqItem[];
 };
 
