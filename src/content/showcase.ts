@@ -326,6 +326,27 @@ export const showcases: ProductShowcase[] = [
         caption: "Plot sheet: one plot on one page, to print or send. The price is made up.",
       },
       {
+        src: "/img/work/ongrounds/one-home.webp",
+        alt: "A single plot from above with a home placed on it. A pool, a hut and a garden sit behind it. Green labels give the distance to each edge, and a message says it fits the space that was typed",
+        width: 1600,
+        height: 1000,
+        caption: "One home: drag it into place and see the space left on every side.",
+      },
+      {
+        src: "/img/work/ongrounds/around-home.webp",
+        alt: "A planned home inside its wall, with a swimming pool, a summer hut, a play corner and a vegetable garden around it",
+        width: 1600,
+        height: 1000,
+        caption: "Around the home: a pool, a hut, a play corner and a garden, at real sizes.",
+      },
+      {
+        src: "/img/work/ongrounds/shared-places.webp",
+        alt: "An estate's playground with slides and swings, beside a community pool with sun beds and a fence",
+        width: 1600,
+        height: 1000,
+        caption: "Shared places: a playground and a community pool near the gate.",
+      },
+      {
         src: "/img/work/ongrounds/checklist.webp",
         alt: "A results panel with the buyer's answers and a list of things to check at the site visit",
         width: 1600,

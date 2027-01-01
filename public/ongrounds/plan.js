@@ -21,7 +21,7 @@ const hits=(a,b,gap=0)=>{const x=a.c[0]-b.c[0],z=a.c[1]-b.c[1],far=(Math.sqrt(a.
 /* a road as boxes: one when it is straight, a chain of short ones when it bends */
 const roadBoxes=r=>{const s=stops(r),k=arc(r),grow=k?1+r.w/2/k.R:1;return s.slice(1).map((n,i)=>{const a=s[i].p,b=n.p,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return{c:[(a[0]+b[0])/2,(a[1]+b[1])/2],f:[-(b[1]-a[1])/l,(b[0]-a[0])/l],w:l*grow,d:r.w}})};
 const inside=(o,p)=>{const[u,v]=axes(o),x=p[0]-o.c[0],z=p[1]-o.c[1];return Math.abs(x*u[0]+z*u[1])<=o.w/2&&Math.abs(x*v[0]+z*v[1])<=o.d/2};
-const fits=(plan,o,boxes=plan.roads.flatMap(roadBoxes))=>!boxes.some(b=>hits(o,b,.6))&&!plan.plots.some(p=>p!==o&&hits(o,p,.05));
+const fits=(plan,o,boxes=plan.roads.flatMap(roadBoxes))=>!boxes.some(b=>hits(o,b,.6))&&!plan.plots.some(p=>p!==o&&hits(o,p,.05))&&!(plan.marks||[]).some(m=>!Things.plain(m.type)&&hits(o,Things.box(m),.3));
 /* where a plot lands beside a road: it faces the road and sits behind the verge */
 /* on the inside of a bend the front corners would reach the road first, so the plot sits further back */
 const setback=(r,side,w)=>{const k=arc(r),o=r.w/2+VERGE;return k&&side===-k.s?Math.max(o,k.R-Math.sqrt(Math.max(0,(k.R-r.w/2-1.4)**2-w*w/4))):o};
@@ -38,7 +38,7 @@ const nextPlot=plan=>nextNo(plan.plots,String),nextRoad=plan=>nextNo(plan.roads,
 function gateAt(plan,p){let best=null;for(const r of plan.roads){const n=near(r,p);if(!best||n.dist<best.dist)best={...n,r}}if(!best)return null;return gateOn(best.r,best.t<len(best.r)/2)}
 const gateOn=(r,start)=>{const e=roadAt(r,start?0:len(r)).e;return{c:start?[...r.a]:[...r.b],f:start?[-e[0],-e[1]]:[...e],road:r.id}};
 /* bend one road of a plan. Roads that end on it, the gate and the plots along them all follow.
-   Returns a new plan, and how many plots and landmarks no longer had room */
+   Returns a new plan, and how many plots and shared places no longer had room */
 function bendRoad(was,id,bend){
   const plan=JSON.parse(JSON.stringify(was)),old=was.roads.find(r=>r.id===id),r=plan.roads.find(q=>q.id===id),top=maxBend(r),moved=new Set([id]);
   r.bend=Math.max(-top,Math.min(top,Math.round(bend*2)/2));if(Math.abs(r.bend)<.5)delete r.bend;
@@ -48,17 +48,21 @@ function bendRoad(was,id,bend){
   follow.sort((a,b)=>a.at-b.at);
   for(const{i,o,r:on,side,at}of follow){const q=plan.roads.find(x=>x.id===on.id),L=len(q),t=Math.max(o.w/2,Math.min(L-o.w/2,at*L));
     for(let k=0;k<=30&&!slots[i];k++)for(const s of k?[1,-1]:[1]){const u=t+s*k*.5;if(u<o.w/2-.01||u>L-o.w/2+.01)continue;const n={...o,...beside(q,u,side,o.w,o.d)};if(fits(room,n,boxes)){slots[i]=n;room.plots.push(n);break}}}
-  plan.plots=slots.filter(Boolean);plan.marks=was.marks.filter(m=>!plan.roads.some(q=>moved.has(q.id)&&near(q,m.c).dist<q.w/2+2.5)&&!follow.some(({i})=>slots[i]&&inside({...slots[i],w:slots[i].w+3,d:slots[i].d+3},m.c)&&!inside({...was.plots[i],w:was.plots[i].w+3,d:was.plots[i].d+3},m.c)));
+  plan.plots=slots.filter(Boolean);plan.marks=was.marks.filter(m=>!Things.plain(m.type)?!boxes.some(b=>hits(Things.box(m),b,1))&&!plan.plots.some(p=>hits(Things.box(m),p,.05)):!plan.roads.some(q=>moved.has(q.id)&&near(q,m.c).dist<q.w/2+2.5)&&!follow.some(({i})=>slots[i]&&inside({...slots[i],w:slots[i].w+3,d:slots[i].d+3},m.c)&&!inside({...was.plots[i],w:was.plots[i].w+3,d:was.plots[i].d+3},m.c)));
   if(!plan.plots.some(o=>o.id===plan.offer))plan.offer=null;
   return{plan,plots:was.plots.length-plan.plots.length,marks:was.marks.length-plan.marks.length}}
 function example(){
-  const plan={v:3,name:'',money:'GHS',phases:[{id:'F1',name:'Phase 2',due:'2028-06'}],roads:[{id:'R1',name:'Road 1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',name:'Road 2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',name:'Road 3',a:[-88,-30],b:[88,-30],w:8,built:false,phase:'F1'}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]}],offer:null};
+  const plan={v:3,name:'',money:'GHS',phases:[{id:'F1',name:'Phase 2',due:'2028-06'}],roads:[{id:'R1',name:'Road 1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',name:'Road 2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',name:'Road 3',a:[-88,-30],b:[88,-30],w:8,built:false,phase:'F1'}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]},{type:'ground',c:[15,84],turn:270,built:true},{type:'swim',c:[39,83],turn:0,built:false,phase:'F1'}],offer:null};
   fillRoad(plan,plan.roads[1],0);fillRoad(plan,plan.roads[2],0);
   plan.plots.forEach((p,i)=>{const back=p.c[1]<0;p.home=back?(i%3===1?'planned':'none'):(i%6===4?'none':'built');if(p.home==='planned')p.phase='F1'});
   plan.gate=gateAt(plan,[0,96]);const o=plan.plots.reduce((b,p)=>Math.hypot(p.c[0]+45,p.c[1]+11)<Math.hypot(b.c[0]+45,b.c[1]+11)?p:b);o.home='none';delete o.phase;plan.offer=o.id;
   /* made-up sales and prices, so every status can be seen */
   plan.plots.forEach((p,i)=>{const n=i+1,held=n===16||n===20,gone=p.home==='built'?n!==9:n===21||n===24;p.sale=gone?'sold':held?'held':'open';if(!gone)p.price=p.home==='none'?180000+n%5*5000:1450000+n%3*50000});return plan}
 /* fill in what a drawing left out, so it can always be opened in 3D; says what it chose */
+/* a ready layout to start from: one or two streets of plots off an entrance road, each with a home planned on it. n is 6, 12 or 24 */
+function starter(n){const p=Project.blank(),side=n===6?[[0,0]]:n===12?[[0,0]]:[[0,-64],[0,0]],road=(a,b)=>{const r={id:newId(p,'R'),name:nextRoad(p),a,b,w:8,built:true};p.roads.push(r);return r};
+  if(n===6)fillRoad(p,road([-38,0],[38,0]),0);else{road([0,side[0][1]-4],[0,62]);for(const[,z]of side){const r=road([-82,z],[82,z]);fillRoad(p,r,0)}}
+  p.plots.length=Math.min(n,p.plots.length);/* numbered the way you would read them: row by row */p.plots.sort((a,b)=>Math.round(a.c[1]-b.c[1])||a.c[0]-b.c[0]).forEach((o,i)=>{o.name=String(i+1);o.home='planned'});const r=p.roads[0];p.gate=gateAt(p,n===6?r.a:r.b);p.offer=p.plots.at(-1).id;return p}
 function complete(plan){const said=[];if(!plan.roads.length)return['Draw at least one road first.'];
   if(!plan.gate||!plan.roads.some(r=>r.id===plan.gate.road)){plan.gate=gateAt(plan,plan.roads[0].a);said.push('We put the gate at the start of road 1.')}
   if(!plan.plots.length&&!fillRoad(plan,plan.roads[0],0))return['There’s no room for a plot beside road 1. Make it longer.'];
@@ -74,7 +78,7 @@ class PlanMesh extends Mesh{
   lamp(x,z,r,up=0){this.lamps.push([...this.W(x,z),r*this.s,up])}
   solid(x,z,w,d,top,from=0){this.solids.push({c:this.W(x,z),f:this.f,w:w*this.s,d:d*this.s,top:top*this.s,from:from*this.s})}}
 function buildPlan(src,view){                              // view: 'today' or 'planned'
-  const plan=JSON.parse(JSON.stringify(src)),pts=[...plan.roads.flatMap(r=>stops(r).map(s=>s.p)),...plan.plots.flatMap(corners)],lo=[0,1].map(i=>Math.min(...pts.map(p=>p[i]))),hi=[0,1].map(i=>Math.max(...pts.map(p=>p[i]))),mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],mv=p=>[p[0]-mid[0],p[1]-mid[1]];
+  const plan=JSON.parse(JSON.stringify(src)),pts=[...plan.roads.flatMap(r=>stops(r).map(s=>s.p)),...plan.plots.flatMap(corners),...plan.marks.filter(k=>!Things.plain(k.type)).flatMap(k=>corners(Things.box(k)))],lo=[0,1].map(i=>Math.min(...pts.map(p=>p[i]))),hi=[0,1].map(i=>Math.max(...pts.map(p=>p[i]))),mid=[(lo[0]+hi[0])/2,(lo[1]+hi[1])/2],mv=p=>[p[0]-mid[0],p[1]-mid[1]];
   plan.roads.forEach(r=>{r.a=mv(r.a);r.b=mv(r.b)});plan.plots.forEach(p=>p.c=mv(p.c));plan.gate.c=mv(plan.gate.c);plan.marks.forEach(p=>p.c=mv(p.c));
   const half=Math.max(50,Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/2+8),span=[(hi[0]-lo[0])/2,(hi[1]-lo[1])/2],m=new PlanMesh(),R=rng(21),here=r=>r.built||view==='planned',grass=C.grass;
   const home=()=>m.at([0,0],[0,1]);home();m.flat(0,0,6000,6000,-.02,grass,4);
@@ -82,7 +86,8 @@ function buildPlan(src,view){                              // view: 'today' or '
   for(let i=0;i<H;i++)for(const v of[hp(i,0),hp(i+1,0),hp(i+1,1),hp(i,0),hp(i+1,1),hp(i,1)]){const l=Math.hypot(v[0],v[2]);m.put(v,[-v[0]/l*.5,.86,-v[2]/l*.5],lin('#5f7440'),0)}
   const boxes=plan.roads.map(roadBoxes),onRoad=(j,q,w,d)=>boxes[j].some(b=>inside({...b,w:b.w+w,d:b.d+d},q)),G=plan.gate,out=[G.c[0]+G.f[0]*300,G.c[1]+G.f[1]*300],drives=[];
   plan.plots.forEach(p=>{if(p.home!=='none'){m.at(p.c,p.f);const q=m.W(p.w*.22,p.d/2),gap=Math.min(...plan.roads.map(r=>near(r,q).dist-r.w/2));p.reach=gap>2.95&&gap<10?gap-.1:2.7;drives.push(m.W(p.w*.22,p.d/2+p.reach-1.7))}});
-  m.at([(G.c[0]+out[0])/2,(G.c[1]+out[1])/2],[-G.f[1],G.f[0]]);m.flat(0,0,300,7.4,.008,C.earth,3);
+  /* an estate's road carries on past its gate. A single home has no gate, so its road carries on both ways */
+  const one=House.solo(plan),way=s=>{m.at([G.c[0]+G.f[0]*s,G.c[1]+G.f[1]*s],[-G.f[1],G.f[0]]);m.flat(0,0,300,one?8:7.4,.008,C.earth,3)};if(!one||here(plan.roads[0])){way(150);if(one)way(-150-len(plan.roads[0]))}
   plan.roads.forEach((r,i)=>{const L=len(r),k=arc(r),on=x=>{const{p,e}=roadAt(r,x+L/2);m.at(p,[-e[1],e[0]])},wide=e=>k?1+e*k.s*(r.w/2)/k.R:1;
     if(!here(r)){const n=Math.max(2,Math.round(L/5));for(let k=0;k<n;k++){on(((k+.5)/n-.5)*L);for(const e of[-1,1])m.flat(0,e*r.w/2,L/n*.58*wide(e),.42,.05,[.9,.9,.88],0)}return}
     if(k){home();const y=.012+i*.004,s=stops(r),h=r.w/2;s.slice(1).forEach((n,j)=>{const c=(q,a)=>[q.p[0]-q.e[1]*h*a,y,q.p[1]+q.e[0]*h*a];m.quad(c(s[j],-1),c(n,-1),c(n,1),c(s[j],1),C.earth,3)})}else{on(0);m.flat(0,0,L,r.w,.012+i*.004,C.earth,3)}
@@ -91,22 +96,25 @@ function buildPlan(src,view){                              // view: 'today' or '
   let palms=0;const free=q=>!boxes.some((_,j)=>onRoad(j,q,2,1.6))&&!drives.some(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<4.2)&&Math.hypot(q[0]-G.c[0],q[1]-G.c[1])>9;
   plan.roads.forEach((r,i)=>{if(!here(r))return;const L=len(r);let last=null;for(let x=-L/2+11,k=0;x<L/2-5;x+=12.3,k++){const{p:c,e:dir}=roadAt(r,x+L/2);m.at(c,[-dir[1],dir[0]]);const e=k%2?1:-1,q=m.W(0,e*(r.w/2+1.7));if(k%2===0&&palms<16&&free(q)){m.palm(0,e*(r.w/2+1.7),7+R()*2);m.solid(0,e*(r.w/2+1.7),.7,.7,9);m.solid(0,e*(r.w/2+1.7),8,8,11,4);palms++}
       else if(k%2){if(!free(m.W(0,r.w/2+1.7)))continue;const z=r.w/2+.95,top=[-.65,.65].map(u=>m.W(0,z+u));m.cyl(0,0,z,.13,8,C.trunk,10,8,.09);m.box(0,7.5,z,.1,.1,1.5,C.trunk,10);m.solid(0,z,.5,.5,8);home();if(last)for(const u of[0,1])for(let j=0;j<8;j++){const A0=last[u],B0=top[u],f=t=>[A0[0]+(B0[0]-A0[0])*t,7.65-4*t*(1-t),A0[1]+(B0[1]-A0[1])*t],A=f(j/8),B=f((j+1)/8);m.quad(A,B,[B[0],B[1]-.045,B[2]],[A[0],A[1]-.045,A[2]],C.dark,0)}if(last){const a=[0,1].map(i=>(last[0][i]+last[1][i])/2),b=[0,1].map(i=>(top[0][i]+top[1][i])/2),l=Math.hypot(b[0]-a[0],b[1]-a[1]);m.at([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1])/l,(b[0]-a[0])/l]);m.solid(0,0,l,1.8,8,6)}last=top}}});
+  /* where each planned part sits in the list of triangles, and where it stands, so it can rise on its own */
+  m.rise=[];const part=(c,f)=>{const a=m.v.length;f();m.rise.push([a/10,m.v.length/10,c])};
   m.many=plan.plots.filter(p=>shown(p,view)).length>30;
-  plan.plots.forEach((p,k)=>{const on=p.home==='built'||p.home==='planned'&&view==='planned';if(on){homeOn(m,p,k);return}
+  plan.plots.forEach((p,k)=>{const on=p.home==='built'||p.home==='planned'&&view==='planned';if(on){const f=()=>p.house?House.build(m,p):homeOn(m,p,k);p.home==='planned'?part(p.c,f):f();return}
     m.at(p.c,p.f);const off=p.id===plan.offer;if(off)m.flat(0,0,p.w-.2,p.d-.2,.03,C.sand,3);else{const line=lin('#c9b48a'),e=.34;for(const a of[-1,1]){m.flat(a*(p.w/2-e/2),0,e,p.d,.035,line,0);m.flat(0,a*(p.d/2-e/2),p.w,e,.035,line,0)}}
     for(const a of[-1,1])for(const b of[-1,1]){const x=a*(p.w/2-.12),z=b*(p.d/2-.12),h=off?.85:.5;m.box(x,0,z,.2,h,.2,C.white);m.box(x,h,z,.21,.24,.21,off?C.red:C.conc);m.solid(x,z,.3,.3,1.1)}
-    if(p.home==='planned')for(const[x,z,a,b]of[[0,p.d/2-10,11,.3],[0,p.d/2-19,11,.3],[-5.5,p.d/2-14.5,.3,9.3],[5.5,p.d/2-14.5,.3,9.3]])if(p.d>20)m.flat(x,z,a,b,.05,[.9,.9,.88],0)});
+    if(p.house){const e=House.edges(p);e.forEach((c,i)=>{const n=e[(i+1)%4],l=Math.hypot(n[0]-c[0],n[1]-c[1]),a=m.W(...c),b=m.W(...n);m.at([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1])/l,(b[0]-a[0])/l]);m.flat(0,0,l+.3,.3,.05,[.9,.9,.88],0);m.at(p.c,p.f)})}
+    else if(p.home==='planned')for(const[x,z,a,b]of[[0,p.d/2-10,11,.3],[0,p.d/2-19,11,.3],[-5.5,p.d/2-14.5,.3,9.3],[5.5,p.d/2-14.5,.3,9.3]])if(p.d>20)m.flat(x,z,a,b,.05,[.9,.9,.88],0)});
   /* gate */
-  {m.at(G.c,G.f);m.lamp(0,0,9);const cream=lin('#ead6b4');for(const s of[-1,1]){m.box(s*5.4,0,0,1.7,.5,1.9,C.conc,1);m.box(s*5.4,.5,0,1.35,5.2,1.5,cream,1);m.box(s*5.4,5.7,0,1.8,.25,2,C.white);m.box(s*8.4,0,0,4.6,2,.3,cream,1);m.box(s*8.4,2,0,4.6,.12,.5,C.white);m.solid(s*7.9,0,6.6,2,7.5)}m.box(0,5.95,0,13.2,1.15,1.1,lin('#7a2f1c'),1);m.hip(0,7.1,0,14.6,2.8,1.1,lin('#7d4333'));m.solid(0,0,15,3.2,8.4,5.4);for(let i=0;i<13;i++)m.box(-5.7+i*.95,6.25,.56,.44,.5,.06,i%2?C.sun:C.white)}
-  for(const k of plan.marks){m.at(k.c,[0,1]);if(k.type==='tank'){for(const a of[-1,1])for(const b of[-1,1])m.cyl(a*1.7,0,b*1.7,.24,11.6,C.conc,1,8);for(const y of[3.8,7.7])for(const a of[-1,1]){m.box(0,y,a*1.7,3.4,.22,.22,C.conc,1);m.box(a*1.7,y,0,.22,.22,3.4,C.conc,1)}m.box(0,11.6,0,4.9,.35,4.9,C.conc,1);m.cyl(0,11.95,0,1.95,3.6,C.tank,7,28);m.cyl(0,15.55,0,1.9,.55,C.tank,7,28,.6);m.solid(0,0,5,5,16.2)}
-    else{m.cyl(0,0,0,1.1,8,C.bark,10,12,.6,.3,.2);for(let i=0;i<9;i++){const a=i*2.4,q=i?3.2:0;m.leaves(Math.cos(a)*q,11.4+Math.sin(i*1.7)*1.5,Math.sin(a)*q,2.6,210,.36,lin('#41652a'))}m.solid(0,0,2.4,2.4,8);m.solid(0,0,13,13,16,7)}}
+  if(!one){m.at(G.c,G.f);m.lamp(0,0,9);const cream=lin('#ead6b4');for(const s of[-1,1]){m.box(s*5.4,0,0,1.7,.5,1.9,C.conc,1);m.box(s*5.4,.5,0,1.35,5.2,1.5,cream,1);m.box(s*5.4,5.7,0,1.8,.25,2,C.white);m.box(s*8.4,0,0,4.6,2,.3,cream,1);m.box(s*8.4,2,0,4.6,.12,.5,C.white);m.solid(s*7.9,0,6.6,2,7.5)}m.box(0,5.95,0,13.2,1.15,1.1,lin('#7a2f1c'),1);m.hip(0,7.1,0,14.6,2.8,1.1,lin('#7d4333'));m.solid(0,0,15,3.2,8.4,5.4);for(let i=0;i<13;i++)m.box(-5.7+i*.95,6.25,.56,.44,.5,.06,i%2?C.sun:C.white)}
+  /* shared places. One that is only planned is marked out on the ground until then, the way a planned home is */
+  for(const k of plan.marks){const o=Things.box(k);m.at(o.c,o.f);if(Things.here(k,view)){const f=()=>Things.draw(m,k.type);k.built===false?part(o.c,f):f()}else for(const a of[-1,1]){m.flat(a*(o.w/2-.15),0,.3,o.d,.05,[.9,.9,.88],0);m.flat(0,a*(o.d/2-.15),o.w,.3,.05,[.9,.9,.88],0)}}
   home();
   for(let i=0;i<130;i++){const a=R()*6.2832,q=Math.pow(R(),1.6)*330,X=Math.cos(a)*(span[0]+16+q),Z=Math.sin(a)*(span[1]+16+q),s=2.4+R()*2.4,p=[X,Z];
-    const along=(X-G.c[0])*G.f[0]+(Z-G.c[1])*G.f[1],off=Math.abs((X-G.c[0])*G.f[1]-(Z-G.c[1])*G.f[0]);if(along>-6&&off<9+s||boxes.some((_,j)=>onRoad(j,p,8,8))||plan.plots.some(o=>inside({...o,w:o.w+7,d:o.d+7},p)))continue;
+    const along=(X-G.c[0])*G.f[0]+(Z-G.c[1])*G.f[1],off=Math.abs((X-G.c[0])*G.f[1]-(Z-G.c[1])*G.f[0]);if((one||along>-6)&&off<9+s||boxes.some((_,j)=>onRoad(j,p,8,8))||plan.plots.some(o=>inside({...o,w:o.w+7,d:o.d+7},p))||plan.marks.some(k=>{const o=Things.box(k);return inside({...o,w:o.w+6,d:o.d+6},p)}))continue;
     m.cyl(X,0,Z,.25,s,C.bark,10,5,.15);m.leaves(X,s*1.2,Z,s*.9,64,1.05,lin(R()<.5?'#4f6b30':'#667a38'),.72);m.solid(X,Z,.9,.9,s);m.solid(X,Z,s*2.1,s*2.1,s*2.2,s*.5)}
   const O=plan.plots.find(p=>p.id===plan.offer);
   const over=m.solids.filter(s=>Math.hypot(...s.c)<half+30),top=Math.max(12,...over.map(s=>s.top));
-  return{mesh:m,plan,half,span,offer:O,solids:m.solids,lamps:m.lamps,cruise:top+7}}
+  return{mesh:m,rise:m.rise,plan,half,span,offer:O,solids:m.solids,lamps:m.lamps,cruise:top+7}}
 /* long grass around whichever plot someone is standing on. Kept apart from the estate, so choosing a plot doesn't rebuild everything */
 const shown=(o,view)=>o.home==='built'||o.home==='planned'&&view==='planned';
 function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.filter(r=>r.built||view==='planned').flatMap(roadBoxes);if(shown(O,view))return m;m.at(O.c,O.f);

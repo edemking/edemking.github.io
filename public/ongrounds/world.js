@@ -4,6 +4,8 @@ const MAT={plain:0,plaster:1,roof:2,laterite:3,ground:4,glass:5,leaf:6,gloss:7,p
 const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2));
 const C=Object.fromEntries(Object.entries({white:'#efe9dd',conc:'#a9a196',dark:'#23272b',wood:'#6a3f22',door:'#5a2f1a',grass:'#67753f',earth:'#a0593a',sand:'#b3946a',pave:'#b7a896',trunk:'#6f5a45',tank:'#17191c',bark:'#7d6a55',steel:'#8d9194',glass:'#20303a',red:'#c23a22',sun:'#ffbe3d'}).map(([k,v])=>[k,lin(v)]));
 const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* quick at first, a touch too far, then home */
+const spring=u=>{const k=1.9,v=u-1;return 1+(k+1)*v*v*v+k*v*v};
 const shade=(c,k)=>c.map(v=>v*k);
 class Mesh{
   constructor(swap,mx){this.v=[];this.swap=swap;this.mx=mx||1;this.r=rng(7)}

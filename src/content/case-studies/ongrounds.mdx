@@ -17,17 +17,17 @@ You are on the plot that is for sale. Switch to As planned, then back again.
 <Decisions rows>
 <Decision title="It opens on Today">
 
-You see an estate as it is now before anything planned is added. A planned road is a dashed outline and a planned home is a rectangle on the grass. As planned puts them up in 3D, and the labels still say Planned. You can switch while standing on the plot and stay in the same spot. An evening light shows the same place after sunset.
+You see an estate as it is now before anything planned is added. A planned road is a dashed outline and a planned home is a rectangle on the grass. As planned raises them out of the ground in 3D, and the labels still say Planned. You can switch while standing on the plot and stay in the same spot. An evening light shows the same place after sunset.
 
 </Decision>
 <Decision title="People draw the plan themselves">
 
-The app does not try to turn a picture of a plan into an estate automatically. A drawing may not say which roads are built, so the app would have to guess at the one thing it exists to show. Instead, you put the picture underneath, set its scale and draw over it. Selecting a road can line it with plots in one press, and dragging its middle bends it, with the plots following.
+The app does not try to turn a picture of a plan into an estate automatically. A drawing may not say which roads are built, so the app would have to guess at the one thing it exists to show. Instead, you put the picture underneath, set its scale and draw over it. Someone who only wants to try it can begin with a ready layout of 6, 12 or 24 plots. Selecting a road can line it with plots in one press, and dragging its middle bends it, with the plots following.
 
 </Decision>
 <Decision title="It asks what you understood">
 
-A buyer can look around and still leave with the wrong idea. So the app asks them to turn and point at the gate, and then whether they could drive on each of up to three roads today. It tells them what they got wrong and makes a checklist for the site visit from that plot.
+A buyer can look around and still leave with the wrong idea. So the app asks them to turn and point at the gate, and then whether they could drive on each of up to three roads today. Each answer is explained straight away: the view turns to show where the gate really is, or says when a road is due. At the end it makes a checklist for the site visit from that plot.
 
 </Decision>
 <Decision title="The camera never goes through anything">
@@ -45,6 +45,18 @@ Each plot can be marked available, reserved or sold, with a price, and its home 
 
 Any plot can then become a single page to print or send: its picture, size, price, status, home, the road in front and where it sits on the estate. If the home is only planned, the page says so under the picture and gives the date it is due. What a plot sold for is left off the page and out of the shared link. It stays in the developer's own project.
 
+## Starting with one home
+
+Someone building a single house has no estate to draw. They type the size of their plot, pick one of the four homes or type the size of their own, and drag it into place. The distance to each edge is measured as it moves, and they can turn it, walk in through the gateway and see it in the evening.
+
+They also type the space they were told to leave at the front, sides and back. The app says whether the home fits inside it and, if not, which side is short and by how much. It doesn't know the building rules for anyone's area, so it never fills those numbers in, and until all three are typed it won't say the home fits.
+
+## More than houses
+
+A home is also its yard, and an estate is also the places people share. Around one home you can add a swimming pool, a summer hut, a play corner, a vegetable garden, an outbuilding, a car shade or a tree. On an estate you can add a playground, a community pool, a sports court, a football pitch, a clubhouse or a park.
+
+Each one is drawn at a real size, so it also answers whether there is room. A pool can't sit on top of the house or block the gate, and a pitch won't go where there isn't 44 by 26 metres of open ground. Shared places follow the same rule as roads and homes: each is marked as there today or only planned, with its date if there is one. A planned playground is only an outline on the ground until you switch to As planned.
+
 ## Kept in your browser
 
 There is no account and no server behind it. The drawing is saved in the visitor's own browser, and a picture of a plan is never uploaded. To show someone your estate, you send them a link. The whole estate is packed inside the link itself, so it opens in their browser without an account, and anyone who has the link can open it. To keep editing on another device, you save the project as a file and open it there.
@@ -60,7 +72,9 @@ It is plain JavaScript, with no framework and no 3D library. The drawing board u
 - The ground is always flat, so it will not show a slope or where water collects.
 - A road can have one bend. It cannot wind both ways or close into a loop.
 - An estate can have up to 70 plots.
-- The homes are stand-ins. You can choose between four, but they are not a developer's own house designs.
+- A single plot has to have four square corners.
+- It checks the home against the space you typed. It doesn't check a pool or an outbuilding, which may have rules of their own.
+- The homes are stand-ins. You can choose between four, but they are not your own designs. A home with its own size is shown as a plain block.
 - A link shows the estate as it was when you made it. If a plot sells or the drawing changes, you need to share a new link.
 
 It is a visual guide. It does not replace a land survey, and the checklist tells buyers to have a licensed surveyor confirm the corners.
