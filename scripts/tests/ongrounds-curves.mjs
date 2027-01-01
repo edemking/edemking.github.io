@@ -1,11 +1,11 @@
-/* Checks curved roads in Which Side?. Run: node scripts/tests/which-side-curves.mjs */
+/* Checks curved roads in OnGrounds. Run: node scripts/tests/ongrounds-curves.mjs */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { deflateSync } from "node:zlib";
 
-const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/which-side" } });
-vm.runInContext(["world.js", "plan.js", "share.js"].map((f) => readFileSync(new URL(`../../public/which-side/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,landing,inside,walk,plotSeen,roadAt,near,len,maxBend,roadBoxes,hits,fits,bendRoad,facing,stops,Share};", c);
+const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
+vm.runInContext(["world.js", "plan.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,landing,inside,walk,plotSeen,roadAt,near,len,maxBend,roadBoxes,hits,fits,bendRoad,facing,stops,Share};", c);
 const K = c.K;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const plain = (v) => JSON.parse(JSON.stringify(v));

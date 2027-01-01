@@ -58,15 +58,15 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    slug: "which-side",
-    title: "Which Side?",
+    slug: "ongrounds",
+    title: "OnGrounds",
     caption: "Standing on a plot before buying it",
     description:
       "Draw or trace a site plan and stand inside it in 3D, with what exists today kept apart from what is only planned. It runs in the browser.",
     category: "Property planning tool",
     group: "product",
-    url: "https://devedem.com/which-side",
-    image: { src: "/img/work/which-side/estate-planned.webp", alt: "A made-up estate from above, with a gate, red earth roads, walled homes, and labels on the road and homes that are only planned", width: 1920, height: 1080 },
+    url: "https://devedem.com/ongrounds",
+    image: { src: "/img/work/ongrounds/estate-planned.webp", alt: "A made-up estate from above, with a gate, red earth roads, walled homes, and labels on the road and homes that are only planned", width: 1920, height: 1080 },
     featured: true,
   },
   {

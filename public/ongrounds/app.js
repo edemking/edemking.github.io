@@ -3,8 +3,8 @@
 const $=s=>document.querySelector(s),RAD=Math.PI/180,say=$('#say'),cv=$('#c'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const norm=d=>((d+180)%360+360)%360-180,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),wait=ms=>new Promise(r=>setTimeout(r,still?0:ms));
 let G=null;try{G=Renderer(cv)}catch(e){console.error(e)}
-const KEY='whichside.plan.v1',sound=p=>p&&[p.roads,p.plots,p.marks].every(Array.isArray)&&p.roads.length<=60&&p.plots.length<=80&&p.marks.length<=30&&p.roads.every(r=>[...r.a,...r.b,r.w].every(Number.isFinite)&&typeof r.id==='string'&&(r.bend===undefined||Number.isFinite(r.bend)&&Math.abs(r.bend)<=maxBend(r)+.05))&&p.plots.every(o=>[...o.c,...o.f,o.w,o.d].every(v=>Number.isFinite(v)&&Math.abs(v)<5000)&&typeof o.id==='string'&&['none','built','planned'].includes(o.home))&&p.marks.every(m=>['tank','tree'].includes(m.type)&&m.c.every(Number.isFinite));
-const stored=()=>{try{const p=JSON.parse(localStorage.getItem(KEY));return sound(p)?p:null}catch{return null}},store=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
+const KEY='ongrounds.plan.v1',WAS='whichside.plan.v1',sound=p=>p&&[p.roads,p.plots,p.marks].every(Array.isArray)&&p.roads.length<=60&&p.plots.length<=80&&p.marks.length<=30&&p.roads.every(r=>[...r.a,...r.b,r.w].every(Number.isFinite)&&typeof r.id==='string'&&(r.bend===undefined||Number.isFinite(r.bend)&&Math.abs(r.bend)<=maxBend(r)+.05))&&p.plots.every(o=>[...o.c,...o.f,o.w,o.d].every(v=>Number.isFinite(v)&&Math.abs(v)<5000)&&typeof o.id==='string'&&['none','built','planned'].includes(o.home))&&p.marks.every(m=>['tank','tree'].includes(m.type)&&m.c.every(Number.isFinite));
+const stored=()=>{try{const p=JSON.parse(localStorage.getItem(KEY)??localStorage.getItem(WAS));return sound(p)?p:null}catch{return null}},store=p=>{try{localStorage.setItem(KEY,JSON.stringify(p))}catch{}};
 
 /* ---------- the scene ---------- */
 let world=null,source=null,view='today',mine=false,guest=false,mode='orbit',held=true,drift=null,pick=null,from=null,choosing=false,tags=[],keys={},guideOn=false,busy=false;
@@ -44,6 +44,8 @@ const show=h=>say.innerHTML=h,press=()=>new Promise(r=>say.querySelectorAll('[da
 const chrome=(o={})=>{$('#mode').hidden=!o.mode;$('#pad').hidden=!o.pad;$('#guide').hidden=!(guideOn=!!o.guide);$('#aim').hidden=!o.aim;keys={};choosing=false;cv.style.cursor=''};
 const air=()=>.0011*Math.min(1,58/Math.max(...world.span));
 const aerial=()=>({az:0,el:48,d:1.04,c:[0,0,world.span[1]*(aspect()<1?.34:.38)]});
+/* on a tall screen, bring the estate into the open space above the words, so every plot can be tapped */
+const clearOfWords=()=>{if(aspect()>=1)return;const g=aerial(),H=cv.clientHeight,up=.5-(72+H-say.offsetHeight-30)/2/H,D=orbitAt(g)[1]/Math.sin(g.el*RAD);orbit({...g,c:[0,0,Math.max(g.c[2],up*2*D*Math.tan(fov()/2)/Math.sin(g.el*RAD))]})};
 const bear=(a,b)=>Math.atan2(b[0]-a[0],-(b[1]-a[1]))/RAD;
 document.querySelectorAll('#mode button').forEach(b=>b.onclick=async()=>{if(busy||b.dataset.m===view)return;busy=true;const m=mode;await cut(()=>{load(source,b.dataset.m);if(m==='walk'){const q=walk(world.solids,landing(world.solids,plot()),[cam.p[0],cam.p[2]]);cam.p[0]=q[0];cam.p[2]=q[1]}label()});busy=false});
 
@@ -52,7 +54,7 @@ let token=0;
 async function overview(fresh){const me=++token;busy=true;chrome();show('');if(fresh)await cut(()=>{drift=null;held=false;setTags([]);load(source,'today');orbit({...aerial(),az:-28,el:30,d:.9},true)});orbit(aerial());held=false;G.fog=air();if(fresh)await wait(700);busy=false;if(me!==token)return;chrome({mode:true});label();
   const n=world.plan.roads.filter(r=>!r.built).length,h=world.plan.plots.filter(p=>p.home==='planned').length;
   show(`<h2>${guest?'The estate':mine?'Your estate':'An example estate'}</h2><p>Tap any plot to choose where to stand. ${n||h?'Switch between Today and As planned to see what isn’t there yet.':'Everything here is marked as already there.'}</p><div class="row"><select id="pick" aria-label="Choose a plot">${world.plan.plots.map(p=>`<option value="${p.id.replace(/[^\w-]/g,'')}">${name(p)}, ${state(p)}</option>`).join('')}</select><button data-v="down" id="down"></button></div><div class="row">${mine?'<button class="alt" data-v="send">Share this estate</button>':''}${guest?'':`<button class="alt" data-v="draw">${mine?'Change the drawing':'Draw your own estate'}</button>`}<button class="text" data-v="home">Back to start</button></div>`);
-  $('#pick').selectedIndex=world.plan.plots.indexOf(plot());$('#pick').onchange=e=>choose(world.plan.plots[e.target.selectedIndex].id);choose(plot().id);choosing=true;
+  $('#pick').selectedIndex=world.plan.plots.indexOf(plot());$('#pick').onchange=e=>choose(world.plan.plots[e.target.selectedIndex].id);choose(plot().id);choosing=true;clearOfWords();
   const v=await press();if(me!==token)return;v==='down'?stand():v==='send'?send():v==='draw'?openBoard():home(true)}
 async function stand(){const me=++token;busy=true;chrome();show('');setTags([]);drift=null;G.setLines(null);settle();const o=plot(),a={p:[...cam.p],yaw:cam.yaw,pitch:cam.pitch},L=landing(world.solids,o),to=bear(L,[L[0]+o.f[0],L[1]+o.f[1]]),dy=norm(to-a.yaw),c=world.cruise;mode='lock';G.fog=.0016;
   await tween(6200,s=>{cam.p=flight(a.p,[L[0],EYE,L[1]],c,s);cam.yaw=a.yaw+dy*ease(clamp((s-.1)/.75,0,1));cam.pitch=a.pitch*(1-ease(clamp((s-.45)/.55,0,1)))});cam.yaw=norm(cam.yaw);mode='walk';busy=false;if(me!==token)return;ground(me)}
@@ -85,16 +87,16 @@ async function send(){const me=++token;chrome();setTags([]);let url;try{url=awai
 /* ---------- opening a link somebody sent ---------- */
 async function welcome(plan,again){const me=++token;chrome();mine=false;guest=true;source=plan;
   const go=()=>{setTags([]);load(source,'today');held=true;G.fog=air();drift=g=>{g.az=-28+9*Math.sin(performance.now()/17000)};orbit({...aerial(),az:-28,el:30,d:.9},true)};again?await cut(go):go();if(me!==token)return;
-  show(`<h1>Look around</h1><p>Someone drew this estate and shared it with you. See what’s there today and what’s only planned, then stand on any plot.</p><div class="row"><button data-v="go">Open the estate</button></div><p class="small">The person who drew it marked what is built. Which Side? has not checked it.</p>`);await press();if(me===token)overview(true)}
+  show(`<h1>Look around</h1><p>Someone drew this estate and shared it with you. See what’s there today and what’s only planned, then stand on any plot.</p><div class="row"><button data-v="go">Open the estate</button></div><p class="small">The person who drew it marked what is built. OnGrounds has not checked it.</p>`);await press();if(me===token)overview(true)}
 async function begin(){token++;if(!G)return home();let plan;try{plan=await Share.read(location.hash)}catch(e){console.warn(e);const me=token;chrome();mine=guest=false;source=example();setTags([]);load(source,'today');held=true;drift=null;G.fog=air();orbit({...aerial(),az:-28,el:30,d:.9},true);
     show('<h1>This link didn’t open</h1><p>Part of it may have been cut off on the way. Ask the person who sent it to copy the whole link and send it again.</p><div class="row"><button data-v="ex">Look at an example instead</button></div>');await press();if(me!==token)return;history.replaceState(null,'',location.pathname);overview(true);return}
   if(plan)welcome(plan);else{guest=false;home()}}
 addEventListener('hashchange',()=>{$('#board').hidden=true;begin()});
 
 /* ---------- start ---------- */
-async function home(again){const me=++token;chrome();if(!G){show('<h1>Which Side?</h1><p>This browser can’t show the 3D view. Try a recent Chrome or Safari.</p>');return}
+async function home(again){const me=++token;chrome();if(!G){show('<h1>OnGrounds</h1><p>This browser can’t show the 3D view. Try a recent Chrome or Safari.</p>');return}
   if(guest&&source)return welcome(source,again);mine=false;source=example();const go=()=>{setTags([]);load(source,'planned');held=true;G.fog=.0021;const o={el:12,d:.36,c:[6,0,14]};drift=g=>{g.az=-128+9*Math.sin(performance.now()/17000)};orbit({az:-128,...o},true)};again?await cut(go):go();if(me!==token)return;
-  const saved=stored();show(`<h1>Which Side?</h1><p>Turn a site plan into a place a buyer can stand in, with what exists today kept apart from what’s only planned.</p><div class="row"><button data-v="ex">Explore the example</button><button class="alt" data-v="draw">${saved?'Continue your drawing':'Draw your own estate'}</button></div><p class="small">A working prototype, not yet tested with buyers. The example estate is made up.</p>`);
+  const saved=stored();show(`<h1>OnGrounds</h1><p>Turn a site plan into a place a buyer can stand in, with what exists today kept apart from what’s only planned.</p><div class="row"><button data-v="ex">Explore the example</button><button class="alt" data-v="draw">${saved?'Continue your drawing':'Draw your own estate'}</button></div><p class="small">A working prototype, not yet tested with buyers. The example estate is made up.</p>`);
   const v=await press();if(me!==token)return;v==='ex'?overview(true):openBoard()}
 
 /* ---------- drawing board ---------- */

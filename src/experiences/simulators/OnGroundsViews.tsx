@@ -3,21 +3,21 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState, type SyntheticEvent } from "react";
 import { ArrowUpRight } from "lucide-react";
-import { whichSideDemo, type WhichSideView } from "@/content/demo-data/which-side";
+import { onGroundsDemo, type OnGroundsView } from "@/content/demo-data/ongrounds";
 import { SimulatorFrame, btnPrimary } from "./shared";
 
 type Picture = "loading" | "ready" | "failed";
-const WAITING: Record<WhichSideView, Picture> = { today: "loading", planned: "loading" };
-const FIRST_TRY: Record<WhichSideView, number> = { today: 0, planned: 0 };
+const WAITING: Record<OnGroundsView, Picture> = { today: "loading", planned: "loading" };
+const FIRST_TRY: Record<OnGroundsView, number> = { today: 0, planned: 0 };
 
 /** Waits shorter than this pass without a message; longer than the second one, we say it is slow. */
 const SHOW_AFTER_MS = 250;
 const SLOW_AFTER_MS = 8000;
 
-/** Which Side?'s one switch, on two captures taken from the same spot. The app itself opens on its own page. */
-export default function WhichSideViews() {
-  const { views, appPath } = whichSideDemo;
-  const [view, setView] = useState<WhichSideView>("today");
+/** The one switch in OnGrounds, on two captures taken from the same spot. The app itself opens on its own page. */
+export default function OnGroundsViews() {
+  const { views, appPath } = onGroundsDemo;
+  const [view, setView] = useState<OnGroundsView>("today");
   const [pictures, setPictures] = useState(WAITING);
   const [attempts, setAttempts] = useState(FIRST_TRY);
   const [wait, setWait] = useState<"" | "waiting" | "slow">("");
@@ -32,10 +32,10 @@ export default function WhichSideViews() {
     return () => timers.forEach((t) => window.clearTimeout(t));
   }, [view, status]);
 
-  const mark = useCallback((id: WhichSideView, to: Picture) => setPictures((all) => ({ ...all, [id]: to })), []);
+  const mark = useCallback((id: OnGroundsView, to: Picture) => setPictures((all) => ({ ...all, [id]: to })), []);
   // These must stay the same between renders: next/image requests the picture again when onError changes.
-  const arrived = useCallback((e: SyntheticEvent<HTMLImageElement>) => mark(e.currentTarget.dataset.view as WhichSideView, "ready"), [mark]);
-  const failed = useCallback((e: SyntheticEvent<HTMLImageElement>) => mark(e.currentTarget.dataset.view as WhichSideView, "failed"), [mark]);
+  const arrived = useCallback((e: SyntheticEvent<HTMLImageElement>) => mark(e.currentTarget.dataset.view as OnGroundsView, "ready"), [mark]);
+  const failed = useCallback((e: SyntheticEvent<HTMLImageElement>) => mark(e.currentTarget.dataset.view as OnGroundsView, "failed"), [mark]);
   const retry = () => {
     mark(view, "loading");
     setAttempts((all) => ({ ...all, [view]: all[view] + 1 }));
