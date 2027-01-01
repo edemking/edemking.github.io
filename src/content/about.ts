@@ -3,14 +3,14 @@ import type { AboutContent, WorkLink } from "./types";
 const GTD: WorkLink = { label: "GTD", href: "/work/gtd" };
 const MODNOD: WorkLink = { label: "ModNod ERP", href: "/work/modnod-erp" };
 const FLEX: WorkLink = { label: "Flexaurine", href: "/work/flexaurine" };
-const THIS_SITE: WorkLink = { label: "This website", href: "/" };
+const CLAIMS: WorkLink = { label: "Claims Intelligence", href: "/work/claims-intelligence" };
 
-/** About-page copy, also used for the FAQ schema. A tool links to a product only if that product uses it. */
+/** About-page copy, also used for the FAQ schema. */
 export const about: AboutContent = {
   intro: {
-    lead: "I'm David Edem Ndanu, a software engineer from Ghana. Most people online know me as Devedem.",
+    lead: "I'm David Edem Ndanu, a senior software engineer from Ghana. I design and build the systems businesses run on. Most people online know me as Devedem.",
     body: [
-      "I started building websites in 2018. Over the years, my work grew into developing the systems businesses use to manage their people, operations and money.",
+      "I started building websites in 2018. Since then I've built software for micro-credit, manufacturing, real estate and events, and I now lead the teams that build it. I also spent seven months as a Chief Operating Officer, so I have seen operations from the inside.",
       "Working closely with the people who use those systems changed how I think about software. I became just as interested in why someone struggles with an interface as I was in the code behind it.",
       "That curiosity is now taking me further into interaction design, immersive computing and the relationship between people and intelligent systems.",
     ],
@@ -61,6 +61,18 @@ export const about: AboutContent = {
       body: "I work with designers and developers to deliver digital platforms, online shops and business websites.",
     },
     {
+      organisation: "Gemini Management Services",
+      role: "Chief Operating Officer",
+      period: "2022 to 2023",
+      body: "I ran daily operations for two business lines and built the online shop for one of them, UrbanMall Ghana.",
+    },
+    {
+      organisation: "Dogara Micro Credit",
+      role: "Software Developer",
+      period: "2021 to 2022",
+      body: "I built the internal software staff used to manage loans, reconcile mobile money payments and keep customer records.",
+    },
+    {
       organisation: "Bitsweaver Limited",
       role: "Web Developer",
       period: "2018 to 2021",
@@ -68,66 +80,79 @@ export const about: AboutContent = {
     },
   ],
   educationLine: "BSc in Information Technology, Accra Institute of Technology, 2018.",
-  toolsIntro: "Select a tool to see where it was used. Not every project uses all of them.",
+  toolsIntro: "The languages, frameworks and platforms I work in.",
   tools: [
     {
       group: "Interface engineering",
       items: [
-        { name: "TypeScript", project: MODNOD },
-        { name: "React", project: GTD },
-        { name: "Next.js", project: THIS_SITE },
-        { name: "Vue" },
-        { name: "Nuxt" },
-        { name: "Tailwind CSS", project: MODNOD },
+        "TypeScript",
+        "React",
+        "Next.js",
+        "Vue",
+        "Nuxt",
+        "Tailwind CSS",
       ],
     },
     {
       group: "Backend and architecture",
-      items: [{ name: "Laravel", project: MODNOD }, { name: "PHP", project: MODNOD }, { name: "Node.js" }, { name: "Express" }],
+      items: ["Laravel", "PHP", "Node.js", "Express"],
     },
     {
       group: "Mobile development",
       items: [
-        { name: "React Native", project: FLEX },
-        { name: "Expo", project: FLEX },
+        "React Native",
+        "Expo",
       ],
     },
     {
-      group: "Creative development",
+      group: "Immersive development",
       items: [
-        { name: "Three.js", project: GTD },
-        { name: "WebGL", project: GTD },
-        { name: "GSAP", project: THIS_SITE },
+        "Three.js",
+        "WebGL",
+        "GSAP",
       ],
     },
     {
       group: "Data and infrastructure",
-      items: [{ name: "MySQL", project: MODNOD }, { name: "MongoDB" }, { name: "AWS" }, { name: "NGINX" }, { name: "GitHub Actions" }],
+      items: ["MySQL", "MongoDB", "AWS", "NGINX", "GitHub Actions"],
     },
     {
       group: "Design and publishing",
-      items: [{ name: "Figma" }, { name: "Photoshop" }, { name: "WordPress" }, { name: "Custom CMS development" }],
+      items: ["Figma", "Photoshop", "WordPress", "Custom CMS development"],
     },
   ],
   capabilities: [
     {
+      id: "business",
+      need: "Our stock never matches our books.",
       title: "Enterprise software",
-      body: "Software around the way organisations handle inventory, production, sales, payroll and reporting.",
+      body: "I build the software a company runs on, with inventory, production, sales, payroll and reporting in one place. When something moves on the floor, the office can see it.",
+      picture: "Crates arranged as a small business: a factory, a warehouse, a shop and the accounts, with goods and money moving between them.",
       link: MODNOD,
     },
     {
+      id: "app",
+      need: "I have an idea for an app.",
       title: "Web and mobile products",
-      body: "Taking an idea through interface design, architecture, development and release, with one account across web and mobile.",
+      body: "I take it from the first sketch through design, development and release. Your customers get one account that works on the web and on their phone.",
+      picture: "Crates arranged as a website and a phone, both showing the same thing at the same time.",
       link: FLEX,
     },
     {
+      id: "space",
+      need: "People need to see it to believe it.",
       title: "Interactive experiences",
-      body: "Websites and 3D environments that combine visual design, motion and performance without losing the content underneath.",
+      body: "I build websites and 3D spaces people can move through, so they understand what you're offering before they visit.",
+      picture: "Crates arranged as a house, with lights coming on from room to room.",
       link: GTD,
     },
     {
+      id: "data",
+      need: "We have the figures but no answers.",
       title: "Data and visualisation",
-      body: "Interfaces that help people compare options, spot patterns and decide what to look at next.",
+      body: "I design screens that help people compare their options, spot a pattern and decide what to look at next.",
+      picture: "Crates arranged as a bar chart that keeps changing, with the tallest bar picked out.",
+      link: CLAIMS,
     },
   ],
   faq: [

@@ -1,8 +1,7 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import Explorations from "@/components/about/Explorations";
 import SketchToInterface from "@/components/about/SketchToInterface";
-import ToolExplorer from "@/components/about/ToolExplorer";
+import ToolList from "@/components/about/ToolList";
+import WhatIBuild from "@/components/about/WhatIBuild";
 import Workspace from "@/components/about/Workspace";
 import { Dotted } from "@/components/brand/Dot";
 import { displaySerif } from "@/lib/fonts";
@@ -102,19 +101,9 @@ export default function AboutView({ about }: { about: AboutContent }) {
         <h2 id="services-title" className={sectionTitle}>
           What I can help you build
         </h2>
-        <div className="mt-14 grid grid-cols-1 gap-x-16 gap-y-14 md:grid-cols-2">
-          {about.capabilities.map((s) => (
-            <article key={s.title} className="group border-t border-foreground/20 pt-8 transition-colors hover:border-brand">
-              <h3 className={`${displaySerif.className} text-3xl lg:text-4xl leading-tight`}>{s.title}</h3>
-              <p className="mt-4 max-w-[55ch] text-lg text-muted-foreground">{s.body}</p>
-              {s.link && (
-                <Link href={s.link.href} className="group/link mt-5 inline-flex items-center gap-2 border-b border-foreground/30 pb-0.5 transition-colors hover:border-brand hover:text-brand">
-                  For example, {s.link.label}
-                  <ArrowRight aria-hidden="true" strokeWidth={1.5} className="h-4 w-4 transition-transform group-hover/link:translate-x-1" />
-                </Link>
-              )}
-            </article>
-          ))}
+        <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">Which of these sounds like you? Pick one and watch it get built.</p>
+        <div className="mt-12">
+          <WhatIBuild items={about.capabilities} />
         </div>
       </section>
 
@@ -127,7 +116,7 @@ export default function AboutView({ about }: { about: AboutContent }) {
           <p className="mt-6 max-w-[60ch] text-lg text-muted-foreground">{about.toolsIntro}</p>
         </div>
         <div className="mt-14">
-          <ToolExplorer groups={about.tools} />
+          <ToolList groups={about.tools} />
         </div>
       </section>
 
