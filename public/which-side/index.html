@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <title>Which Side? estate planner</title>
 <meta name="description" content="A working prototype that turns a housing estate's site plan into a 3D place you can stand in. Draw roads, plots, a gate and homes on a map, or explore the example, then view it as it is today or as planned, walk on a plot and check what you understood. Full-screen golden-hour 3D with a flat drawing board.">
+<meta property="og:title" content="Which Side? Look around an estate in 3D">
+<meta property="og:description" content="See what is there today and what is only planned, then stand on the plot.">
+<meta property="og:image" content="https://www.devedem.com/img/share/which-side.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Sora:wght@600;700&display=swap">
 <style>
@@ -15,6 +20,7 @@ h1{font-size:clamp(50px,9vw,124px)}h2{font-size:clamp(27px,3.6vw,46px)}p{margin:
 button,.file{font:700 16px Figtree,system-ui,sans-serif;min-height:48px;padding:11px 20px;border:0;border-radius:13px;background:var(--paper);color:var(--ink);cursor:pointer;transition:background .18s,transform .18s}
 button:hover{background:var(--sun)}button:active{transform:scale(.97)}button:disabled{opacity:.4;cursor:default}
 button.alt{background:#1b1410c4;color:var(--paper);box-shadow:inset 0 0 0 1px #fffaf24d}button.alt:hover{background:#3a2c22}button[aria-pressed=true],button.alt[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+a.btn{display:inline-flex;align-items:center;font:700 16px Figtree,system-ui,sans-serif;min-height:48px;padding:11px 20px;border-radius:13px;background:#eadfd0;color:var(--ink);text-decoration:none;transition:background .18s,transform .18s}a.btn:hover{background:var(--sun)}a.btn:active{transform:scale(.97)}
 button.text{background:none;color:inherit;padding:8px 2px;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:5px}
 :focus-visible{outline:3px solid #0b5fff;outline-offset:2px;box-shadow:0 0 0 2px #fff}[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
@@ -34,7 +40,7 @@ button.text{background:none;color:inherit;padding:8px 2px;min-height:44px;font-w
 #guide{position:fixed;left:50%;top:86px;transform:translateX(-50%);z-index:3;display:flex;align-items:center;gap:10px;background:#1b1410c4;border-radius:14px;padding:8px 16px 8px 10px;font-weight:700;white-space:nowrap}#guide svg{transition:none}
 #aim{position:fixed;left:50%;top:18%;bottom:18%;width:3px;margin-left:-1.5px;pointer-events:none;background:linear-gradient(#ffc15a00,var(--sun) 18%,var(--sun) 82%,#ffc15a00);filter:drop-shadow(0 0 2px #1b1410)}
 #pad{position:fixed;right:clamp(16px,3.5vw,48px);bottom:clamp(18px,4vh,44px);z-index:3;display:grid;grid-template-columns:repeat(2,58px);gap:8px}#pad button{width:58px;height:58px;padding:0;display:grid;place-items:center;touch-action:none;user-select:none}
-.panel{background:#fffaf2;color:var(--ink);border-radius:18px;padding:clamp(18px,2.6vw,30px);width:min(760px,100%);max-height:min(68vh,640px);overflow:auto;display:grid;gap:14px;color-scheme:light}.panel h2{font-size:clamp(24px,3vw,34px)}.panel ul{margin:0;padding-left:20px;display:grid;gap:7px}.panel button.alt{background:#eadfd0;color:var(--ink);box-shadow:none}.panel button:not(.alt):not(.text){background:var(--ink);color:var(--paper)}
+.panel{background:#fffaf2;color:var(--ink);border-radius:18px;padding:clamp(18px,2.6vw,30px);width:min(760px,100%);max-height:min(68vh,640px);overflow:auto;display:grid;gap:14px;color-scheme:light}.panel input{font:16px Figtree,sans-serif;width:100%;min-height:48px;padding:10px 12px;border:1.5px solid #a8957d;border-radius:11px;background:#fff;color:var(--ink);text-overflow:ellipsis}.panel label{font-weight:700;margin-bottom:-8px}.panel h2:focus{outline:none;box-shadow:none}.panel h2{font-size:clamp(24px,3vw,34px)}.panel ul{margin:0;padding-left:20px;display:grid;gap:7px}.panel button.alt{background:#eadfd0;color:var(--ink);box-shadow:none}.panel button:not(.alt):not(.text){background:var(--ink);color:var(--paper)}
 #brand{display:grid;line-height:20px}#brand a{color:var(--paper);font-size:14px;line-height:20px;padding:6px 0;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}#brand a:hover{color:var(--sun)}@media(max-width:339px){#top{column-gap:4px}#brand a{font-size:13px}}
 /* drawing board */
 #board{position:fixed;inset:0;z-index:5;background:#e9e2cf;color:var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);color-scheme:light}
@@ -58,9 +64,9 @@ button.text{background:none;color:inherit;padding:8px 2px;min-height:44px;font-w
   <div id="bmap"><canvas id="b" aria-label="Map of the estate from above"></canvas><div id="note" role="status"></div><div id="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div></div>
   <aside id="side"><div id="tools" role="group" aria-label="Drawing tools"></div><div id="ctx"></div>
     <details><summary>Trace over a site plan</summary><div><p class="hint">Add a picture of your plan and draw on top of it. It stays on this device.</p><label class="file">Choose a picture<input type="file" id="pic" accept="image/png,image/jpeg,image/webp"></label><button id="cal" disabled>Set the scale</button><div id="calbox" hidden><label for="metres">Real distance between those points, in metres</label><input type="number" id="metres" min="1" max="2000" step="0.1"><button id="calok" class="go">Apply</button></div></div></details>
-    <details><summary>Save or move this plan</summary><div><p class="hint">Your drawing is kept in this browser. To keep it safe or open it elsewhere, copy it as text.</p><button id="copyplan">Copy plan</button><label for="paste">Paste a plan here</label><textarea id="paste" rows="3"></textarea><button id="open">Open pasted plan</button></div></details></aside>
+    <details><summary>Save or move this plan</summary><div><p class="hint">Your drawing is kept in this browser. To keep it safe or edit it elsewhere, copy it as text. To show someone, press See it in 3D, then Share this estate.</p><button id="copyplan">Copy plan</button><label for="paste">Paste a plan here</label><textarea id="paste" rows="3"></textarea><button id="open">Open pasted plan</button></div></details></aside>
 </section>
 <div id="fade"></div>
-<script src="/which-side/world.js"></script><script src="/which-side/render.js"></script><script src="/which-side/plan.js"></script><script src="/which-side/edit.js"></script><script src="/which-side/app.js"></script>
+<script src="/which-side/world.js"></script><script src="/which-side/render.js"></script><script src="/which-side/plan.js"></script><script src="/which-side/share.js"></script><script src="/which-side/edit.js"></script><script src="/which-side/app.js"></script>
 </body>
 </html>
