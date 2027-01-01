@@ -6,8 +6,11 @@
  * another, and the road counts as a place. Every crate drawn is an object
  * held by exactly one list, so the tally shown to visitors is a real count,
  * not a script. The factory stops without materials, and a shop never sells
- * a crate it does not have. The figures themselves are invented.
+ * a crate it does not have: buyers queue, and the next crates go to whoever
+ * has waited longest. The figures themselves are invented.
  */
+import { CRATE, SACK, type Faces } from "./faces";
+
 export type Disruption = "materials" | "trucks" | "crowd";
 export type Status = {
   /** The line shown under the scene. */
@@ -18,7 +21,6 @@ export type Status = {
 };
 
 type Point = { x: number; y: number };
-type Faces = [top: string, left: string, right: string];
 type ShopId = "a" | "b";
 type PlaceId = "store" | "factory" | "ware" | "books" | ShopId;
 type BeltId = "in" | "raw" | "made";
@@ -26,10 +28,18 @@ type Route = { points: Point[]; length: number; at: (s: number) => Point & { alo
 
 const CAPACITY = { raw: 24, ware: 48, shop: 18, truck: 8 };
 const CROWD_SECONDS = 14;
+/** Where buyers stand, measured from the middle of their shop: they come in at the edge and buy at the counter. */
+const EDGE = 4.2;
+const COUNTER = 1.5;
+/** The queue folds back on itself once, so it reads as a line and never runs off the scene. */
+const LANE = 7;
+const QUEUE_LIMIT = LANE * 2;
+const queueSpot = (i: number): Point => {
+  const lane = Math.floor(i / LANE);
+  const along = lane % 2 ? LANE - 1 - (i % LANE) : i % LANE;
+  return { x: 1.7 + along * 0.34, y: 0.3 + lane * 1.05 };
+};
 const FONT = "300 {size}px var-body";
-
-const CRATE: Faces = ["#b18cff", "#7c3dfd", "#5320b8"];
-const SACK: Faces = ["#ffb27a", "#f07a2b", "#a94b12"];
 
 type Palette = {
   slab: Faces;
@@ -200,7 +210,7 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
   let sold = 0;
   type Moving = { belt: BeltId; s: number; done?: boolean };
   type Truck = { to: ShopId; s: number; state: "load" | "go" | "drop" | "back"; load: number; wait: number };
-  type Person = { shop: ShopId; s: number; state: "in" | "wait" | "out"; side: number; speed: number; wait: number; got: boolean };
+  type Person = { shop: ShopId; x: number; y: number; state: "in" | "queue" | "out"; side: number; speed: number; still: boolean; got: boolean };
   type Coin = { shop: ShopId; s: number; side: number };
   let moving: Moving[] = [];
   let people: Person[] = [];
@@ -213,6 +223,9 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
   const bars = [4, 9, 7, 5, 10, 8, 6, 4, 2];
   const pulse: Record<PlaceId, number> = { store: 0, factory: 0, ware: 0, books: 0, a: 0, b: 0 };
   const nextBuyer = { a: 0, b: 0.6 };
+  /** Everyone waiting at each shop, longest wait first. */
+  const queue: Record<ShopId, Person[]> = { a: [], b: [] };
+  const nextServed = { a: 0, b: 0 };
   let [clock, nextDelivery, nextRun, crowdLeft] = [0, 0, 0, 0];
 
   const onBelt = (...belts: BeltId[]) => moving.filter((m) => belts.includes(m.belt)).length;
@@ -226,6 +239,17 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
     p.state = "out";
     pulse[p.shop] = 1;
     coins.push({ shop: p.shop, s: 0, side: Math.random() - 0.5 });
+  }
+
+  /** Walks towards a point beside the shop, and says whether they have got there. */
+  function walk(p: Person, to: Point, dt: number) {
+    const [dx, dy] = [to.x - p.x, to.y - p.y];
+    const distance = Math.hypot(dx, dy);
+    const stride = p.speed * dt;
+    p.still = distance <= stride;
+    p.x = p.still ? to.x : p.x + (dx / distance) * stride;
+    p.y = p.still ? to.y : p.y + (dy / distance) * stride;
+    return p.still;
   }
 
   function step(dt: number) {
@@ -296,23 +320,35 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
       report();
     }
     for (const shop of ["a", "b"] as const) {
+      const line = queue[shop];
+      // New stock goes to the front of the queue, one crate at a time.
+      nextServed[shop] -= dt;
+      if (line.length && line[0].still && stock[shop] > 0 && nextServed[shop] <= 0) {
+        sell(line.shift()!);
+        nextServed[shop] = 0.28;
+      }
       nextBuyer[shop] -= dt;
       if (nextBuyer[shop] > 0) continue;
-      nextBuyer[shop] = (on.crowd ? 0.17 : 1.55) * (0.7 + Math.random() * 0.6);
-      people.push({ shop, s: 0, state: "in", side: Math.random() * 2 - 1, speed: 1.6 + Math.random() * 0.5, wait: 1.3 + Math.random() * 1.4, got: false });
+      // A crowd stops growing once the queue is full, and fewer people stop by when there is one.
+      const gap = on.crowd && line.length < QUEUE_LIMIT ? 0.17 : line.length ? 2.6 : 1.55;
+      nextBuyer[shop] = gap * (0.7 + Math.random() * 0.6);
+      const side = Math.random() * 2 - 1;
+      people.push({ shop, x: EDGE, y: side * 1.1 + 0.35, state: "in", side, speed: 1.45 + Math.random() * 0.45, still: false, got: false });
     }
     for (const p of people) {
+      const line = queue[p.shop];
       if (p.state === "in") {
-        p.s += dt * p.speed;
-        if (p.s >= 3) p.state = "wait";
-      }
-      if (p.state === "wait") {
-        // Nobody is sold a crate the shop does not have.
-        if (stock[p.shop] > 0) sell(p);
-        else if ((p.wait -= dt) <= 0) p.state = "out";
-      } else if (p.state === "out") p.s -= dt * p.speed;
+        // Nobody is sold a crate the shop does not have, and nobody jumps the queue.
+        if (line.length || stock[p.shop] <= 0) {
+          if (line.length < QUEUE_LIMIT) {
+            p.state = "queue";
+            line.push(p);
+          } else p.state = "out";
+        } else if (walk(p, { x: COUNTER, y: p.y }, dt)) sell(p);
+      } else if (p.state === "queue") walk(p, queueSpot(line.indexOf(p)), dt);
+      else walk(p, { x: EDGE, y: p.y }, dt);
     }
-    people = people.filter((p) => p.s > 0 || p.state === "in");
+    people = people.filter((p) => p.state !== "out" || p.x < EDGE);
 
     for (const c of coins) {
       c.s += dt * 0.85;
@@ -439,9 +475,9 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
     }
   }
   function drawPerson(p: Person, x: number, y: number) {
-    const [u, v] = iso(x, y, 0.38 + 0.05 * Math.abs(Math.sin(clock * 9 + p.side * 9)));
+    const [u, v] = iso(x, y, 0.38 + (p.still ? 0.018 * Math.sin(clock * 2 + p.side * 9) : 0.05 * Math.abs(Math.sin(clock * 9 + p.side * 9))));
     const colour = p.state === "out" && !p.got ? palette.turnedAway : palette.person;
-    g.globalAlpha = Math.max(0, Math.min(1, p.s * 1.4));
+    g.globalAlpha = Math.max(0, Math.min(1, (EDGE - p.x) * 2.2));
     g.strokeStyle = g.fillStyle = colour;
     g.lineCap = "round";
     g.lineWidth = unit * 0.17;
@@ -455,6 +491,17 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
     g.lineWidth = 1;
     if (p.got) box(x + 0.16, y + 0.16, 0.18, 0.26, 0.26, 0.26, CRATE);
     g.globalAlpha = 1;
+  }
+  /** The line painted on the ground for people to queue along. */
+  function drawQueueLine(shop: ShopId) {
+    const { x, y } = places[shop];
+    g.beginPath();
+    [0, LANE - 1, LANE, QUEUE_LIMIT - 1].map(queueSpot).forEach((q, i) => (i ? g.lineTo(...iso(x + q.x, y + q.y)) : g.moveTo(...iso(x + q.x, y + q.y))));
+    g.globalAlpha = Math.min(1, queue[shop].length / 4);
+    g.strokeStyle = palette.line;
+    g.lineWidth = unit * 0.07;
+    g.stroke();
+    g.globalAlpha = g.lineWidth = 1;
   }
   function drawCoin(c: Coin) {
     const from = iso(places[c.shop].x, places[c.shop].y, 1.4);
@@ -520,6 +567,8 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
     glow(books, 3.4, "#ffd45c", 0.1 + 0.22 * pulse.books, 0.6);
     g.lineWidth = 1;
 
+    for (const shop of ["a", "b"] as const) if (queue[shop].length) drawQueueLine(shop);
+
     // Everything that stands on the ground, painted from the back forwards.
     const items: [depth: number, paint: () => void][] = [
       [store.x + store.y, () => {
@@ -549,8 +598,8 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
       items.push([q.x + q.y, () => drawTruck(t, q)]);
     }
     for (const p of people) {
-      const x = places[p.shop].x + 4.2 - p.s * 0.9;
-      const y = places[p.shop].y + p.side * 1.1 + 0.35;
+      const x = places[p.shop].x + p.x;
+      const y = places[p.shop].y + p.y;
       items.push([x + y, () => drawPerson(p, x, y)]);
     }
     items.sort((p, q) => p[0] - q[0]).forEach(([, paint]) => paint());
@@ -576,6 +625,7 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
   function report() {
     const here = held();
     const missing = made - sold - here;
+    const waiting = queue.a.length + queue.b.length;
     let event = "";
     if (on.trucks) {
       const n = onTrucks();
@@ -584,8 +634,11 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
         : "The trucks are held where they are. Nothing more reaches the shops.";
     }
     else if (on.materials) event = stock.raw > 0 ? "No more deliveries. The factory works through what it has left." : "Out of materials, so the factory stops and waits.";
-    else if (on.crowd) event = stock.a > 0 && stock.b > 0 ? "Here they come." : "A shelf is empty, so that shop stops selling. It never sells a crate it does not have.";
-    const text = event || `${made} crates made. ${here} in stock or on the road, ${sold} sold. ${missing === 0 ? "None" : missing} missing.`;
+    else if (on.crowd) event = stock.a > 0 && stock.b > 0 ? "Here they come." : "A shelf is empty, so people queue. The shop never sells a crate it does not have.";
+    else if (waiting > 2) event = "People are still queuing. The next crates go to whoever has waited longest.";
+    // The count changes too often to read aloud, so it is shown but not announced.
+    const count = waiting > 2 ? ` ${waiting} waiting.` : "";
+    const text = event ? event + count : `${made} crates made. ${here} in stock or on the road, ${sold} sold. ${missing === 0 ? "None" : missing} missing.`;
     const key = text + JSON.stringify(on);
     if (key === lastText) return;
     lastText = key;
@@ -633,7 +686,11 @@ export function createWorld(canvas: HTMLCanvasElement, fontFamily: string, onSta
     },
     toggle(kind: Disruption) {
       on[kind] = !on[kind];
-      if (kind === "crowd") crowdLeft = on.crowd ? CROWD_SECONDS : 0;
+      if (kind === "crowd") {
+        crowdLeft = on.crowd ? CROWD_SECONDS : 0;
+        // "Send them home" means the queue too.
+        if (!on.crowd) for (const line of [queue.a, queue.b]) for (const p of line.splice(0)) p.state = "out";
+      }
       report();
     },
   };
