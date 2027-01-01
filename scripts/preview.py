@@ -19,6 +19,13 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if path != "/" and os.path.isfile(local.rstrip("/") + ".html"):
             self.path = path.rstrip("/") + ".html"
             return super().send_head()
+        # A folder's page answers at the folder's own address, and only there:
+        # the live host gives a 404 for /folder/index.html.
+        if path != "/" and os.path.isfile(os.path.join(local, "index.html")):
+            self.path = path.rstrip("/") + "/index.html"
+            return super().send_head()
+        if path != "/index.html" and path.endswith("/index.html"):
+            local = ""
         if os.path.isfile(local) or (path == "/" and os.path.isfile(os.path.join(ROOT, "index.html"))):
             self.path = path
             return super().send_head()

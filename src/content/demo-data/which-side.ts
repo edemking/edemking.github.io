@@ -1,6 +1,6 @@
 /** Two captures from the running app, taken from the same spot on plot 14 of its made-up example estate. */
 export const whichSideDemo = {
-  appPath: "/which-side/index.html",
+  appPath: "/which-side",
   views: [
     {
       id: "today",
