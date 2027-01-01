@@ -25,7 +25,7 @@ async function roundTrip(plan, kit = K) {
   for (const list of ["roads", "plots", "marks"]) assert.equal(back[list].length, plan[list].length);
   plan.roads.forEach((r, i) => assert.equal(back.roads[i].built, r.built));
   plan.plots.forEach((o, i) => {
-    assert.equal(back.plots[i].home, o.home);
+    for (const k of ["home", "sale", "style"]) assert.equal(back.plots[i][k], o[k], k);
     for (const k of ["c", "f"]) o[k].forEach((v, j) => assert.ok(Math.abs(back.plots[i][k][j] - v) < 0.011));
   });
   for (const view of ["today", "planned"]) assert.ok(K.buildPlan(back, view).mesh, "opens in 3D");
@@ -67,6 +67,9 @@ const bad = {
   "odd index names": code({ ...ok, o: "length" }),
   "too many plots": code({ ...ok, p: Array(81).fill(plot) }),
   "huge when unpacked": code({ ...ok, x: "a".repeat(5e6) }),
+  "unknown status": code({ ...ok, s: [9] }),
+  "price that is words": code({ ...ok, pr: ["<b>"] }),
+  "unknown money": code({ ...ok, c: "XXX" }),
   null: code(null),
 };
 for (const [what, hash] of Object.entries(bad)) await assert.rejects(K.Share.read(hash), undefined, `should refuse: ${what}`);

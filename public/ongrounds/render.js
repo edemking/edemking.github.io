@@ -102,7 +102,8 @@ function Renderer(cv){
   /* dress the ground around one spot, and sharpen the shadows there */
   S.stand=(mesh,focus)=>{drop(S.grass);S.grass=mesh&&mesh.v.length?upload(mesh):null;S.look(focus)};
   S.setLines=m=>{drop(S.lines);S.lines=m&&upload(m)};
-  S.draw=(cam,fov,t)=>{const k=Math.min(devicePixelRatio||1,2)*S.scale,w=Math.max(2,Math.round(cv.clientWidth*k)),h=Math.max(2,Math.round(cv.clientHeight*k));if(!S.scene||cv.clientWidth<2)return;
+  /* size is for a picture of a fixed shape. Copy it off the canvas straight away, before the next frame draws over it */
+  S.draw=(cam,fov,t,size)=>{const k=Math.min(devicePixelRatio||1,2)*S.scale,[w,h]=size||[cv.clientWidth,cv.clientHeight].map(v=>Math.max(2,Math.round(v*k)));if(!S.scene||cv.clientWidth<2)return;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
     const y=cam.yaw*Math.PI/180,p=cam.pitch*Math.PI/180,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),e=cam.p,r=[cy,0,sy],u=[-sy*sp,cp,cy*sp],b=[-sy*cp,-sp,cy*cp];
     const W=[r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(r,e),-dot(u,e),-dot(b,e),1],nr=e[1]>12?2:.12,fr=1600,f=1/Math.tan(fov/2),M=S.M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],W);

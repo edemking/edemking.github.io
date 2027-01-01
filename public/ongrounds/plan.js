@@ -52,16 +52,18 @@ function bendRoad(was,id,bend){
   if(!plan.plots.some(o=>o.id===plan.offer))plan.offer=null;
   return{plan,plots:was.plots.length-plan.plots.length,marks:was.marks.length-plan.marks.length}}
 function example(){
-  const plan={v:2,name:'',phases:[{id:'F1',name:'Phase 2',due:'2028-06'}],roads:[{id:'R1',name:'Road 1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',name:'Road 2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',name:'Road 3',a:[-88,-30],b:[88,-30],w:8,built:false,phase:'F1'}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]}],offer:null};
+  const plan={v:3,name:'',money:'GHS',phases:[{id:'F1',name:'Phase 2',due:'2028-06'}],roads:[{id:'R1',name:'Road 1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',name:'Road 2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',name:'Road 3',a:[-88,-30],b:[88,-30],w:8,built:false,phase:'F1'}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]}],offer:null};
   fillRoad(plan,plan.roads[1],0);fillRoad(plan,plan.roads[2],0);
   plan.plots.forEach((p,i)=>{const back=p.c[1]<0;p.home=back?(i%3===1?'planned':'none'):(i%6===4?'none':'built');if(p.home==='planned')p.phase='F1'});
-  plan.gate=gateAt(plan,[0,96]);const o=plan.plots.reduce((b,p)=>Math.hypot(p.c[0]+45,p.c[1]+11)<Math.hypot(b.c[0]+45,b.c[1]+11)?p:b);o.home='none';delete o.phase;plan.offer=o.id;return plan}
+  plan.gate=gateAt(plan,[0,96]);const o=plan.plots.reduce((b,p)=>Math.hypot(p.c[0]+45,p.c[1]+11)<Math.hypot(b.c[0]+45,b.c[1]+11)?p:b);o.home='none';delete o.phase;plan.offer=o.id;
+  /* made-up sales and prices, so every status can be seen */
+  plan.plots.forEach((p,i)=>{const n=i+1,held=n===16||n===20,gone=p.home==='built'?n!==9:n===21||n===24;p.sale=gone?'sold':held?'held':'open';if(!gone)p.price=p.home==='none'?180000+n%5*5000:1450000+n%3*50000});return plan}
 /* fill in what a drawing left out, so it can always be opened in 3D; says what it chose */
 function complete(plan){const said=[];if(!plan.roads.length)return['Draw at least one road first.'];
   if(!plan.gate||!plan.roads.some(r=>r.id===plan.gate.road)){plan.gate=gateAt(plan,plan.roads[0].a);said.push('We put the gate at the start of road 1.')}
   if(!plan.plots.length&&!fillRoad(plan,plan.roads[0],0))return['There’s no room for a plot beside road 1. Make it longer.'];
-  if(!plan.plots.some(p=>p.id===plan.offer)){plan.offer=(plan.plots.find(p=>p.home==='none')||plan.plots[0]).id;said.push(`We chose ${plotName(plan,plan.plots.find(p=>p.id===plan.offer))} as the one on offer.`)}
-  const o=plan.plots.find(p=>p.id===plan.offer);if(o.home!=='none'){o.home='none';said.push('The plot on offer is shown empty.')}return said}
+  if(!plan.plots.some(p=>p.id===plan.offer)){plan.offer=(plan.plots.find(p=>p.sale==='open')||plan.plots.find(p=>p.home==='none')||plan.plots[0]).id;said.push(`Visits start at ${plotName(plan,plan.plots.find(p=>p.id===plan.offer))}.`)}
+  return said}
 
 /* ---------- 3D ---------- */
 class PlanMesh extends Mesh{
@@ -112,7 +114,13 @@ function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.
     for(let j=0,n=4+R()*7|0;j<n;j++){const h=.13+R()*.3,a=R()*6.28,w=.022+R()*.02,c=Math.cos(a)*w,s=Math.sin(a)*w,X=x+(R()-.5)*.28,Z=z+(R()-.5)*.28,g=shade(lin(R()<.35?'#a39a4a':'#6f8c38'),.7+R()*.6);m.put([X-c,0,Z-s],[0,1,0],shade(g,.5),11);m.put([X+c,0,Z+s],[0,1,0],shade(g,.5),11);m.put([X+(R()-.5)*h*.8,h,Z+(R()-.5)*h*.8],[0,1,0],g,11.8)}}
   return m}
 /* the line around the plot somebody has chosen */
-function outline(o){const m=new PlanMesh(),c=lin('#ffc15a'),e=.8;m.at(o.c,o.f);for(const a of[-1,1]){m.flat(a*o.w/2,0,e,o.d+e,.1,c,0);m.flat(0,a*o.d/2,o.w+e,e,.1,c,0)}return m}
+const ring=(m,o,w,d,e,y,c)=>{m.at(o.c,o.f);for(const a of[-1,1]){m.flat(a*(w-e)/2,0,e,d,y,c,0);m.flat(0,a*(d-e)/2,w-2*e,e,y,c,0)}};
+/* available, reserved, sold: told apart by lightness as well as colour, and always said in words too */
+const SALE={open:'#16b8a2',held:'#f4511e',sold:'#3d4250'};
+/* seen from above: every plot's status along its edge, on top of the wall where there is a home */
+function outline(o,plan,view){const m=new PlanMesh(),top=p=>shown(p,view)?1.84:.08;
+  for(const p of plan.plots)if(p.sale)ring(m,p,p.w-.1,p.d-.1,1.3,top(p),lin(SALE[p.sale]));
+  ring(m,o,o.w+1,o.d+1,1,top(o)+.05,lin('#ffc15a'));return m}
 /* which plot a line of sight lands on. Homes stand up from the ground, so a tap on a roof counts as its own plot */
 function plotSeen(plan,view,p,d){if(d[1]>-.02)return null;
   for(const y of[6,4.5,3,1.5,0]){const t=(y-p[1])/d[1];if(t<0)continue;const q=[p[0]+d[0]*t,p[2]+d[2]*t],o=plan.plots.find(o=>y?shown(o,view)&&inside({...o,w:o.w-4-y*.9,d:o.d-6-y*.9},q):inside(o,q));if(o)return o}return null}
