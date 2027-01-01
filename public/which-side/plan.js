@@ -78,18 +78,32 @@ function buildPlan(src,view){                              // view: 'today' or '
   for(let i=0;i<130;i++){const a=R()*6.2832,q=Math.pow(R(),1.6)*330,X=Math.cos(a)*(span[0]+16+q),Z=Math.sin(a)*(span[1]+16+q),s=2.4+R()*2.4,p=[X,Z];
     const along=(X-G.c[0])*G.f[0]+(Z-G.c[1])*G.f[1],off=Math.abs((X-G.c[0])*G.f[1]-(Z-G.c[1])*G.f[0]);if(along>-6&&off<9+s||boxes.some(b=>inside({...b,w:b.w+8,d:b.d+8},p))||plan.plots.some(o=>inside({...o,w:o.w+7,d:o.d+7},p)))continue;
     m.cyl(X,0,Z,.25,s,C.bark,10,5,.15);m.leaves(X,s*1.2,Z,s*.9,64,1.05,lin(R()<.5?'#4f6b30':'#667a38'),.72);m.solid(X,Z,.9,.9,s);m.solid(X,Z,s*2.1,s*2.1,s*2.2,s*.5)}
-  const O=plan.plots.find(p=>p.id===plan.offer);m.at(O.c,O.f);
-  for(let i=0;i<620;i++){const e=i%5<3,x=(R()-.5)*(O.w+(e?0:7)),z=e?(R()-.5)*O.d:(R()<.5?-1:1)*(O.d/2+R()*2.4),wq=m.W(x,z);if(boxes.some((b,j)=>here(plan.roads[j])&&inside({...b,w:b.w+.8,d:b.d+.8},wq)))continue;
-    for(let j=0,n=4+R()*7|0;j<n;j++){const h=.13+R()*.3,a=R()*6.28,w=.022+R()*.02,c=Math.cos(a)*w,s=Math.sin(a)*w,X=x+(R()-.5)*.28,Z=z+(R()-.5)*.28,g=shade(lin(R()<.35?'#a39a4a':'#6f8c38'),.7+R()*.6);m.put([X-c,0,Z-s],[0,1,0],shade(g,.5),11);m.put([X+c,0,Z+s],[0,1,0],shade(g,.5),11);m.put([X+(R()-.5)*h*.8,h,Z+(R()-.5)*h*.8],[0,1,0],g,11.8)}}
+  const O=plan.plots.find(p=>p.id===plan.offer);
   const over=m.solids.filter(s=>Math.hypot(...s.c)<half+30),top=Math.max(12,...over.map(s=>s.top));
   return{mesh:m,plan,half,span,offer:O,solids:m.solids,cruise:top+7}}
+/* long grass around whichever plot someone is standing on. Kept apart from the estate, so choosing a plot doesn't rebuild everything */
+const shown=(o,view)=>o.home==='built'||o.home==='planned'&&view==='planned';
+function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.map(roadBox);if(shown(O,view))return m;m.at(O.c,O.f);
+  for(let i=0;i<620;i++){const e=i%5<3,x=(R()-.5)*(O.w+(e?0:7)),z=e?(R()-.5)*O.d:(R()<.5?-1:1)*(O.d/2+R()*2.4),wq=m.W(x,z);if(boxes.some((b,j)=>(plan.roads[j].built||view==='planned')&&inside({...b,w:b.w+.8,d:b.d+.8},wq))||plan.plots.some(p=>p!==O&&shown(p,view)&&inside(p,wq)))continue;
+    for(let j=0,n=4+R()*7|0;j<n;j++){const h=.13+R()*.3,a=R()*6.28,w=.022+R()*.02,c=Math.cos(a)*w,s=Math.sin(a)*w,X=x+(R()-.5)*.28,Z=z+(R()-.5)*.28,g=shade(lin(R()<.35?'#a39a4a':'#6f8c38'),.7+R()*.6);m.put([X-c,0,Z-s],[0,1,0],shade(g,.5),11);m.put([X+c,0,Z+s],[0,1,0],shade(g,.5),11);m.put([X+(R()-.5)*h*.8,h,Z+(R()-.5)*h*.8],[0,1,0],g,11.8)}}
+  return m}
+/* the line around the plot somebody has chosen */
+function outline(o){const m=new PlanMesh(),c=lin('#ffc15a'),e=.8;m.at(o.c,o.f);for(const a of[-1,1]){m.flat(a*o.w/2,0,e,o.d+e,.1,c,0);m.flat(0,a*o.d/2,o.w+e,e,.1,c,0)}return m}
+/* which plot a line of sight lands on. Homes stand up from the ground, so a tap on a roof counts as its own plot */
+function plotSeen(plan,view,p,d){if(d[1]>-.02)return null;
+  for(const y of[6,4.5,3,1.5,0]){const t=(y-p[1])/d[1];if(t<0)continue;const q=[p[0]+d[0]*t,p[2]+d[2]*t],o=plan.plots.find(o=>y?shown(o,view)&&inside({...o,w:o.w-4-y*.9,d:o.d-6-y*.9},q):inside(o,q));if(o)return o}return null}
 
 /* ---------- moving without touching anything ---------- */
 const EYE=1.65,BODY=.5;
 /* push a walker out of every solid it overlaps, so walls stop you and you slide along them */
 function walk(solids,p,to){let[x,z]=to;for(let n=0;n<4;n++){let moved=false;for(const s of solids){if(s.from>EYE+.4||s.top<.3)continue;const[u,v]=axes(s),dx=x-s.c[0],dz=z-s.c[1],a=dx*u[0]+dz*u[1],b=dx*v[0]+dz*v[1],ox=s.w/2+BODY-Math.abs(a),oz=s.d/2+BODY-Math.abs(b);if(ox<=1e-6||oz<=1e-6)continue;moved=true;if(ox<oz){const k=ox*(a<0?-1:1);x+=u[0]*k;z+=u[1]*k}else{const k=oz*(b<0?-1:1);x+=v[0]*k;z+=v[1]*k}}if(!moved)return[x,z]}return p}
-/* a landing spot on the plot with open sky straight above it */
-function landing(solids,o){const ok=p=>!solids.some(s=>inside({...s,w:s.w+3,d:s.d+3},p)),[u,v]=axes(o);for(let r=0;r<Math.max(o.w,o.d)/2-1;r+=.75)for(let a=0;a<12;a++){const p=[o.c[0]+Math.cos(a/12*6.283)*r,o.c[1]+Math.sin(a/12*6.283)*r];if(inside({...o,w:o.w-2,d:o.d-2},p)&&ok(p))return p}return o.c}
+/* a landing spot on the plot with open sky straight above it. An empty plot: near the middle. A plot with a home,
+   there or planned: its gateway, which stays clear in both views */
+function landing(solids,o){
+  const[u,v]=axes(o),has=o.home!=='none',x=has?o.w*.22:0,z=has?o.d/2-.4:0,c=[o.c[0]+u[0]*x+v[0]*z,o.c[1]+u[1]*x+v[1]*z],edge=has?.2:2;
+  for(const room of[3,2,1.2]){const ok=p=>!solids.some(s=>inside({...s,w:s.w+room,d:s.d+room},p));
+    for(let r=0;r<Math.max(o.w,o.d)/2-1;r+=.75)for(let a=0;a<12;a++){const p=[c[0]+Math.cos(a/12*6.283)*r,c[1]+Math.sin(a/12*6.283)*r];if(inside({...o,w:o.w-edge,d:o.d-edge},p)&&ok(p))return p}}
+  return c}
 /* one flight between the air (a) and the ground (b): cross above everything, then come straight down */
 const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
 function flight(a,b,cruise,s){const k=ease(Math.min(1,s/.62)),q=ease(Math.max(0,(s-.5)/.5)),y=a[1]+(Math.max(cruise,b[1])-a[1])*k;return[a[0]+(b[0]-a[0])*k,y+(b[1]-Math.max(cruise,b[1]))*q,a[2]+(b[2]-a[2])*k]}
