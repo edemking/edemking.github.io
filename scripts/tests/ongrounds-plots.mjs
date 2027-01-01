@@ -1,10 +1,10 @@
-/* Checks that every plot in Which Side? can be chosen and stood on. Run: node scripts/tests/which-side-plots.mjs */
+/* Checks that every plot in OnGrounds can be chosen and stood on. Run: node scripts/tests/ongrounds-plots.mjs */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console });
-vm.runInContext(["world.js", "plan.js"].map((f) => readFileSync(new URL(`../../public/which-side/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES};", c);
+vm.runInContext(["world.js", "plan.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES};", c);
 const K = c.K;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 let stood = 0, moved = 0, tapped = 0, hidden = 0;

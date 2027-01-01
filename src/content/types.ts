@@ -185,7 +185,7 @@ export type CaseStudy = {
   role?: string;
   stack: string[];
   /** Which simulator the page shows. */
-  simulator: "gtd" | "modnod" | "flexaurine" | "claims" | "which-side";
+  simulator: "gtd" | "modnod" | "flexaurine" | "claims" | "ongrounds";
   /** Unpublished studies are never built for the live site. */
   published: boolean;
 };

@@ -50,7 +50,7 @@ function Shot({ visual, className = "", sizes, priority = false }: { visual: Vis
   return <Image src={visual.src} alt={visual.alt} fill sizes={sizes} unoptimized priority={priority} className={className} />;
 }
 
-/** GTD: from the listing into the space. Which Side?: one view in two states, so the pictures stay lined up. */
+/** GTD: from the listing into the space. OnGrounds: one view in two states, so the pictures stay lined up. */
 function Spatial({ item }: { item: FlagshipItem }) {
   const { showcase } = item;
   const listing = showcase.frames[0];

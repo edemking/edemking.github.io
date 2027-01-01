@@ -28,7 +28,7 @@ const bodies: Record<string, () => Promise<{ default: MDXContent }>> = {
   "modnod-erp": () => import("@/content/case-studies/modnod-erp.mdx"),
   flexaurine: () => import("@/content/case-studies/flexaurine.mdx"),
   "claims-intelligence": () => import("@/content/case-studies/claims-intelligence.mdx"),
-  "which-side": () => import("@/content/case-studies/which-side.mdx"),
+  "ongrounds": () => import("@/content/case-studies/ongrounds.mdx"),
 };
 
 /** How each product's hero picture is framed, in keeping with its character. */

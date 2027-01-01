@@ -1,12 +1,12 @@
-/* Checks the links Which Side? makes for sharing. Run: node scripts/tests/which-side-link.mjs */
+/* Checks the links OnGrounds makes for sharing. Run: node scripts/tests/ongrounds-link.mjs */
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { deflateSync } from "node:zlib";
 
-const src = (f) => readFileSync(new URL(`../../public/which-side/${f}`, import.meta.url), "utf8");
+const src = (f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8");
 const box = (extra = {}) => {
-  const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/which-side" }, ...extra });
+  const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" }, ...extra });
   vm.runInContext(["world.js", "plan.js", "share.js"].map(src).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,Share};", c);
   return c.K;
 };
