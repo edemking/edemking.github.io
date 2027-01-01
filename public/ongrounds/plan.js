@@ -30,8 +30,11 @@ const beside=(r,t,side,w,d)=>{const{p,e}=roadAt(r,t),n=[-e[1]*side,e[0]*side],o=
 const newId=(plan,p)=>{let n=1;while(plan[p==='R'?'roads':'plots'].some(x=>x.id===p+n))n++;return p+n};
 /* the road a plot faces, and where along it */
 const facing=(plan,o)=>{const q=[o.c[0]+o.f[0]*o.d/2,o.c[1]+o.f[1]*o.d/2];let best=null;for(const r of plan.roads){const n=near(r,q),side=sideOf(r,o.c),off=Math.abs(n.dist-setback(r,side,o.w));if(off<.8&&(!best||off<best.off))best={r,side,off,at:n.t/len(r)}}return best};
-function fillRoad(plan,r,size){const[,w,d]=SIZES[size],boxes=plan.roads.flatMap(roadBoxes);let n=0;for(const side of[1,-1])for(let t=w/2;t<=len(r)-w/2+.01&&plan.plots.length<70;){const o=beside(r,t,side,w,d);if(fits(plan,o,boxes)){plan.plots.push({id:newId(plan,'P'),...o,home:'none'});t+=w+.5;n++}else t+=1}return n}
-const roadName=(plan,r)=>'Road '+(plan.roads.indexOf(r)+1),plotName=(plan,p)=>'Plot '+String(plan.plots.indexOf(p)+1).padStart(2,'0');
+function fillRoad(plan,r,size){const[,w,d]=SIZES[size],boxes=plan.roads.flatMap(roadBoxes);let n=0;for(const side of[1,-1])for(let t=w/2;t<=len(r)-w/2+.01&&plan.plots.length<70;){const o=beside(r,t,side,w,d);if(fits(plan,o,boxes)){plan.plots.push({id:newId(plan,'P'),name:nextPlot(plan),...o,home:'none'});t+=w+.5;n++}else t+=1}return n}
+/* names belong to the road or plot itself, so taking one away never renumbers the rest */
+const roadName=(plan,r)=>r.name||'Road '+(plan.roads.indexOf(r)+1),plotName=(plan,p)=>{const n=p.name||String(plan.plots.indexOf(p)+1);return'Plot '+(/^\d$/.test(n)?'0'+n:n)};
+const nextNo=(l,say)=>{const used=l.map((x,i)=>+(/(\d+)$/.exec(x.name??String(i+1))?.[1]||0)).filter(n=>n<9999);let n=Math.max(0,...used)+1;while(l.some(x=>x.name===say(n)))n++;return say(n)};
+const nextPlot=plan=>nextNo(plan.plots,String),nextRoad=plan=>nextNo(plan.roads,n=>'Road '+n);
 function gateAt(plan,p){let best=null;for(const r of plan.roads){const n=near(r,p);if(!best||n.dist<best.dist)best={...n,r}}if(!best)return null;return gateOn(best.r,best.t<len(best.r)/2)}
 const gateOn=(r,start)=>{const e=roadAt(r,start?0:len(r)).e;return{c:start?[...r.a]:[...r.b],f:start?[-e[0],-e[1]]:[...e],road:r.id}};
 /* bend one road of a plan. Roads that end on it, the gate and the plots along them all follow.
@@ -49,15 +52,15 @@ function bendRoad(was,id,bend){
   if(!plan.plots.some(o=>o.id===plan.offer))plan.offer=null;
   return{plan,plots:was.plots.length-plan.plots.length,marks:was.marks.length-plan.marks.length}}
 function example(){
-  const plan={name:'Example estate',roads:[{id:'R1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',a:[-88,-30],b:[88,-30],w:8,built:false}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]}],offer:null};
+  const plan={v:2,name:'',phases:[{id:'F1',name:'Phase 2',due:'2028-06'}],roads:[{id:'R1',name:'Road 1',a:[0,96],b:[0,-68],w:8,built:true},{id:'R2',name:'Road 2',a:[-88,42],b:[88,42],w:8,built:true},{id:'R3',name:'Road 3',a:[-88,-30],b:[88,-30],w:8,built:false,phase:'F1'}],plots:[],gate:null,marks:[{type:'tank',c:[-14,2]},{type:'tree',c:[74,6]}],offer:null};
   fillRoad(plan,plan.roads[1],0);fillRoad(plan,plan.roads[2],0);
-  plan.plots.forEach((p,i)=>{const back=p.c[1]<0;p.home=back?(i%3===1?'planned':'none'):(i%6===4?'none':'built')});
-  plan.gate=gateAt(plan,[0,96]);const o=plan.plots.reduce((b,p)=>Math.hypot(p.c[0]+45,p.c[1]+11)<Math.hypot(b.c[0]+45,b.c[1]+11)?p:b);o.home='none';plan.offer=o.id;return plan}
+  plan.plots.forEach((p,i)=>{const back=p.c[1]<0;p.home=back?(i%3===1?'planned':'none'):(i%6===4?'none':'built');if(p.home==='planned')p.phase='F1'});
+  plan.gate=gateAt(plan,[0,96]);const o=plan.plots.reduce((b,p)=>Math.hypot(p.c[0]+45,p.c[1]+11)<Math.hypot(b.c[0]+45,b.c[1]+11)?p:b);o.home='none';delete o.phase;plan.offer=o.id;return plan}
 /* fill in what a drawing left out, so it can always be opened in 3D; says what it chose */
 function complete(plan){const said=[];if(!plan.roads.length)return['Draw at least one road first.'];
   if(!plan.gate||!plan.roads.some(r=>r.id===plan.gate.road)){plan.gate=gateAt(plan,plan.roads[0].a);said.push('We put the gate at the start of road 1.')}
   if(!plan.plots.length&&!fillRoad(plan,plan.roads[0],0))return['There’s no room for a plot beside road 1. Make it longer.'];
-  if(!plan.plots.some(p=>p.id===plan.offer)){plan.offer=(plan.plots.find(p=>p.home==='none')||plan.plots[0]).id;said.push(`We chose ${plotName(plan,plan.plots.find(p=>p.id===plan.offer)).toLowerCase()} as the one on offer.`)}
+  if(!plan.plots.some(p=>p.id===plan.offer)){plan.offer=(plan.plots.find(p=>p.home==='none')||plan.plots[0]).id;said.push(`We chose ${plotName(plan,plan.plots.find(p=>p.id===plan.offer))} as the one on offer.`)}
   const o=plan.plots.find(p=>p.id===plan.offer);if(o.home!=='none'){o.home='none';said.push('The plot on offer is shown empty.')}return said}
 
 /* ---------- 3D ---------- */

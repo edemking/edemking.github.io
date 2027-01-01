@@ -5,7 +5,7 @@ import vm from "node:vm";
 import { deflateSync } from "node:zlib";
 
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
-vm.runInContext(["world.js", "plan.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,landing,inside,walk,plotSeen,roadAt,near,len,maxBend,roadBoxes,hits,fits,bendRoad,facing,stops,Share};", c);
+vm.runInContext(["world.js", "plan.js", "project.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,landing,inside,walk,plotSeen,roadAt,near,len,maxBend,roadBoxes,hits,fits,bendRoad,facing,stops,Share};", c);
 const K = c.K;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const plain = (v) => JSON.parse(JSON.stringify(v));
