@@ -55,6 +55,9 @@ try {
   await pointers("the start"); await run("named(/Place one home/).click()"); await until("$$('#hnext')"); await pointers("the plot step");
   await run("$$('[data-step=outside]').click();$$('[data-g=fire]').click();$$('[data-g=fire]').click()"); await wait(150);
   assert.equal(await run("return JSON.parse(localStorage.getItem('ongrounds.home.v1')).plots[0].items.length"), 1); assert.match(await run("return $$('#hadd').textContent"), /^Fire pit added/); await pointers("the outside step");
+  await run("$$('#sofar').click()"); await pointers("the cost step");
+  await run("window.type=(k,v)=>{const b=$$('[data-own='+k+']');b.value=v;b.dispatchEvent(new Event('change'))};type('wall','lots')"); assert.match(await run("return $$('[data-c=wall] .oops').innerText"), /whole number/);
+  await run("type('wall','900')"); assert.match(await run("return $$('[data-c=wall] small').innerText"), /Your price: GH₵900/); assert.equal(await run("return $$('[data-c=wall] .oops').hidden"), true);
   pressed(await run("return twice($$('#hsee'))"), "See it in 3D"); await until("named(/Save a picture/)"); await pointers("the 3D view");
 
   // 4. A picture: one press or two, one file. Then one that fails, and works the next time.
@@ -69,4 +72,4 @@ try {
   pressed(await run("return twice($$('#see'))"), "See it in 3D on an estate"); await until("named(/Stand on/)");
   assert.deepEqual(await run("return faults"), []);
   console.log("slow files, a missing file, double presses, a failed save and every cursor: all answered");
-} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await closed; rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await closed; try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* the browser was still letting go of its temporary folder, which says nothing about the app */ } }
