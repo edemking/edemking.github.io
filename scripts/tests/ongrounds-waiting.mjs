@@ -36,7 +36,7 @@ try {
   const until = async (code, most = 15000) => { for (const t = Date.now(); Date.now() - t < most; await wait(40)) if (await run(`return !!(${code})`).catch(() => false)) return; throw new Error(`never happened: ${code}`); };
   await send("Page.enable"); await send("Emulation.setDeviceMetricsOverride", { width: 1100, height: 760, deviceScaleFactor: 1, mobile: false });
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.$$=q=>document.querySelector(q);window.named=t=>[...document.querySelectorAll('button')].find(b=>b.offsetParent&&t.test(b.textContent));window.W=ms=>new Promise(r=>setTimeout(r,ms));window.faults=[];addEventListener('error',e=>{if(e.message)faults.push(e.message)});
-    window.twice=async b=>{const t=performance.now();b.click();b.click();await new Promise(r=>requestAnimationFrame(()=>r()));return{ms:performance.now()-t,busy:b.getAttribute('aria-busy'),spin:!!b.querySelector('.spin'),near:[...b.closest('.row,#bhead,#hhead').querySelectorAll('button')].filter(x=>x!==b&&!x.disabled).length}}` });
+    window.twice=async b=>{const t=performance.now();b.click();b.click();await new Promise(r=>requestAnimationFrame(()=>r()));return{ms:performance.now()-t,busy:b.getAttribute('aria-busy'),spin:!!b.querySelector('.spin'),near:[...(b.closest('.row,#bhead,#hhead,#shead')||b.closest('aside')).querySelectorAll('button')].filter(x=>x!==b&&!x.disabled).length}}` });
 
   // 1. Every script takes 1.2 seconds: the page already says what it is doing.
   hold = 1200; await send("Page.navigate", { url: site }); await until("$$('#say')"); await wait(300);
@@ -70,6 +70,14 @@ try {
   // 5. An estate: the same for its own button, and for copying a home along the road.
   await run("named(/Back to start/).click()"); await until("named(/Draw your own estate/)"); await run("named(/Draw your own estate/).click()"); await until("$$('.starts button')"); await run("$$('.starts button').click()"); await pointers("the drawing board");
   pressed(await run("return twice($$('#see'))"), "See it in 3D on an estate"); await until("named(/Stand on/)");
+
+  // 6. A surveyor's plan that never arrives, then the wrong file, then one that takes its time. Each is answered on the thing that was pressed.
+  await send("Page.navigate", { url: site }); await until("named(/Open a site plan/)"); await run("named(/Open a site plan/).click()"); await until("$$('#sample')"); await pointers("no site plan yet");
+  missing = "sample-plan.pdf"; pressed(await run("return twice($$('#sample'))"), "Try a made-up plan"); await until("!$$('#sbad').hidden"); assert.match(await run("return $$('#sbad').innerText"), /didn’t arrive.*try again/); assert.equal(await run("return $$('#sample').getAttribute('aria-busy')"), null); missing = "";
+  await run("const d=new DataTransfer();d.items.add(new File(['hello'],'photo.pdf'));$$('#sfile').files=d.files;$$('#sfile').dispatchEvent(new Event('change',{bubbles:true}))"); await wait(60); assert.ok(await run("return !!$$('.file[aria-busy=true] .spin')")); await until("/isn’t a PDF/.test($$('#sbad').innerText)"); assert.ok(await run("return !!$$('#sfile')&&!$$('#sample').disabled"), "another file can be chosen");
+  await run("window.reads=0;const f=Pdf.read;Pdf.read=b=>{reads++;return f(b)}"); pressed(await run("return twice($$('#sample'))"), "Try a made-up plan, again"); await until("$$('#sfound')", 25000); assert.equal(await run("return reads"), 1, "read once"); await pointers("the site plan"); await run("window.made=0;const l=Site.link;Site.link=async s=>{made++;await new Promise(r=>setTimeout(r,500));return l(s)}"); pressed(await run("return twice($$('#slink'))"), "Make a link"); await until("$$('#surl')"); assert.equal(await run("return made"), 1, "one link"); await pointers("the link for a site");
+  pressed(await run("return twice($$('#ssee'))"), "See it in 3D on a site plan"); await until("$$('#sq3')", 25000); await pointers("the site in 3D");
+  await run("$$('#hd').click()"); assert.ok(await run("return !!$$('#hd[aria-busy=true] .spin')"), "HD shows it is working"); await until("!$$('#hd').dataset.busy&&$$('#hd').textContent==='HD'");
   assert.deepEqual(await run("return faults"), []);
   console.log("slow files, a missing file, double presses, a failed save and every cursor: all answered");
 } finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await Promise.race([closed, wait(3000)]); browser.kill("SIGKILL"); await closed; try { rmSync(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 }); } catch { /* the browser was still letting go of its temporary folder, which says nothing about the app */ } }

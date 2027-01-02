@@ -22,7 +22,7 @@ You see an estate as it is now before anything planned is added. A planned road 
 </Decision>
 <Decision title="People draw the plan themselves">
 
-The app does not try to turn a picture of a plan into an estate automatically. A drawing may not say which roads are built, so the app would have to guess at the one thing it exists to show. Instead, you put the picture underneath, set its scale and draw over it. Someone who only wants to try it can begin with a ready layout of 6, 12 or 24 plots. Selecting a road can line it with plots in one press, and dragging its middle bends it, with the plots following.
+The app does not try to turn a picture of a plan into an estate automatically. A drawing may not say which roads are built, so the app would have to guess at the one thing it exists to show. Instead, you put the picture underneath, set its scale and draw over it. A surveyor's PDF is different, because its lines can be measured. That has its own way in, described below. Someone who only wants to try it can begin with a ready layout of 6, 12 or 24 plots. Selecting a road can line it with plots in one press, and dragging its middle bends it, with the plots following.
 
 </Decision>
 <Decision title="It helps, it does not test">
@@ -44,6 +44,20 @@ Coming down from the air, the camera crosses above the tallest thing on the esta
 Each plot can be marked available, reserved or sold, with a price, and its home can follow one of ten designs or be designed in full. Seen from above, a coloured edge shows each plot's status, and the count beside it says the same in words.
 
 Any plot can then become a single page to print or send: its picture, size, price, status, home, the road in front and where it sits on the estate. If the home is only planned, the page says so under the picture and gives the date it is due. What a plot sold for is left off the page and out of the shared link. It stays in the developer's own project.
+
+## Opening a surveyor's plan
+
+A surveyor's plan saved as a PDF from a drawing program still has its lines inside it. OnGrounds reads those lines, finds the outline of every plot, matches it to the number written in it and measures it. An estate of a thousand plots takes about a second, and the file never leaves the device.
+
+Then it shows what the plan leaves unclear: an outline with a gap in it, a number used twice, a number that is missing, or a written area that doesn't match the lines. Each one can be tapped to see where it is. It doesn't correct the plan. It says what to ask the surveyor.
+
+Each plot can be marked as available, reserved, sold or not for sale, with a price, an end date for a reservation and a private note. A whole run of plots, such as 1-20, can be marked in one go and undone in one press. The colours show on the drawing and on the ground in 3D. Schools, clinics, markets and play areas get their own colour, sign and building, so they are easy to find from the air.
+
+Every plot with room for one gets one of the home designs, turned to face its road, with a gate, a drive and a path to the front door. Each design is built once and drawn many times: in full near the camera, in a lighter copy further away. The plain view keeps to homes, walls and roads. HD mode adds the life around them: hedges, flowers, pools, street trees, cars and people, with finer shadows. If a device can't keep up, it draws fewer homes in full before the picture gets slower.
+
+The whole site fits inside a link, so nothing is stored on a server. Names, notes and the price of a sold plot are left out of it.
+
+From there the whole site opens in 3D, at its real size. Type a plot number and the camera goes to it, then you can come down and stand at its roadside. The homes are stand-ins that show the space, and the app says so. Plots can be marked as available, reserved or sold, and the list saved as a spreadsheet.
 
 ## Starting with one home
 
@@ -105,7 +119,8 @@ It is plain JavaScript, with no framework and no 3D library. The drawing board u
 
 - The ground is always flat, so it will not show a slope or where water collects.
 - A road can have one bend. It cannot wind both ways or close into a loop.
-- An estate can have up to 70 plots.
+- An estate you draw yourself can have up to 70 plots. One read from a surveyor's plan can have thousands, but its homes are chosen from ready designs. They can't be changed room by room yet.
+- It reads the first page of a PDF made by a drawing program. It can't read a scan or a photo, and I have only tried it on a few plans.
 - A single plot has to have four square corners.
 - The budget is an early estimate. It leaves out land, permits, designers and connections, and its online prices are only for Ghana.
 - The stages are typical shares, not a builder's plan, and they use today's prices. Prices may rise while someone saves.
