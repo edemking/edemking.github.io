@@ -18,7 +18,7 @@ P=q;N=n;K=c;vec3 o=q+n*.05;a=LA*vec4(q+n*.22,1.);b=LB*vec4(o,1.);z=LZ*vec4(q+n*.
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DShadow;
 in vec3 P,N,K;in vec4 a,b,z;flat in int id;out vec4 O;
-uniform vec3 S,E,RM;uniform float t,G,fogk;uniform float LH;uniform sampler2D lm;uniform sampler2DShadow sa,sb,sz;
+uniform vec3 S,E,RM;uniform float t,G,fogk;uniform float LH;uniform vec2 HQ;uniform sampler2D lm;uniform sampler2DShadow sa,sb,sz;
 ${NOISE}
 const vec2 D[8]=vec2[](vec2(-.33,.94),vec2(.77,.41),vec2(-.86,.28),vec2(.21,-.95),vec2(-.6,-.55),vec2(.52,-.32),vec2(.08,.35),vec2(-.18,-.12));
 float pcf(sampler2DShadow m,vec4 q,float r,float bi,mat2 ro){vec3 u=q.xyz/q.w*.5+.5;float s=0.;for(int i=0;i<8;i++)s+=texture(m,vec3(u.xy+ro*D[i]*r,u.z-bi));return s/8.;}
@@ -29,7 +29,7 @@ void main(){
  if(id==1){float f=fb(uv*vec2(.9,.5)),g=ns(uv*38.);al*=.86+.26*f+(g-.5)*.07*dt;al=mix(al,vec3(.42,.17,.08),(1.-smoothstep(0.,.75,P.y+f*.4-.15))*.45);al*=1.-.22*smoothstep(.62,.8,fb(vec2(uv.x*2.6,uv.y*.35)))*dt;}
  else if(id==2){float x=abs(n.x)>abs(n.z)?P.z:P.x,y=abs(n.x)>abs(n.z)?P.x:P.z;float r=fract(x*3.2),s=fract(P.y*2.7);al*=(.84+.3*fb(P.xz*.7))*(1.-.33*dt*smoothstep(.72,.98,s))*(1.-.2*dt*(1.-abs(r*2.-1.)));vec3 tg=abs(n.x)>abs(n.z)?vec3(0,0,1):vec3(1,0,0);n=normalize(n+tg*(r-.5)*.55*dt);sp=.16;gl=22.;}
  else if(id==3){float f=fb(P.xz*.45),g=ns(P.xz*26.),h=ns(P.xz*90.);al*=.66+.62*f+((g-.5)*.22+(h-.5)*.22)*dt;al=mix(al,al*vec3(1.35,1.3,1.2),smoothstep(.55,.75,ns(P.xz*1.7)));al*=1.-.3*smoothstep(.74,.86,ns(P.xz*17.+3.))*dt*dt;n=normalize(n+vec3(g-.5,0,h-.5)*.35*dt);}
- else if(id==4){float f=fb(P.xz*.06),g=fb(P.xz*1.3);al=mix(al,vec3(.40,.34,.12),smoothstep(.35,.7,f)*.62);al=mix(al,vec3(.36,.17,.075),smoothstep(.6,.72,g)*.5*dt);al*=.72+.55*g+(ns(P.xz*24.)-.5)*.3*dt;al*=1.-.35*smoothstep(150.,600.,d)*fb(P.xz*.02);}
+ else if(id==4){float f=fb(P.xz*.06),g=fb(P.xz*1.3);al=mix(al,vec3(.40,.34,.12),smoothstep(.35,.7,f)*.62);al=mix(al,vec3(.36,.17,.075),smoothstep(.6,.72,g)*.5*dt);al*=.72+.55*g+(ns(P.xz*24.)-.5)*.3*dt;al*=1.-.35*smoothstep(150.,600.,d)*fb(P.xz*.02);al=mix(al,al*vec3(.58,.84,.66)+vec3(0.,.008,.002),HQ.x*.8);}
  else if(id==5){vec3 r=reflect(-V,n);float fr=.1+.75*pow(1.-max(dot(V,n),0.),4.);al*=.35;O.rgb=sky(vec3(r.x,abs(r.y)+.06,r.z))*fr;sp=.9;gl=180.;}
  else if(id==6){wr=.55;}
  else if(id==7){sp=.5;gl=46.;}
@@ -51,7 +51,7 @@ void main(){
  else if(id==17){vec2 q=uv*vec2(1.6,7.);float rw=floor(q.y);q.x+=h1(vec2(rw,1.))*3.;vec2 f=fract(q),c=vec2(floor(q.x),rw);al*=(.62+.62*h1(c))*(.82+.34*fb(uv*9.))*mix(.85,mix(.35,1.,smoothstep(.0,.13,min(f.y,1.-f.y))*smoothstep(0.,.03,min(f.x,1.-f.x))),dt);n=normalize(n+vec3(0,(h1(c+7.)-.5)*.5,0)*dt);}
  else if(id==18){vec2 q=P.xz*vec2(1.1,1.7),f=abs(fract(q)-.5);al*=(.92+.12*h1(floor(q)))*(.94+.1*fb(P.xz*3.))*(1.-.4*dt*smoothstep(.482,.494,max(f.x,f.y)));sp=.1;gl=40.;}
  else if(id==19){O.rgb=K*2.6;al=vec3(0.);}
- else if(id==20){al*=.74+.42*fb(P.xz*1.1)+(ns(P.xz*34.)-.5)*.36*dt+(ns(P.xz*90.)-.5)*.3*dt*dt;}
+ else if(id==20){al*=.74+.42*fb(P.xz*1.1)+(ns(P.xz*34.)-.5)*.36*dt+(ns(P.xz*90.)-.5)*.3*dt*dt;/* a mown lawn, in high definition */al*=1.+HQ.x*.11*smoothstep(-.25,.25,sin(dot(P.xz,vec2(.94,.34))*3.6))*(1.-smoothstep(90.,260.,d))-HQ.x*.04;}
  else if(id==21){vec2 q=P.xz,r=vec2(ns(q*1.7+t*.35)-ns(q*1.7+vec2(3.1,7.7)-t*.3),ns(q*1.9+vec2(9.,2.)+t*.32)-ns(q*1.9+vec2(5.,1.)-t*.28))*(.25+.75*dt);n=normalize(vec3(r.x*.16,1.,r.y*.16));
   vec2 w=q-V.xz/max(V.y,.25)*.9+r*.16,e=abs(fract(w*2.)-.5);float cs=pow(1.-abs(ns(w*2.3+t*.25)-ns(w*2.3-t*.22+4.)),9.);al*=(.9+.18*h1(floor(w*2.)))*(1.-.16*dt*smoothstep(.44,.49,max(e.x,e.y)))+cs*.35*dt;
   float fr=.03+.6*pow(1.-max(dot(V,n),0.),4.);vec3 rf=reflect(-V,n);O.rgb=sky(vec3(rf.x,abs(rf.y)+.04,rf.z))*fr+K*LK*vec3(.45,1.05,1.2)*(.55+.45*ns(q*.5)+2.2*cs);al*=1.-fr;sp=.6;gl=220.;}
@@ -74,7 +74,7 @@ void main(){
  vec3 c=al*L;vec3 H=normalize(V+S);c+=vec3(1.,.72,.42)*sp*pow(max(dot(n,H),0.),gl)*sh*2.2*(1.-.9*LK);
  if(id==5||id==14||id==19||id==21)c+=O.rgb;if(sp>0.&&id!=5&&id!=14&&id!=21&&RM.z==0.)c+=sky(reflect(-V,n))*sp*.14*ao;
  float f=(1.-exp(-pow(d*fogk,1.35)));vec3 fd=normalize(vec3(-V.x,max(-V.y,.0)*.35+.015,-V.z));if(RM.z==0.)c=mix(c,sky(fd)*.92,f);
- O=vec4(tone(c),1.);}`.replace('ro.d_()','ro*mat2(0.,1.,-1.,0.)');
+ c=max(mix(vec3(dot(c,vec3(.3,.59,.11))),c,HQ.y),0.);O=vec4(tone(c),1.);}`.replace('ro.d_()','ro*mat2(0.,1.,-1.,0.)');
 const VQ=`#version 300 es
 out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(u,.9999,1.);}`;
 const FQ=`#version 300 es
@@ -114,8 +114,8 @@ function Renderer(cv){
      What looks biggest is drawn in full first, until the budget for this device is used up. S.load shrinks that budget when drawing gets slow */
   const muster=(eye,near)=>{if(!crowd)return;const up=S.up,pick=[],ks=crowd.kinds;for(const k of ks)k.to.hi.length=k.to.lo.length=0;
     for(const q of crowd.items){const k=ks[q[0]],u=q[6]<0||!up?1:up[q[6]];if(u<=.05||q[7]&&!S.hd)continue;const R=k.r*q[5];if(!eye){if(near&&Math.hypot(q[1]-near[0],q[2]-near[1])>near[2]+R)continue;if(!near&&R<2)continue;k.to.lo.push(q,u);continue}
-      const x=q[1]-eye.e[0],y=1.5-eye.e[1],z=q[2]-eye.e[2],d=Math.hypot(x,y,z),a=x*eye.f[0]+y*eye.f[1]+z*eye.f[2];if(a<-R||d>R*3&&Math.sqrt(Math.max(0,d*d-a*a))>a*eye.wide*1.1+R*1.5+2)continue;const s=R*eye.k/Math.max(d,1);if(s<(S.hd?1.1:2))continue;if(s>(S.hd?26:95))pick.push([s,k,q,u]);else k.to.lo.push(q,u)}
-    let left=(S.hd?small?6e5:1.15e6:small?1.6e5:3e5)*S.load;pick.sort((a,b)=>b[0]-a[0]);for(const[,k,q,u]of pick){const n=k.full.length/10;if(left>n){left-=n;k.to.hi.push(q,u)}else k.to.lo.push(q,u)}
+      const x=q[1]-eye.e[0],y=1.5-eye.e[1],z=q[2]-eye.e[2],d=Math.hypot(x,y,z),a=x*eye.f[0]+y*eye.f[1]+z*eye.f[2];if(a<-R||d>R*3&&Math.sqrt(Math.max(0,d*d-a*a))>a*eye.wide*1.1+R*1.5+2)continue;const s=R*eye.k/Math.max(d,1);if(s<(q[7]?3.4:S.hd?1.1:2))continue;if(s>(S.hd?26:170))pick.push([s,k,q,u]);else k.to.lo.push(q,u)}
+    let left=(S.hd?small?5e5:9e5:small?1.6e5:3e5)*S.load;pick.sort((a,b)=>b[0]-a[0]);for(const[,k,q,u]of pick){const n=k.full.length/10;if(left>n){left-=n;k.to.hi.push(q,u)}else k.to.lo.push(q,u)}
     S.drawn={full:0,light:0,points:0};for(const k of ks)for(const w of['hi','lo']){const l=k.to[w];if(w==='hi'&&l.length&&!k.hi)k.hi=copies(k.full);const o=k[w];if(!o)continue;o.count=l.length/2;if(!o.count)continue;if(o.buf.length<o.count*6)o.buf=new Float32Array(Math.ceil(o.count*1.5)*6);const B=o.buf;for(let i=0,j=0;i<l.length;i+=2){const q=l[i];B[j++]=q[1];B[j++]=q[2];B[j++]=q[3];B[j++]=q[4];B[j++]=q[5];B[j++]=l[i+1]}
       gl.bindBuffer(gl.ARRAY_BUFFER,o.list);gl.bufferData(gl.ARRAY_BUFFER,o.buf.subarray(0,o.count*6),gl.DYNAMIC_DRAW);S.drawn[w==='hi'?'full':'light']+=o.count;S.drawn.points+=o.count*o.n}};
   const everyone=pr=>{if(!crowd)return;gl.uniform1f(pr.u('UP'),1);for(const k of crowd.kinds)for(const o of[k.hi,k.lo])if(o?.count){gl.bindVertexArray(o.vao);gl.drawArraysInstanced(gl.TRIANGLES,0,o.n,o.count)}};
@@ -141,7 +141,7 @@ function Renderer(cv){
     const y=cam.yaw*Math.PI/180,p=cam.pitch*Math.PI/180,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),e=cam.p,r=[cy,0,sy],u=[-sy*sp,cp,cy*sp],b=[-sy*cp,-sp,cy*cp];
     const W=[r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(r,e),-dot(u,e),-dot(b,e),1],nr=e[1]>12?Math.max(2,S.far>1600?e[1]*.09:2):.12,fr=S.far||1600,f=1/Math.tan(fov/2),M=S.M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],W);
     gl.useProgram(A.p);gl.uniformMatrix4fv(A.u('M'),false,M);['LA','LB','LZ'].forEach((n,i)=>gl.uniformMatrix4fv(A.u(n),false,mats[i]));['sa','sb','sz'].forEach((n,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,maps[i].t);gl.uniform1i(A.u(n),i)});
-    gl.uniform3fv(A.u('S'),SUN);gl.uniform3fv(A.u('E'),e);gl.uniform3fv(A.u('RM'),S.room);gl.uniform1f(A.u('t'),t);gl.uniform1f(A.u('G'),S.grow);gl.uniform1f(A.u('fogk'),S.fog);gl.uniform1f(A.u('LK'),S.dusk);gl.uniform1f(A.u('LH'),S.reach);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,pool);gl.uniform1i(A.u('lm'),3);
+    gl.uniform3fv(A.u('S'),SUN);gl.uniform3fv(A.u('E'),e);gl.uniform3fv(A.u('RM'),S.room);gl.uniform1f(A.u('t'),t);gl.uniform1f(A.u('G'),S.grow);gl.uniform1f(A.u('fogk'),S.fog);gl.uniform1f(A.u('LK'),S.dusk);gl.uniform1f(A.u('LH'),S.reach);gl.uniform2f(A.u('HQ'),crowd&&S.hd?1:0,crowd?S.hd?1.04:.84:1);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,pool);gl.uniform1i(A.u('lm'),3);
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);if(crowd){/* only looked at again when the eye has moved */const see=[...e.map(v=>v.toFixed(2)),cam.yaw.toFixed(1),cam.pitch.toFixed(1),w,h,S.hd,S.load.toFixed(2),fov.toFixed(3)].join()+(S.up?Math.random():'');if(see!==S.seen&&(!S.seen||S.up||t-S.when>.066||t<S.when)){S.when=t;muster({e,f:b.map(v=>-v),wide:Math.tan(fov/2)*Math.hypot(1,w/h)*1.05,k:h*f/2});S.seen=see}everyone(A)}everything(A);if(S.tint){gl.bindVertexArray(S.tint.vao);gl.uniform1f(A.u('UP'),1);/* a clear wash over the whole plot, so its garden and shadows still show, then a solid edge */const t=S.tint;gl.enable(gl.BLEND);gl.blendColor(0,0,0,t.wash);gl.blendFuncSeparate(gl.CONSTANT_ALPHA,gl.ONE_MINUS_CONSTANT_ALPHA,gl.ZERO,gl.ONE);gl.drawArrays(gl.TRIANGLES,0,t.edge);gl.disable(gl.BLEND);gl.drawArrays(gl.TRIANGLES,t.edge,t.n-t.edge)}if(S.grass){gl.bindVertexArray(S.grass.vao);gl.drawArrays(gl.TRIANGLES,0,S.grass.n)}
     {gl.useProgram(Q.p);gl.bindVertexArray(empty);const a=w/h;gl.uniform3fv(Q.u('S'),SUN);gl.uniform3fv(Q.u('rx'),r.map(v=>v*a/f));gl.uniform3fv(Q.u('ry'),u.map(v=>v/f));gl.uniform3fv(Q.u('rz'),b.map(v=>-v));gl.uniform1f(Q.u('t'),t);gl.uniform1f(Q.u('LK'),S.dusk);gl.drawArrays(gl.TRIANGLES,0,3)}
     if(S.lines){gl.disable(gl.DEPTH_TEST);gl.useProgram(A.p);gl.bindVertexArray(S.lines.vao);gl.drawArrays(gl.TRIANGLES,0,S.lines.n)}};

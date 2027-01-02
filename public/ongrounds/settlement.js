@@ -1,6 +1,6 @@
 /* settlement.js: everything that stands on a surveyed estate more than once. Each home, tree, car and shared place is built a single time, in full and in a light copy,
    and the renderer then draws it wherever it is needed: in full near the camera, light further away. That is what lets a thousand real homes stay quick.
-   A kind is {hi,lo,r}: two triangle lists and how far it reaches. An item is [kind, x, z, fx, fz, size, group, tier]. Tier 1 is only there in high definition. */
+   A kind is {hi,lo,r}: two triangle lists and how far it reaches. An item is [kind, x, z, fx, fz, size, group, tier]. Tier 0 is the plain version: homes, walls, drives and a few trees. Tier 1 is only there in high definition: gardens, pools, cars, people and the life of the street. */
 const Settlement=(()=>{
   /* the same shape with its small parts left out. Leaves are thinned and grown, so a tree stays a tree */
   function lite(v,least=.25){const o=[];let leaf=0;for(let k=0;k<v.length;k+=30){const mt=Math.floor(v[k+9]);if(mt===6||mt===11){const n=leaf++;if((n>>1)%7)continue;const c=[0,1,2].map(j=>(v[k+j]+v[k+10+j]+v[k+20+j])/3);for(let q=0;q<30;q+=10)for(let j=0;j<10;j++)o.push(j<3?c[j]+(v[k+q+j]-c[j])*2.5:v[k+q+j]);continue}
@@ -35,6 +35,14 @@ const Settlement=(()=>{
     lamp:()=>make('lamp',m=>{m.cyl(0,0,0,.08,5.4,NEW.char,7,8,.05);m.box(0,5.35,.6,.12,.08,1.4,NEW.char,7);m.box(0,5.26,1.05,.28,.09,.6,NEW.lamp,19)},m=>{m.box(0,0,0,.12,5.4,.12,NEW.char,7);m.box(0,5.26,.9,.3,.12,.8,NEW.lamp,19)}),
     bench:()=>make('bench',m=>{m.box(0,.4,0,1.7,.08,.45,NEW.timber,15);m.box(0,.48,-.2,1.7,.45,.06,NEW.timber,15);for(const a of[-1,1])m.box(a*.65,0,0,.08,.4,.4,NEW.char,7)}),
     pool:()=>make('pool',m=>Things.draw(m,'pool')),play:()=>make('play',m=>Things.draw(m,'play')),hut:()=>make('hut',m=>Things.draw(m,'hut'))};
+  /* a clipped hedge, in a few lengths so a whole side needs only one or two */
+  const HEDGE=[4,8,14,20],trim=lin('#3f7a2b');for(const l of HEDGE)KIT['hedge'+l]=()=>make('hedge'+l,m=>{m.box(0,0,0,l,.95,.62,trim,6);for(let i=0;i<l*26;i++)m.leaves((m.r()-.5)*l,.35+m.r()*.62,(m.r()-.5)*.6,.12,1,.11,lin(i%9?'#56942f':'#7db34a'),.9)},m=>m.box(0,0,0,l,1,.68,lin('#4c8a30'),6));
+  /* bougainvillea, which looks over the front wall */
+  ['#d62f8c','#f0642e','#f4f0ea'].forEach((c,i)=>KIT['bloom'+i]=()=>make('bloom'+i,m=>{for(let j=0;j<3;j++)m.soft(-1.35+j*1.35,.25,0,1.3,1.05+j%2*.12,.9,lin('#3a7029'),6,.8,7);for(let j=0;j<170;j++)m.leaves((m.r()-.5)*4,.4+m.r()*1.5,(m.r()-.5)*.9,.14,1,.12,lin(j%5<3?c:'#4f8a30'),.9)},m=>m.soft(0,0,0,3.9,1.6,.9,lin(c).map((v,k)=>v*.6+lin('#4f8a30')[k]*.4),6,.85,5)));
+  /* somebody out walking, so the size of everything else is easy to read */
+  const SHIRTS=['#e23b5a','#2566c8','#ffb52e','#f6ead2','#35a04a'];SHIRTS.forEach((c,i)=>KIT['person'+i]=()=>make('person'+i,m=>{const skin=lin('#5a3825'),s=lin(c),t=lin(i%2?'#27303f':'#8d7a5c');m.cyl(-.1,0,.1,.075,.84,t,13,7,.1);m.cyl(.1,0,-.1,.075,.84,t,13,7,.1);m.soft(0,.78,0,.44,.66,.28,s,13,.6,7);m.cyl(-.27,.8,-.06,.045,.58,skin,13,6,.055);m.cyl(.27,.8,.06,.045,.58,skin,13,6,.055);m.cyl(0,1.4,0,.06,.1,skin,13,6);m.soft(0,1.46,0,.22,.27,.23,skin,13,1,7)},m=>{m.box(0,0,0,.3,.85,.24,lin('#27303f'),0);m.box(0,.85,0,.46,.6,.28,lin(c),0);m.box(0,1.47,0,.2,.24,.2,lin('#5a3825'),0)}));
+  KIT.dash=()=>make('dash',m=>m.flat(0,0,.16,2.6,.036,lin('#f3ead6'),0),null,.01);
+  KIT.shade=()=>make('shade',m=>{m.cyl(0,0,0,.035,2.3,C.white,7,7);m.hip(0,2.1,0,2.5,2.5,.55,lin('#e2543b'));m.cyl(0,.68,0,.5,.05,C.white,15,12);for(const a of[-1,1])m.box(a*.85,.42,0,.5,.07,.5,lin('#f6ead2'),15);for(const a of[-1,1])m.box(a*1.08,.42,0,.06,.5,.5,lin('#f6ead2'),15)});
   const CARS=['#e9ebee','#c62f22','#2a2e35','#2c74b8','#b9bec6','#e0a11e'];CARS.forEach((c,i)=>KIT['car'+i]=()=>make('car'+i,m=>Places.car(m,0,0,lin(c)),null,.3));
   /* a building needs some room to look like itself. On a smaller plot the whole of it is drawn smaller, so it never spills over the edge */
   const ROOM={fire:[18,18],shop:[6,8],green:[1,1]},place=(k,w,d)=>{w=Math.max(4,Math.floor(w));d=Math.max(4,Math.floor(d));const[a,b]=ROOM[k]||[13,15],f=Math.min(1,w/a,d/b);return make(`${k}/${w}x${d}`,m=>{Places.draw(m,k,w/f,d/f);if(f<1){for(let i=0;i<m.v.length;i+=10)for(const j of[0,1,2])m.v[i+j]*=f;for(const s of m.solids){s.c=s.c.map(v=>v*f);s.w*=f;s.d*=f;s.top*=f;s.from*=f}m.lamps.forEach(l=>{l[0]*=f;l[1]*=f;l[2]*=f})}},null,.3)};
@@ -42,5 +50,5 @@ const Settlement=(()=>{
   /* gathers items for one estate. Lamps and solids are passed on to the world, in its own metres */
   function gather(world){const kinds=[],at=new Map(),items=[];return{kinds,items,add(k,x,z,f=[0,1],s=1,group=-1,tier=0,light=true){let i=at.get(k);if(i===undefined){i=kinds.push(k)-1;at.set(k,i)}items.push([i,x,z,f[0],f[1],s,group,tier]);
       if(!tier&&(k.solids.length||k.lamps.length)){const W=(a,b)=>[x+(a*f[1]+b*f[0])*s,z+(-a*f[0]+b*f[1])*s];for(const o of k.solids)world.solids.push({c:W(...o.c),f:[o.f[0]*f[1]+o.f[1]*f[0],-o.f[0]*f[0]+o.f[1]*f[1]],w:o.w*s,d:o.d*s,top:o.top*s,from:o.from*s});if(light)for(const[a,b,r,up]of k.lamps)world.lamps.push([...W(a,b),r*s,up])}}}}
-  return{styles,fits,stand,kind,KIT,CARS,place,gather,lite,MOST:HOMES.length}})();
+  return{styles,fits,stand,kind,KIT,CARS,SHIRTS,HEDGE,place,gather,lite,MOST:HOMES.length}})();
 if(typeof module!=='undefined')module.exports=Settlement;
