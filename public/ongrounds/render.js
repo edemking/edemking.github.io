@@ -120,7 +120,7 @@ function Renderer(cv){
   S.draw=(cam,fov,t,size)=>{const k=Math.min(devicePixelRatio||1,2)*S.scale,[w,h]=size||[cv.clientWidth,cv.clientHeight].map(v=>Math.max(2,Math.round(v*k)));if(!S.scene||cv.clientWidth<2)return;
     if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}gl.viewport(0,0,w,h);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
     const y=cam.yaw*Math.PI/180,p=cam.pitch*Math.PI/180,sy=Math.sin(y),cy=Math.cos(y),sp=Math.sin(p),cp=Math.cos(p),e=cam.p,r=[cy,0,sy],u=[-sy*sp,cp,cy*sp],b=[-sy*cp,-sp,cy*cp];
-    const W=[r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(r,e),-dot(u,e),-dot(b,e),1],nr=e[1]>12?2:.12,fr=1600,f=1/Math.tan(fov/2),M=S.M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],W);
+    const W=[r[0],u[0],b[0],0,r[1],u[1],b[1],0,r[2],u[2],b[2],0,-dot(r,e),-dot(u,e),-dot(b,e),1],nr=e[1]>12?Math.max(2,S.far>1600?e[1]*.09:2):.12,fr=S.far||1600,f=1/Math.tan(fov/2),M=S.M=mul([f*h/w,0,0,0,0,f,0,0,0,0,(fr+nr)/(nr-fr),-1,0,0,2*fr*nr/(nr-fr),0],W);
     gl.useProgram(A.p);gl.uniformMatrix4fv(A.u('M'),false,M);['LA','LB','LZ'].forEach((n,i)=>gl.uniformMatrix4fv(A.u(n),false,mats[i]));['sa','sb','sz'].forEach((n,i)=>{gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,maps[i].t);gl.uniform1i(A.u(n),i)});
     gl.uniform3fv(A.u('S'),SUN);gl.uniform3fv(A.u('E'),e);gl.uniform3fv(A.u('RM'),S.room);gl.uniform1f(A.u('t'),t);gl.uniform1f(A.u('G'),S.grow);gl.uniform1f(A.u('fogk'),S.fog);gl.uniform1f(A.u('LK'),S.dusk);gl.uniform1f(A.u('LH'),S.reach);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,pool);gl.uniform1i(A.u('lm'),3);
     gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);everything(A);if(S.grass){gl.bindVertexArray(S.grass.vao);gl.drawArrays(gl.TRIANGLES,0,S.grass.n)}
