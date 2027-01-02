@@ -43,9 +43,10 @@ const Design=(()=>{
   const paint=(look,slab)=>{const k=full(look),m=new Map(),w=LISTS.wall[look?.wall],t=LISTS.trim[look?.trim];if(w)for(const q of[N.white,N.warm])m.set(q,[w.col,w.mat,16]);if(t)m.set(N.timber,[t.col,t.mat,15]);const s=LISTS[slab][k[slab]];m.set(N.slab,[s.col,s.mat,18]);return m};
   const yard=look=>{const k=full(look),q=k.yard==='paved'?LISTS.paving[k.paving]:LISTS.yard[k.yard];return k.yard==='grass'?[N.lawn,20]:[q.col,q.mat]};
 
+  /* own: parts to draw another way, for a home that is still being built (see stages.js) */
   /* wins: the windows its rooms ask for, floor by floor (see rooms.js). Without them the windows are spaced evenly */
-  function build(m,w,d,floors,look,wins){
-    const{b,glass,rail,solar,lamp,post}=parts(m),L=lay(w,d,floors,look),{e,X0,X1,zb,zf,zm,H,roof}=L,tone=LISTS.tone[L.tone].col,lamps=[],up=floors>1,wood=LISTS.trim[L.trim].mat===15?N.timber:N.char;
+  function build(m,w,d,floors,look,wins,own){
+    const{b,glass,rail,solar,lamp,post}={...parts(m),...own},L=lay(w,d,floors,look),{e,X0,X1,zb,zf,zm,H,roof}=L,tone=LISTS.tone[L.tone].col,lamps=[],up=floors>1,wood=LISTS.trim[L.trim].mat===15?N.timber:N.char;
     /* a run of windows along one wall, with the front door in the middle bay of the run if it has one */
     const row=(side,at,a,z,f,{door,tall}={})=>{const l=z-a,n=Math.max(1,Math.floor(l/2.7)),g=l/n,y=.35+f*3.1,kind=tall?'tall':L.win;
       for(let i=0;i<n;i++){const mid=a+(i+.5)*g;if(door&&i===(n-1>>1)){const r=Math.min(1,g*.46);b(mid-r,mid+r,.35,3.3,at,at+.05,N.timber,15);const q=Math.min(.62,r*.72);b(mid-q,mid+q,.35,2.8,at+.05,at+.11,N.char,16);b(mid+q*.66,mid+q*.66+.05,1,2,at+.11,at+.2,N.grey,7);door.x=mid;continue}if(wins)continue;

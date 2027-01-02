@@ -98,7 +98,7 @@ export const caseStudies: CaseStudy[] = [
     ],
     seoTitle: "OnGrounds · See a Site Plan in 3D Before You Buy",
     summary:
-      "A browser tool that turns a property developer's site plan into a 3D place a buyer can stand in, keeping what exists today apart from what is only planned. Buyers walk around a plot, check what they understood and take a checklist to the site visit. It is a working prototype with a made-up example estate, and it has not been tested with buyers.",
+      "A browser tool that turns a property developer's site plan into a 3D place a buyer can stand in, keeping what exists today apart from what is only planned. Buyers walk around a plot and take a checklist to the site visit. Someone building a home can plan it stage by stage against the money they have. It is a working prototype with a made-up example estate, and it has not been tested with buyers.",
     kind: "Property planning tool",
     stage: "Working prototype",
     year: "2026",

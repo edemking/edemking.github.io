@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
 const at = (f) => new URL(`../../public/ongrounds/${f}`, import.meta.url);
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "share.js"].map((f) => readFileSync(at(f), "utf8")).join("\n") + "\nglobalThis.K={starter,complete,Project,buildPlan,example,facing,hits,roadBoxes,House,spring};", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "stages.js", "project.js", "share.js"].map((f) => readFileSync(at(f), "utf8")).join("\n") + "\nglobalThis.K={starter,complete,Project,buildPlan,example,facing,hits,roadBoxes,House,spring};", c);
 const { starter, complete, Project, buildPlan, example, facing, hits, roadBoxes, House, spring } = c.K;
 
 for (const n of [6, 12, 24]) {

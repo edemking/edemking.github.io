@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console });
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES,HOMES,PlanMesh,homeOn};", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "stages.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,fillRoad,buildPlan,landing,inside,walk,grassOn,plotSeen,SIZES,HOMES,PlanMesh,homeOn};", c);
 const K = c.K;
 const gap = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 let stood = 0, moved = 0, tapped = 0, hidden = 0;

@@ -25,9 +25,9 @@ You see an estate as it is now before anything planned is added. A planned road 
 The app does not try to turn a picture of a plan into an estate automatically. A drawing may not say which roads are built, so the app would have to guess at the one thing it exists to show. Instead, you put the picture underneath, set its scale and draw over it. Someone who only wants to try it can begin with a ready layout of 6, 12 or 24 plots. Selecting a road can line it with plots in one press, and dragging its middle bends it, with the plots following.
 
 </Decision>
-<Decision title="It asks what you understood">
+<Decision title="It helps, it does not test">
 
-A buyer can look around and still leave with the wrong idea. So the app asks them to turn and point at the gate, and then whether they could drive on each of up to three roads today. Each answer is explained straight away: the view turns to show where the gate really is, or says when a road is due. At the end it makes a checklist for the site visit from that plot.
+An earlier version asked people to point to the gate and say which roads were built. It gave them a score and nothing they could use, so I took it out. In its place, one press on any plot opens a checklist for the site visit, made from that plot and that plan: what to measure, which dates to get in writing and what to ask about the price.
 
 </Decision>
 <Decision title="The camera never goes through anything">
@@ -75,6 +75,14 @@ OnGrounds measures the floor space, the boundary wall, the paving and everything
 
 It starts from prices that Ghanaian builders and publications have put online, shown as a range with a link, a date and the day they were checked. Nothing is fetched live, and the app says when a price is getting old. Where there was no price worth trusting, such as for paving or a boundary wall, it says "No price yet" and leaves that out of the total by name. Anyone can type the price a builder gave them instead. Those prices stay in their own project and are left out of a shared link.
 
+## Building in stages
+
+Many people build as the money comes. So the cost of a home can also be seen one stage at a time: foundation, walls, roof, doors and wiring, finishing, then the outside. Each stage is drawn in 3D as it would stand, from a concrete floor with its steel showing to block walls with a hole for every window. One press plays them all in order.
+
+You can type what you have now and what you can add each month. OnGrounds says which stages that pays for and about how long the rest would take. Mark a stage as built and it is taken out of what is left to pay, and the view of today shows the home as it really stands. On an estate, each home can be at its own stage.
+
+What a stage costs is a share of the price of the home. The shares come from published cost tables for four homes in Ghana, and each one is linked. The money you type stays in your own project and is never put in a shared link.
+
 ## More than houses
 
 A home is also its yard, and an estate is also the places people share. Around one home you can add a swimming pool, a summer hut, a play corner, a vegetable garden, a fire pit, an outdoor kitchen, a fountain, a car shade and more. The pool can be straight, oval, curved or L-shaped, in the size you type. On an estate you can add a playground, a community pool, a sports court, a football pitch, a clubhouse or a park.
@@ -98,6 +106,7 @@ It is plain JavaScript, with no framework and no 3D library. The drawing board u
 - An estate can have up to 70 plots.
 - A single plot has to have four square corners.
 - The budget is an early estimate. It leaves out land, permits, designers and connections, and its online prices are only for Ghana.
+- The stages are typical shares, not a builder's plan, and they use today's prices. Prices may rise while someone saves.
 - It checks the home against the space you typed. It doesn't check a pool or an outbuilding, which may have rules of their own.
 - A home is a picture of an idea, not a building plan. You choose its shape, finishes and rooms, but inside walls are always straight, the hall always runs across the home, and you can't bring in an architect's model.
 - A link shows the estate as it was when you made it. If a plot sells or the drawing changes, you need to share a new link.
@@ -108,4 +117,4 @@ It is a visual guide. It does not replace a land survey, and the checklist tells
 
 The example estate is made up, no client uses the tool and no buyer has tested it. I do not know yet whether standing on a plot in 3D helps someone more than a plan and a good conversation.
 
-I would like to give some people the drawing and others the app, then ask both to point to the gate and tell me which roads are built. A visit to a real site would show whether what they learnt was right.
+I would like to sit with a few people who are building now, and see whether the stages match how their builder works and how they pay. I would also like to give some people a drawing and others the app before a site visit, and ask what surprised them when they got there.
