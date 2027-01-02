@@ -11,10 +11,11 @@ const Budget=(()=>{
     if(h?.w){const L=Design.lay(h.w,h.d,h.floors,p.look);return{floor:Design.floor(h.w,h.d,h.floors,p.look),solar:L.solar,ground:Design.area(h.w,h.d,h.floors,p.look)}}
     const H=h?HOMES[p.style??0]:designOf(p,k),s=h?1:Math.min(1,(p.w-3)/11.9,(p.d-7)/12.5),q=H.ready;
     return q?{floor:Design.floor(q.w,q.d,q.floors,q.look)*s*s,solar:!!q.look.with?.includes('solar'),ground:Design.area(q.w,q.d,q.floors,q.look)*s*s}:{floor:H.area*s*s,solar:!!H.panels,ground:12*9.4*s*s}}
-  const drive=p=>{if(p.house){const{y1}=House.drive(p);return Math.max(0,p.d/2-y1)*3.9}return Math.max(0,6.2-1.7*Math.min(1,(p.w-3)/11.9,(p.d-7)/12.5))*3.9};
+  /* the drive inside the wall, the path to the front door and the way in to the garage */
+  const laid=(p,k)=>{const q=p.house?House.ways(p):standIn(p,k);return Math.max(0,p.d/2-q.y1)*3.9+paved(q.path||q.way)+paved(q.car)};
   /* everything still to be built, added up by kind. What is there today costs nothing more */
   function amounts(plan){const n={},add=(k,v)=>{if(v>0)n[k]=(n[k]||0)+v};let homes=0;
-    plan.plots.forEach((p,k)=>{if(p.home!=='planned')return;homes++;const h=home(p,k);add('home',h.floor);if(h.solar)add('solar',1);add('wall',2*(p.w+p.d)-4.2);add('paving',p.look?.yard==='paved'?Math.max(0,p.w*p.d-h.ground):drive(p));for(const q of p.items||[])add(q.type==='pool'?poolOf(q.pool):q.type,1)});
+    plan.plots.forEach((p,k)=>{if(p.home!=='planned')return;homes++;const h=home(p,k);add('home',h.floor);if(h.solar)add('solar',1);add('wall',2*(p.w+p.d)-4.2);add('paving',p.look?.yard==='paved'?Math.max(0,p.w*p.d-h.ground):laid(p,k));for(const q of p.items||[])add(q.type==='pool'?poolOf(q.pool):q.type,1)});
     if(!House.solo(plan)){for(const r of plan.roads)if(!r.built)add('road',len(r));for(const m of plan.marks)if(!Things.plain(m.type)&&!m.built)add(m.type,1)}
     for(const k of['home','wall','paving','road'])if(n[k])n[k]=Math.max(1,Math.round(n[k]));return{n,homes}}
   const LINE={home:{name:'The home',many:'The homes',unit:'m²',per:'per square metre'},solar:{name:'Solar panels',per:'per system'},wall:{name:'Boundary wall and gate',unit:'m',per:'per metre'},paving:{name:'Paving',unit:'m²',per:'per square metre'},road:{name:'Roads',unit:'m',per:'per metre'}};

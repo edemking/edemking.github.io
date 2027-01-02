@@ -72,4 +72,4 @@ try {
   pressed(await run("return twice($$('#see'))"), "See it in 3D on an estate"); await until("named(/Stand on/)");
   assert.deepEqual(await run("return faults"), []);
   console.log("slow files, a missing file, double presses, a failed save and every cursor: all answered");
-} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await closed; rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); }
+} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await closed; try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* the browser was still letting go of its temporary folder, which says nothing about the app */ } }

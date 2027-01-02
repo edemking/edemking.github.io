@@ -89,17 +89,40 @@ function tower(m){const{b,glass,rail,solar,lamp,post,garage,door,N}=parts(m);
   solar(-4.2,-3.4,6.58);glass('l',-5.6,1,3,.38,2.72,2,3.2);glass('r',5.7,-1,1.5,4,1.7,1,2.4);glass('b',-3.8,-3.3,2.2,1.2,1.4,2,2.6);glass('b',-3.8,-.6,2.4,.38,2.5,2,2.8);glass('b',-3.8,-1.6,2.4,4.2,1.4,2,2.8);glass('b',-3.8,4.1,1.8,4.1,1.4,1,2.6)}
 
 /* top: the highest point, for walking and for the camera. lamps: where light falls, [x, z, reach, upstairs?] in the home's own metres */
-/* area: floor space inside the walls on every floor, in square metres, as drawn. panels: solar panels are drawn on it */
+/* door: where the front step ends, in the home's own metres. area: floor space inside the walls on every floor, in square metres, as drawn. panels: solar panels are drawn on it */
 const HOMES=[
-  {name:'Stone wall',build:stoneWall,area:137,panels:true,top:7.6,wall:'white',gate:'stone',panel:'timber',lamps:[[-3.2,4.6,4.6],[.7,4.6,3.6],[3.9,4.2,4],[3.9,4.2,3.4,1],[-1,3.4,3.6,1]]},
-  {name:'Long roof',build:longRoof,area:78,top:4.7,wall:'warm',gate:'char',panel:'stone',lamps:[[-3.6,4.5,4.8],[.6,4.5,4],[3.9,4,3.8]]},
-  {name:'White room',build:whiteRoom,area:129,panels:true,top:6.9,wall:'white',gate:'char',panel:'timber',lamps:[[-3.4,4,4.6],[.6,4,4],[3.8,3.6,3.2],[-2.4,4.6,4.4,1]]},
-  {name:'Stair tower',build:tower,area:133,panels:true,top:7.8,wall:'white',gate:'grey',panel:'timber',lamps:[[-3.4,4.4,4.6],[.2,4.4,3.8],[4.1,3.9,3.8],[-2.2,2.6,4,1]]}];
+  {name:'Stone wall',build:stoneWall,area:137,door:[-.6,5.9],panels:true,top:7.6,wall:'white',gate:'stone',panel:'timber',lamps:[[-3.2,4.6,4.6],[.7,4.6,3.6],[3.9,4.2,4],[3.9,4.2,3.4,1],[-1,3.4,3.6,1]]},
+  {name:'Long roof',build:longRoof,area:78,door:[-.35,5.75],top:4.7,wall:'warm',gate:'char',panel:'stone',lamps:[[-3.6,4.5,4.8],[.6,4.5,4],[3.9,4,3.8]]},
+  {name:'White room',build:whiteRoom,area:129,door:[-.45,5.75],panels:true,top:6.9,wall:'white',gate:'char',panel:'timber',lamps:[[-3.4,4,4.6],[.6,4,4],[3.8,3.6,3.2],[-2.4,4.6,4.4,1]]},
+  {name:'Stair tower',build:tower,area:133,door:[-.7,5.55],panels:true,top:7.8,wall:'white',gate:'grey',panel:'timber',lamps:[[-3.4,4.4,4.6],[.2,4.4,3.8],[4.1,3.9,3.8],[-2.2,2.6,4,1]]}];
 
 /* plants with a shape of their own */
 function agave(m,x,z,r){const g=lin('#7d9a86');for(let i=0;i<22;i++){const a=i*2.4,up=.25+.95*(i/22),c=Math.cos(a),s=Math.sin(a),L=r*(1.1-.35*i/22),w=r*.13,t=[x+c*L*(1.15-up*.7),.06+L*up,z+s*L*(1.15-up*.7)],h=[x+c*L*.45,.12+L*up*.3,z+s*L*.45],k=shade(g,.65+.4*i/22);for(const e of[-1,1])for(const v of[[x,.04,z],[h[0]-s*w*e,h[1]+.03,h[2]+c*w*e],t])m.put(v,[c*.35-s*e*.3,.85,s*.35+c*e*.3],k,6)}}
 function reeds(m,x,z,r){const R=m.r;for(let i=0;i<46;i++){const a=R()*6.28,q=R()*r*.35,o=r*(.5+R()*.8),h=r*(1.3+R()*.8),c=Math.cos(a),s=Math.sin(a),p=[x+c*q,.02,z+s*q],t=[p[0]+c*o,h,p[2]+s*o],k=shade(lin(i%4?'#8a9a4a':'#c2ab6c'),.7+R()*.5);for(const v of[[p[0]-s*.025,p[1],p[2]+c*.025],[p[0]+s*.025,p[1],p[2]-c*.025],t])m.put(v,[c*.3,.9,s*.3],k,6.4)}}
 
+/* the way on foot or by car from a door to the drive, in the plot's own metres: straight out of the door, then square turns, round anything in between.
+   from: where the door's step ends, out: the way it faces, ahead: how far until it is clear of the home, half: half the width.
+   blocks are boxes to go round, goal is the drive as [x0,x1,z0,z1]. Returns its corners, or null when there is no room */
+function walkway(p,{from,out,ahead,half,blocks,goal}){
+  const X=p.w/2-.3-half,Z=p.d/2-.3-half,gap=half+.04,T=Math.max(.3,(p.w+p.d)/200),inGoal=(x,z)=>x>=goal[0]&&x<=goal[1]&&z>=goal[2]&&z<=goal[3];
+  const shut=(x,z)=>Math.abs(x)>X||Math.abs(z)>Z||blocks.some(b=>{const u=x-b.c[0],v=z-b.c[1];return Math.hypot(Math.max(0,Math.abs(u*b.f[1]-v*b.f[0])-b.w/2),Math.max(0,Math.abs(u*b.f[0]+v*b.f[1])-b.d/2))<gap});
+  const s=[from[0]+out[0]*(ahead+gap+.06),from[1]+out[1]*(ahead+gap+.06)];if(inGoal(...s))return[from,s];if(shut(...s))return null;
+  /* the shortest way over a grid, where a turn costs as much as two metres */
+  const DIR=[[0,1],[1,0],[0,-1],[-1,0]],off=(x,z)=>Math.max(goal[0]-x,x-goal[1],0)+Math.max(goal[2]-z,z-goal[3],0),best=new Map(),heap=[],push=n=>{let i=heap.push(n)-1;while(i){const j=i-1>>1;if(heap[j].f<=n.f)break;heap[i]=heap[j];i=j}heap[i]=n};
+  const pop=()=>{const r=heap[0],n=heap.pop();if(heap.length){let i=0;for(;;){let c=2*i+1;if(c>=heap.length)break;if(c+1<heap.length&&heap[c+1].f<heap[c].f)c++;if(heap[c].f>=n.f)break;heap[i]=heap[c];i=c}heap[i]=n}return r},free=new Map(),open=(i,j)=>{const k=i*4096+j;let v=free.get(k);if(v===undefined){const x=s[0]+i*T,z=s[1]+j*T;v=inGoal(x,z)||!shut(x,z);free.set(k,v)}return v};
+  for(let d=0;d<4;d++)push({i:0,j:0,d,g:DIR[d][0]*out[0]+DIR[d][1]*out[1]>.9?0:1,f:off(...s),from:null});
+  while(heap.length){const n=pop(),k=(n.i*4096+n.j)*4+n.d;if(best.has(k))continue;best.set(k,1);const x=s[0]+n.i*T,z=s[1]+n.j*T;
+    if(inGoal(x,z)){const l=[];for(let q=n;q;q=q.from)l.unshift([s[0]+q.i*T,s[1]+q.j*T]);const r=[from,s];for(let i=1;i<l.length;i++){const a=r.at(-2),b=r.at(-1),c=l[i];if(Math.abs((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))<1e-6&&(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])>0)r[r.length-1]=c;else if(Math.hypot(c[0]-b[0],c[1]-b[1])>1e-6)r.push(c)}return r}
+    for(let d=0;d<4;d++){if((d+2)%4===n.d)continue;const i=n.i+DIR[d][0],j=n.j+DIR[d][1];if(best.has((i*4096+j)*4+d)||!open(i,j))continue;const g=n.g+T+(d===n.d?0:2);push({i,j,d,g,f:g+off(s[0]+i*T,s[1]+j*T),from:n})}}
+  return null}
+/* the same way, narrower if that is all there is room for */
+const wayTo=(p,o,halves)=>{for(const half of halves){const l=walkway(p,{...o,half});if(l)return{l,half}}return null};
+const FOOT=[.65,.5,.35,.25],CAR=[1.5,1.3];
+/* laid flat on the ground. Each length runs on to fill the corner */
+function pave(m,p,w,y=.05){w.l.slice(1).forEach((b,i)=>{const a=w.l[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)return;const u=[(b[0]-a[0])/L,(b[1]-a[1])/L],more=i<w.l.length-2?w.half:0,c=[(a[0]+b[0]+u[0]*more)/2,(a[1]+b[1]+u[1]*more)/2],q=m.at(p.c,p.f).W(...c);m.at(q,[p.f[1]*u[0]+p.f[0]*u[1],-p.f[0]*u[0]+p.f[1]*u[1]]);m.box(0,0,0,w.half*2,y,L+more,NEW.slab,18)});m.at(p.c,p.f)}
+const paved=w=>w?w.l.slice(1).reduce((a,b,i)=>a+Math.hypot(b[0]-w.l[i][0],b[1]-w.l[i][1]),0)*w.half*2:0;
+/* whether a path runs over a box on the ground */
+const crosses=(w,b)=>!!w&&w.l.slice(1).some((e,i)=>{const a=w.l[i],L=Math.hypot(e[0]-a[0],e[1]-a[1]);return L>.01&&hits({c:[(a[0]+e[0])/2,(a[1]+e[1])/2],f:[(e[0]-a[0])/L,(e[1]-a[1])/L],w:w.half*2,d:L+w.half},b)});
 /* the wall, the gateway and the lawn of a plot. The same for a home in an estate and a home on its own */
 function yard(m,p,H){
   m.at(p.c,p.f);const W=p.w,D=p.d,N=NEW,coat=N[H.wall],post=[N[H.gate],H.gate==='stone'?17:16],panel=[N[H.panel],H.panel==='stone'?17:15],w=W/2-.16,d=D/2-.16,h=1.7,L=-W/2+.2,E=W/2-.2,g=W*.22,a=g-2.1,e=g+2.1,cap=(x,z,A,B)=>{m.box(x,0,z,A,h,B,coat,16);m.box(x,h,z,A+.06,.05,B+.06,N.char,16);m.solid(x,z,A,B,h+.1)};
@@ -109,15 +132,19 @@ function yard(m,p,H){
   return{w,d,L,E,g,a,e}}
 /* the design a plot's home follows: the one chosen for it, or the next in turn. Only the first few take turns, so an estate drawn earlier keeps its homes */
 const PICKS=4,designOf=(p,k)=>HOMES[p.style??k%PICKS];
+/* where a stand-in home sits on an estate plot, and its path from the front door */
+function standIn(p,k){const H=designOf(p,k),s=Math.min(1,(p.w-3)/11.9,(p.d-7)/12.5),bz=p.d/2-6.2-3.8*s,y1=p.d/2-5.9,g=p.w*.22,q=H.ready,z=q?5.3-q.d/2:0,[dx,dz]=q?Design.door(q.w,q.d,q.floors,q.look):H.door;
+  const boxes=q?Design.ground(q.w,q.d,q.floors,q.look).map(([a,b,c,d])=>[a,b,c+z,d+z]):[[-6,6,-4.5,5.5]],front=Math.max(...boxes.map(b=>b[3]));
+  const way=wayTo(p,{from:[dx*s,bz+(dz+z)*s],out:[0,1],ahead:Math.max(0,front-dz-z)*s,goal:[g-1.75,g+1.75,y1,p.d/2],blocks:boxes.map(([a,b,c,d])=>({c:[(a+b)/2*s,bz+(c+d)/2*s],f:[0,1],w:(b-a)*s,d:(d-c)*s}))},FOOT);return{H,s,bz,y1,g,way}}
 /* a home on its plot, inside its own wall. k is the plot's place in the estate, so neighbours are never the same version.
    m.many is set on a big estate, where lighter planting keeps phones quick */
 function homeOn(m,p,k){
-  const H=designOf(p,k),W=p.w,D=p.d,s=Math.min(1,(W-3)/11.9,(D-7)/12.5),bz=D/2-6.2-3.8*s,N=NEW,C0=p.c,F0=p.f;
+  const{H,s,bz,y1,way}=standIn(p,k),W=p.w,D=p.d,N=NEW,C0=p.c,F0=p.f;
   m.at(C0,F0);const at=m.W(0,bz);m.at(at,F0,s);H.build(m);m.box(-4.2,0,-5.4,1.4,.5,1.4,N.char,16);m.cyl(-4.2,.5,-5.4,.62,1.35,C.tank,7,16);m.cyl(-4.2,1.85,-5.4,.6,.18,C.tank,7,16,.22);
   m.solid(0,.9,12,11.6,H.top);m.solid(-4.2,-5.4,1.6,1.6,4);for(const[x,z,r,up]of H.lamps)m.lamp(x,z,r,up);
   const{w,d,L,E,g,a,e}=yard(m,p,H);
-  const go=p.reach||2.7,y1=D/2-5.9;m.box(g,0,(y1+D/2+go)/2,3.9,.06,D/2+go-y1,N.slab,18);
-  for(let i=0;i<5;i++)m.box(-.6+i*.62,0,D/2-5.5+Math.min(i,2)*.25,.5,.05,1.1,N.slab,18);
+  const go=p.reach||2.7;m.box(g,0,(y1+D/2+go)/2,3.9,.06,D/2+go-y1,N.slab,18);
+  if(way)pave(m,p,way);
   /* planting: a bed along the front wall, a clipped hedge down one side, and a tree or a palm at the back */
   m.box((L+a)/2-.2,0,d-.75,a-L-.7,.07,1.05,N.soil,0);m.solid((L+a)/2-.2,d-.75,a-L-.7,1.05,1.2);
   for(let i=0,n=Math.floor((a-L-1)/1.15);i<n;i++)((i+k)%2?reeds:agave)(m,L+.9+i*1.15,d-.75,(i+k)%2?.62:.72);
