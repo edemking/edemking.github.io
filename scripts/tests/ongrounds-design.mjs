@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
 const at = (f) => new URL(`../../public/ongrounds/${f}`, import.meta.url);
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "project.js", "share.js"].map((f) => readFileSync(at(f), "utf8")).join("\n") + "\nglobalThis.K={Design,House,Project,Share,PlanMesh,buildPlan,landing,Things,HOMES,designOf,inside,example};", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "share.js"].map((f) => readFileSync(at(f), "utf8")).join("\n") + "\nglobalThis.K={Design,House,Project,Share,PlanMesh,buildPlan,landing,Things,HOMES,designOf,inside,example};", c);
 const { Design, House, Project, Share, PlanMesh, buildPlan, landing, Things, HOMES, designOf, inside, example } = c.K;
 const plain = (v) => JSON.parse(JSON.stringify(v)), keys = (k) => Object.keys(Design.LISTS[k]);
 const leafy = (m) => Math.floor(m) === 6;

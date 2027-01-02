@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console });
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "project.js", "place.js", "sheet.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,Project,Sheet,HOMES,designOf};", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "place.js", "sheet.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={example,Project,Sheet,HOMES,designOf};", c);
 const { example, Project, Sheet, HOMES, designOf } = c.K;
 const now = new Date(2027, 0, 1), p = Project.read(example());
 const say = (o, at = now) => Sheet.words(p, o, at);

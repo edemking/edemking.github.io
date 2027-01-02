@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console });
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "project.js", "prices.js", "budget.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={Design,House,HOMES,Things,Budget,PlanMesh,NEW,standIn,crosses,paved,example,buildPlan}", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "prices.js", "budget.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={Design,House,HOMES,Things,Budget,PlanMesh,NEW,standIn,crosses,paved,example,buildPlan}", c);
 const { Design, House, HOMES, Things, Budget, standIn, crosses, example, buildPlan } = c.K;
 const near = (a, b, d = 0.01) => Math.hypot(a[0] - b[0], a[1] - b[1]) < d;
 const joined = (w, g, y1, D, why) => { const e = w.l.at(-1); assert.ok(Math.abs(e[0] - g) <= 1.96 && e[1] >= y1 - 0.01 && e[1] <= D / 2, `ends on the drive: ${why} ${e}`); };

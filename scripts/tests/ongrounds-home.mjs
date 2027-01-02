@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" } });
-vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "project.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={House,Project,Share,PlanMesh,buildPlan,landing,HOMES};", c);
+vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "share.js"].map((f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8")).join("\n") + "\nglobalThis.K={House,Project,Share,PlanMesh,buildPlan,landing,HOMES};", c);
 const { House, Project, Share, PlanMesh, buildPlan, landing, HOMES } = c.K;
 const plain = (v) => JSON.parse(JSON.stringify(v)), close = (a, b, e = 0.011) => Math.abs(a - b) <= e;
 

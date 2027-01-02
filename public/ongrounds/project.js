@@ -9,6 +9,7 @@
    offer is the plot a visit starts at. Whether a plot is for sale is its own sale: open, held or sold. No sale means nobody has said.
    A plan for one home is one road and one plot with a house on it (see house.js), the unit its owner thinks in, and
    gaps:{front,side,back}, the space they were told to leave, in metres.
+   rooms is what is inside a home made from choices (see rooms.js).
    look is how that home and its ground are finished (see design.js). items are what is around it, and marks are an estate's shared places (see things.js).
    An estate's plots can have a designed home too. estate:true then says it is an estate, even with a single plot on it.
    prices:{grade,own} is what its budget uses (see budget.js). It stays with its owner: links leave it out.
@@ -28,6 +29,9 @@ const Project=(()=>{
   const isPrice=n=>Number.isInteger(n)&&n>0&&n<=DEAREST;
   /* only choices that are in the lists. One that is left out is the first in its list */
   const looks=l=>{need(l&&typeof l==='object'&&!Array.isArray(l));const q={};for(const k of Design.KEYS)if(l[k]!==undefined){need(typeof l[k]==='string'&&Object.hasOwn(Design.LISTS[k],l[k]));q[k]=l[k]}if(l.with!==undefined){const w=list(l.with,Design.EXTRAS.length);need(w.every(k=>Design.EXTRAS.includes(k)));const s=Design.EXTRAS.filter(k=>w.includes(k));if(s.length)q.with=s}return q};
+  /* only kinds of room that are in the list, in places that exist */
+  const rooms=r=>{need(r&&typeof r==='object'&&!Array.isArray(r));const q={};if(r.split!==undefined){need(num(r.split)>=.3&&r.split<=.7);q.split=r.split}if(r.stairs!==undefined){need(r.stairs==='right');q.stairs='right'}const l=list(r.floors,2);need(l.length);
+    q.floors=l.map(f=>{need(f&&typeof f==='object');const o={};for(const s of Rooms.SEGS)if(f[s]!==undefined){const l=list(f[s],Rooms.MOST);need(l.length);o[s]=l.map(t=>{need(t&&typeof t.type==='string'&&(Rooms.PICK.includes(t.type)||t.type==='garage')&&num(t.size)>=.5&&t.size<=40);return{type:t.type,size:t.size,...(t.open===true?{open:true}:{}),...(t.suite===true?{suite:true}:{})}})}need(o.back);return o});return q};
   const single=l=>need(new Set(l.map(x=>x.id)).size===l.length);
   /* each step takes a project from one version to the next */
   const STEPS={1:p=>({...p,v:2,name:['My estate','Example estate','Shared estate'].includes(p.name)?'':p.name,phases:[],
@@ -49,6 +53,7 @@ const Project=(()=>{
       if(q.home!=='none'&&o.style!==undefined&&o.style!==null){need(Number.isInteger(o.style)&&!!HOMES[o.style]);q.style=o.style}
       if(q.home!=='none'&&o.house){const h=o.house;need(typeof h==='object'&&Math.abs(num(h.x))<=q.w/2&&Math.abs(num(h.z))<=q.d/2&&Number.isInteger(h.turn)&&h.turn>=0&&h.turn<360&&h.turn%15===0);q.house={x:h.x,z:h.z,turn:h.turn};if(h.w!==undefined){need([h.w,h.d].every(v=>num(v)>=3&&v<=40)&&(h.floors===1||h.floors===2));Object.assign(q.house,{w:h.w,d:h.d,floors:h.floors})}
         if(o.look!==undefined){const l=looks(o.look);if(Object.keys(l).length)q.look=l}
+        if(o.rooms!==undefined&&h.w!==undefined)q.rooms=rooms(o.rooms);
         if(o.items!==undefined){const l=list(o.items,MOST.items).map(t=>{need(t&&Things.PLOT.includes(t.type)&&Math.abs(num(t.x))<=q.w/2&&Math.abs(num(t.z))<=q.d/2&&isTurn(t.turn)&&t.turn%15===0);need(t.pool===undefined||t.type==='pool'&&Things.isPool(t.pool));return{type:t.type,x:t.x,z:t.z,turn:t.turn,...(t.pool?{pool:{shape:t.pool.shape,w:t.pool.w,d:t.pool.d}}:{})}});if(l.length)q.items=l}}return q.home==='planned'?{...q,...phase(o)}:q});single(plots);
     const marks=list(p.marks,MOST.marks).map(m=>{need(m&&Things.ESTATE.includes(m.type));const q={type:m.type,c:pair(m.c)};if(Things.plain(q.type))return q;need(isTurn(m.turn)&&typeof m.built==='boolean');Object.assign(q,{turn:m.turn,built:m.built});return q.built?q:{...q,...phase(m)}});
     const road=p.gate&&roads.find(r=>r.id===p.gate.road);
