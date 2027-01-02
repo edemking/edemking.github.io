@@ -55,9 +55,10 @@ async function walk([w, h]) {
   const { run, until, go, close } = await open(w, h), look = async (what) => { await wait(260); pages++; for (const b of await run("return audit()")) wrong.push(`${w}×${h}, ${what}: ${b}`); };
   await go(); await look("the start"); await run("named(/Place one home|Continue your home/).click()"); await until("$$('#hnext')"); await look("plot");
   await run("$$('[data-step=home]').click()"); await look("home"); await run("$$('[data-step=rooms]').click()"); await look("rooms, not started"); await run("$$('#rown').click()"); await until("$$('[data-rm]')"); await look("rooms"); await run("$$('[data-rm]').click()"); await look("one room"); await run("$$('[data-hv=\"3d\"]').click();await W(300)"); await look("rooms in 3D");
+  await run("$$('[data-step=cost]').click();$$('[data-cv=stages]').click()"); await look("the stages"); await run("$$('[data-st=\"2\"]').click();await W(200);$$('#stages .on').scrollIntoView({block:'center'})"); await look("one stage"); await run("$$('[data-cv=all]').click()");
   for (const s of ["outside", "cost", "save"]) { await run(`$$('[data-step=${s}]').click()`); await look(s); }
   await run("$$('#hsee').click()"); await until("named(/Save a picture/)"); await look("the home in 3D"); await run("named(/Back to start/).click()"); await until("named(/Draw your own estate/)"); await run("await W(300);named(/Draw your own estate/).click()"); await until("$$('.starts button')"); await look("an empty drawing"); await run("$$('.starts button').click()"); await look("the drawing board");
-  await run("$$('#see').click()"); await until("named(/^Stand on/)"); await look("the estate"); await run("named(/Plot sheet/).click()"); await until("named(/Print or save/)"); await look("a plot sheet");
+  await run("$$('#see').click()"); await until("named(/^Stand on/)"); await look("the estate"); await run("$$('#down').click()"); await until("named(/What to check here/)"); await look("a plot"); await run("named(/What to check here/).click()"); await until("named(/Copy the checklist/)"); await look("the checklist"); await run("named(/Back to the plot/).click()"); await until("named(/Back to the air/)"); await run("named(/Back to the air/).click()"); await until("named(/^Stand on/)"); await run("named(/Plot sheet/).click()"); await until("named(/Print or save/)"); await look("a plot sheet");
   const f = await run("return faults"); if (f.length) wrong.push(`${w}×${h}: ${f}`); close();
 }
 /* planning rooms: a press, a drag, a swap, undo, and it is all there tomorrow */
@@ -74,6 +75,18 @@ async function plan() {
   // a new shape sets them out again and says so, and everything is still there after closing the page
   await run("$$('[data-step=home]').click();$$('[data-fl=\"1\"]').click()"); await wait(120); assert.equal((await rooms()).floors.length, 1); await run("$$('[data-step=rooms]').click()"); const kept = await rooms(); await go(); await run("named(/Place one home|Continue your home/).click()"); await until("$$('#hnext')"); assert.deepEqual(await rooms(), kept); assert.deepEqual(await run("return faults"), []); close();
 }
+/* building in stages: money typed, a stage marked as built, the whole thing played and stopped, and undone */
+async function stages() {
+  const { run, until, go, close } = await open(1100, 760), saved = () => run("return JSON.parse(localStorage.getItem('ongrounds.home.v1'))"), type = (id, v) => run(`const b=$$('#${id}');b.value='${v}';b.dispatchEvent(new Event('change'));await W(60)`), answer = () => run("return $$('#answer').innerText");
+  await go(); await run("named(/Place one home/).click()"); await until("$$('#hnext')"); await run("$$('[data-step=cost]').click();$$('[data-cv=stages]').click()"); assert.ok(await run("return !!$$('#sown')&&!$$('#splay')"), "a home with a fixed shape says so"); await run("$$('#sown').click()"); await until("$$('#splay')");
+  assert.match(await answer(), /Type what you have/); await type("phave", "lots"); assert.match(await run("return $$('#pbad').innerText"), /whole number/); assert.equal((await saved()).purse, undefined); await type("phave", "300 000"); await type("pmonth", "9,000"); assert.deepEqual((await saved()).purse, { have: 300000, month: 9000 }); assert.match(await answer(), /GH₵300,000 .*pay.* for the foundation.*GH₵9,000 a month/s); assert.ok(await run("return $$('#pbad').hidden"));
+  await run("$$('[data-st=\"2\"]').click();await W(100);$$('[data-done=\"2\"]').click();await W(100)"); assert.equal((await saved()).plots[0].done, 2); assert.equal(await run("return document.querySelectorAll('.stage.done').length"), 2); assert.match(await run("return $$('#hnote').innerText"), /Already built/); await run("$$('[data-done=\"2\"]').click();await W(60)"); assert.equal((await saved()).plots[0].done, 1, "pressed again, it is not built after all"); await run("$$('#hundo').click();await W(100)"); assert.equal((await saved()).plots[0].done, 2);
+  // it plays from the first stage, and a second press stops it
+  await run("$$('#splay').click()"); await until("$$('.stage.on [data-st]').dataset.st==='3'"); assert.equal(await run("return $$('#splay').textContent"), "Stop"); await run("$$('#splay').click()"); await until("/Watch/.test($$('#splay').textContent)"); const at = await run("return $$('.stage.on [data-st]').dataset.st"); await wait(1400); assert.equal(await run("return $$('.stage.on [data-st]').dataset.st"), at, "stopped means stopped");
+  await run("$$('#splay').click();$$('[data-step=save]').click()"); await wait(1200); assert.ok(await run("return !!$$('#hsave')"), "leaving the step leaves it");
+  // what stands is there today, and the money is not in the link
+  await run("$$('#hsee').click()"); await until("named(/Share this home/)"); assert.match(await run("return $$('#say').innerText"), /So far, the walls are up/); await run("named(/Share this home/).click()"); await until("$$('#link')?.value"); const back = await run("const u=$$('#link').value;const p=await Share.read(u.slice(u.indexOf('#')));return{done:p.plots[0].done,purse:p.purse||null}"); assert.deepEqual(back, { done: 2, purse: null }); assert.deepEqual(await run("return faults"), []); close();
+}
 /* rooms on one plot of an estate: kept with that plot only, and still there when someone else opens the link */
 async function estate() {
   const { run, until, go, mouse, close } = await open(1280, 800), plots = () => run("return JSON.parse(localStorage.getItem('ongrounds.plan.v1')).plots");
@@ -87,6 +100,6 @@ async function estate() {
 }
 const SIZES = [[320, 568], [360, 640], [390, 844], [430, 932], [600, 900], [768, 1024], [568, 320], [667, 375], [844, 390], [1024, 768], [1280, 720], [1920, 1080]];
 try {
-  const todo = [plan, estate, ...SIZES.map((s) => () => walk(s))]; await Promise.all(Array.from({ length: 4 }, async () => { while (todo.length) await todo.shift()(); }));
-  assert.deepEqual(wrong, []); console.log(`${pages} pages on ${SIZES.length} sizes of screen: nothing cut off, covered or too small. Rooms planned, undone, swapped, saved, kept, and shared from an estate`);
-} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await closed; try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 }); } catch { /* the browser was still letting go of its temporary folder */ } }
+  const todo = [plan, stages, estate, ...SIZES.map((s) => () => walk(s))]; await Promise.all(Array.from({ length: 4 }, async () => { while (todo.length) await todo.shift()(); }));
+  assert.deepEqual(wrong, []); console.log(`${pages} pages on ${SIZES.length} sizes of screen: nothing cut off, covered or too small. Rooms planned, undone, swapped, saved, kept, and shared from an estate. Stages paid for, built, played and undone`);
+} finally { clearTimeout(late); server.close(); server.closeAllConnections?.(); browser.kill(); await Promise.race([closed, wait(3000)]); browser.kill("SIGKILL"); await closed; try { rmSync(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 200 }); } catch { /* the browser was still letting go of its temporary folder */ } }

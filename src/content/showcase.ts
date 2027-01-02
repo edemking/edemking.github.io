@@ -298,11 +298,11 @@ export const showcases: ProductShowcase[] = [
         caption: "Drawing: choose a home, a status and a price for each plot.",
       },
       {
-        src: "/img/work/ongrounds/gate-question.webp",
-        alt: "Standing on plot 14 with a yellow line down the middle of the view and the question Which side is the gate?",
+        src: "/img/work/ongrounds/stages.webp",
+        alt: "A two-storey home with its block walls up and no roof yet, on bare earth. Beside it, the stages of building are listed, each with a cost range",
         width: 1600,
         height: 1000,
-        caption: "Checking: turn until the line points to the gate.",
+        caption: "In stages: what stands after the walls, and what each stage might cost.",
       },
       {
         src: "/img/work/ongrounds/plot-evening.webp",
@@ -348,7 +348,7 @@ export const showcases: ProductShowcase[] = [
       },
       {
         src: "/img/work/ongrounds/checklist.webp",
-        alt: "A results panel with the buyer's answers and a list of things to check at the site visit",
+        alt: "A panel over the plot with a list of things to check at the site visit",
         width: 1600,
         height: 1000,
         caption: "Site visit: a checklist made from this plot and this plan.",

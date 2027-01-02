@@ -99,7 +99,7 @@ function buildPlan(src,view,open=false){                   // view: 'today' or '
   /* where each planned part sits in the list of triangles, and where it stands, so it can rise on its own */
   m.rise=[];const part=(c,f)=>{const a=m.v.length;f();m.rise.push([a/10,m.v.length/10,c])};
   m.many=plan.plots.filter(p=>shown(p,view)).length>30;
-  plan.plots.forEach((p,k)=>{const on=p.home==='built'||p.home==='planned'&&view==='planned';if(on){const f=()=>p.house?House.build(m,p):homeOn(m,p,k);p.home==='planned'?part(p.c,f):f();return}
+  plan.plots.forEach((p,k)=>{const on=p.home==='built'||p.home==='planned'&&view==='planned';if(on){const f=()=>p.house?House.build(m,p):homeOn(m,p,k);p.home==='planned'?part(p.c,f):f();return}if(started(p))return House.build(m,p,p.done);
     m.at(p.c,p.f);const off=p.id===plan.offer;if(off)m.flat(0,0,p.w-.2,p.d-.2,.03,C.sand,3);else{const line=lin('#c9b48a'),e=.34;for(const a of[-1,1]){m.flat(a*(p.w/2-e/2),0,e,p.d,.035,line,0);m.flat(0,a*(p.d/2-e/2),p.w,e,.035,line,0)}}
     for(const a of[-1,1])for(const b of[-1,1]){const x=a*(p.w/2-.12),z=b*(p.d/2-.12),h=off?.85:.5;m.box(x,0,z,.2,h,.2,C.white);m.box(x,h,z,.21,.24,.21,off?C.red:C.conc);m.solid(x,z,.3,.3,1.1)}
     if(p.house){const e=House.edges(p);e.forEach((c,i)=>{const n=e[(i+1)%4],l=Math.hypot(n[0]-c[0],n[1]-c[1]),a=m.W(...c),b=m.W(...n);m.at([(a[0]+b[0])/2,(a[1]+b[1])/2],[-(b[1]-a[1])/l,(b[0]-a[0])/l]);m.flat(0,0,l+.3,.3,.05,[.9,.9,.88],0);m.at(p.c,p.f)})}
@@ -116,8 +116,10 @@ function buildPlan(src,view,open=false){                   // view: 'today' or '
   const over=m.solids.filter(s=>Math.hypot(...s.c)<half+30),top=Math.max(12,...over.map(s=>s.top));
   return{mesh:m,rise:m.rise,plan,half,span,offer:O,solids:m.solids,lamps:m.lamps,cruise:top+7}}
 /* long grass around whichever plot someone is standing on. Kept apart from the estate, so choosing a plot doesn't rebuild everything */
+/* a planned home with some of its stages already standing */
+const started=o=>o.home==='planned'&&!!o.done&&!!o.house?.w;
 const shown=(o,view)=>o.home==='built'||o.home==='planned'&&view==='planned';
-function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.filter(r=>r.built||view==='planned').flatMap(roadBoxes);if(shown(O,view))return m;m.at(O.c,O.f);
+function grassOn(plan,O,view){const m=new PlanMesh(),R=rng(33),boxes=plan.roads.filter(r=>r.built||view==='planned').flatMap(roadBoxes);if(shown(O,view)||started(O))return m;m.at(O.c,O.f);
   for(let i=0;i<620;i++){const e=i%5<3,x=(R()-.5)*(O.w+(e?0:7)),z=e?(R()-.5)*O.d:(R()<.5?-1:1)*(O.d/2+R()*2.4),wq=m.W(x,z);if(boxes.some(b=>inside({...b,w:b.w+.8,d:b.d+.8},wq))||plan.plots.some(p=>p!==O&&shown(p,view)&&inside(p,wq)))continue;
     for(let j=0,n=4+R()*7|0;j<n;j++){const h=.13+R()*.3,a=R()*6.28,w=.022+R()*.02,c=Math.cos(a)*w,s=Math.sin(a)*w,X=x+(R()-.5)*.28,Z=z+(R()-.5)*.28,g=shade(lin(R()<.35?'#a39a4a':'#6f8c38'),.7+R()*.6);m.put([X-c,0,Z-s],[0,1,0],shade(g,.5),11);m.put([X+c,0,Z+s],[0,1,0],shade(g,.5),11);m.put([X+(R()-.5)*h*.8,h,Z+(R()-.5)*h*.8],[0,1,0],g,11.8)}}
   return m}
