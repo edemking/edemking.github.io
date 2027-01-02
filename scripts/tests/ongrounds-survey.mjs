@@ -7,10 +7,10 @@ import vm from "node:vm";
 
 const from = (f) => new URL(`../../public/ongrounds/${f}`, import.meta.url), page = readFileSync(from("index.html"), "utf8");
 const files = [...page.matchAll(/src="\/ongrounds\/(\w+)\.js"/g)].map((m) => m[1]).filter((n) => !["app", "render", "edit", "blocks", "place"].includes(n));
-for (const f of ["pdf", "survey", "site"]) assert.ok(files.includes(f), `${f}.js is on the page`);
+for (const f of ["pdf", "survey", "places", "settlement", "site"]) assert.ok(files.includes(f), `${f}.js is on the page`);
 const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, Response, CompressionStream, DecompressionStream, Uint8Array, Path2D: class {}, btoa, atob, location: { origin: "", pathname: "" }, matchMedia: () => ({ matches: false }), document: {} });
-vm.runInContext(files.map((f) => readFileSync(from(`${f}.js`), "utf8")).join("\n;") + "\nglobalThis.K={Pdf,Survey,Site}", c);
-const { Pdf, Survey, Site } = c.K, plain = (v) => JSON.parse(JSON.stringify(v));
+vm.runInContext(files.map((f) => readFileSync(from(`${f}.js`), "utf8")).join("\n;") + "\nglobalThis.K={Pdf,Survey,Site,Places,Settlement}", c);
+const { Pdf, Survey, Site, Places, Settlement } = c.K, plain = (v) => JSON.parse(JSON.stringify(v));
 
 // the plan is read: every plot, its number and its size
 const pdf = new Uint8Array(readFileSync(from("sample-plan.pdf"))), found = Survey.find(await Pdf.read(pdf)), site = Site.read(JSON.stringify(found)), plot = (n) => site.plots.find((p) => p.n === String(n));
@@ -46,10 +46,30 @@ for (const w of ["notpdf", "picture", "empty", "plots", "locked", "big", "old"])
 // in 3D: the same plots, a home on those with room, a road in front, and nothing that can't be drawn
 const plan = Site.plan(site), today = Site.build(plan, "today"), planned = Site.build(plan, "planned");
 assert.equal(plan.plots.length, 84); for (const w of [today, planned]) { assert.ok(w.mesh.v.length > 1000); assert.ok(!w.mesh.v.some((v) => !Number.isFinite(v))); }
-assert.ok(planned.mesh.v.length > today.mesh.v.length); assert.ok(planned.rise.length > 1, "the homes rise in turn"); assert.equal(plan.plots.filter((p) => !p.front?.road).length, 0);
+assert.ok(planned.crowd.items.length > today.crowd.items.length * 3); assert.ok(planned.rise.length > 1, "the homes rise in turn"); assert.equal(plan.plots.filter((p) => !p.front?.road).length, 0);
 for (const p of plan.plots) { const m = Survey.centre(p.p), [fx, fz] = p.f; assert.ok(Math.abs(Math.hypot(fx, fz) - 1) < 0.01); const d = Math.sqrt(p.a) * 2; assert.ok(!Survey.holds(p.p, m[0] + fx * d, m[1] + fz * d), "it faces out of the plot"); }
-const near = Site.build(plan, "planned", plan.plots[10].id); assert.ok(near.mesh.v.length > planned.mesh.v.length, "the homes around you are drawn in full"); assert.ok(near.mesh.v.length / 10 < 1.5e6);
+// everything that stands on it is drawn from a short list of shapes, each in full and in a light copy, so a large estate stays quick
+const { kinds, items } = planned.crowd; assert.ok(kinds.length < 200); for (const k of kinds) { assert.ok(k.lo.length > 0 && k.hi.length > 0, k.key); assert.ok(k.lo.length <= k.hi.length * 1.2, `${k.key} is lighter far away`); for (const l of [k.hi, k.lo]) assert.ok(l.length % 30 === 0 && l.every(Number.isFinite), k.key); }
+assert.ok(items.every((q) => kinds[q[0]] && q.every(Number.isFinite))); assert.ok(items.reduce((n, q) => n + kinds[q[0]].lo.length / 10, 0) < 4e5); assert.equal(Site.build(plan, "today").crowd.items.filter((q) => /^[HMT]\d/.test(kinds[q[0]]?.key) && q[6] >= 0).length, 0, "no home stands there today");
+// each home is inside its own plot, with its gateway on the road side, and neighbours are not all the same
+const homes = plan.plots.filter((p) => p.stand); assert.ok(homes.length >= 82); assert.ok(new Set(homes.map((p) => p.stand.i)).size >= 8);
+for (const p of homes) { const { s, x, z } = p.stand, v = [p.f[1], -p.f[0]], at = (a, b) => [p.c[0] + v[0] * a + p.f[0] * b, p.c[1] + v[1] * a + p.f[1] * b]; for (const a of [-s.w / 2, s.w / 2]) for (const b of [s.zb, s.zf]) assert.ok(Survey.holds(p.p, ...at(x + a, z + b)), `the home on ${p.n} stays on its plot`); assert.ok(p.gate); const b = Site.before(p); assert.ok(!Survey.holds(p.p, ...b), `you stand outside ${p.n}`); }
+
+// a name on the plan becomes a place with its own sign, colour and building
+for (const [name, kind] of Object.entries({ School: "school", "Fire Station": "fire", "Police Station": "police", Market: "market", Clinic: "clinic", Pharmacy: "pharmacy", "Day Care": "care", "Play Grounds": "play", "Mini Mall": "mall", "Mixed Use": "mall", "Ware House": "ware", "Gym Arena": "gym", "Events Centre": "hall", "Utility Area": "utility", "Reserved Area": "green", Park: "park", Church: "worship", Shop: "shop", "Car park": "parking", "": "green" })) assert.equal(Places.of(name), kind, name);
+for (const [k, q] of Object.entries(Places.KINDS)) { assert.ok(q.name && q.icon && /^#/.test(q.ink)); assert.equal(Places.of(q.name), k, `${q.name} is read back as itself`); for (const [w, d] of [[5, 5], [14, 20], [60, 45]]) { const s = Settlement.place(k, w, d); assert.ok(s.hi.every(Number.isFinite)); for (let i = 0; i < s.hi.length; i += 10) assert.ok(Math.abs(s.hi[i]) < w / 2 + 4 && Math.abs(s.hi[i + 2]) < d / 2 + 4, `${k} keeps to ${w} × ${d}`); } }
+
+// sales: what somebody types finds the right plots, the totals are right, and anything odd in a file is dropped
+const sell = Site.read(JSON.stringify(found)), set = (t, o) => { const r = Site.range(sell, t); for (const q of sell.plots) if (r.ids.has(q.id)) Object.assign(q, o); return r; };
+assert.equal(set("plots 1-5, 8 and 9", { sale: "open", price: 120000 }).ids.size, 7); assert.equal(set("10 to 12", { sale: "sold", price: 90000, who: "Ama", note: "Paid in full" }).ids.size, 3); set("14", { sale: "held", until: "2027-03-31", price: 1000 }); set("15", { sale: "off", price: 5 }); assert.deepEqual(plain(Site.range(sell, "900, 1").lost), ["900"]); assert.equal(Site.range(sell, "all").ids.size, 84);
+assert.deepEqual(plain(Site.sales(sell).count), { open: 7, sold: 3, held: 1, off: 1 }); assert.equal(Site.sales(sell).worth, 840000); const csv = Site.table(sell); assert.match(csv, /Available,120000/); assert.match(csv, /Reserved,1000,2027-03-31/); assert.match(csv, /Sold,90000,,Ama,Paid in full/);
+const bent = Site.read(JSON.stringify({ ...sell, money: "constructor", plots: sell.plots.map((q, i) => (i ? q : { ...q, sale: "constructor", price: -4, until: "soon", style: 99, who: { a: 1 } })) })).plots[0]; for (const k of ["sale", "price", "until", "style", "who"]) assert.equal(bent[k], undefined, k);
+
+// a link holds the whole site, and nothing private
+sell.plots[0].style = 2; const url = await Site.link(Site.read(JSON.stringify(sell))), back = await Site.unlink(url); assert.ok(url.length < 2500, `${url.length} letters`); assert.equal(back.plots.length, 84);
+back.plots.forEach((q, i) => { const a = sell.plots[i]; assert.equal(q.n, a.n); assert.equal(q.sale, a.sale); assert.ok(Math.abs(q.a - a.a) < 1); assert.equal(q.who, undefined); assert.equal(q.note, undefined); assert.equal(q.price, a.sale === "open" || a.sale === "held" ? a.price : undefined); }); assert.equal(back.plots[0].style, 2); assert.deepEqual(plain(back.open.map((o) => o.name)), plain(site.open.map((o) => o.name))); assert.doesNotMatch(JSON.stringify(back) + JSON.stringify(Site.shown(sell)), /Ama|Paid in full|90000/);
+assert.equal(await Site.unlink("#plan=abc"), null); for (const cut of [30, 400, url.length - 6, url.length - 1]) await assert.rejects(Site.unlink(url.slice(0, cut)), undefined, `cut at ${cut}`);
 
 // the surveyor's own files never belong in this public project
 assert.match(page, /never uploaded/);
-console.log(`84 plots read from the sample at their real size, its ${notes.length} kinds of mistake found, other files refused with a reason, and ${Math.round(planned.mesh.v.length / 10000)},000 points built in 3D`);
+console.log(`84 plots read from the sample at their real size, its ${notes.length} kinds of mistake found, other files refused with a reason, ${homes.length} homes inside their plots, every kind of shared place drawn, sales added up, and a link of ${url.length} letters that leaves out anything private`);
