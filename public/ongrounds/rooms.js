@@ -172,15 +172,17 @@ const Rooms=(()=>{
   const grips=q=>{const l=[];for(const c of q.cells)if(SEGS.includes(c.seg)&&!c.last){const z0=c.hall&&q.f.two?q.f.h1:c.z0,z1=c.hall&&!q.f.two?q.f.h0:c.z1;l.push({id:c.seg+c.i,up:true,seg:c.seg,i:c.i,c:[c.x1,z0+(z1-z0)*(c.seg==='back'?.22:.78)]})}if(q.f.two){const h=q.cells.find(c=>c.type==='hall'),w=h||{x0:q.f.L.X0,x1:q.f.L.X1};l.push({id:'hall',up:false,c:[w.x0+(w.x1-w.x0)*.5,q.f.h0]})}return l};
 
   /* the plan on screen: tap a room, or drag a wall */
-  function Board(cv,on){const g=cv.getContext('2d'),E={plan:null,floor:0,sel:null};let W=0,H=0,V=null,drag=null,hot=null;
+  function Board(cv,on){const g=cv.getContext('2d'),E={plan:null,floor:0,sel:null,over:null};let W=0,H=0,V=null,drag=null,hot=null;
     const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left-V.ox)/V.k,(e.clientY-r.top-V.oy)/V.k]},near=(e,q)=>{const r=(e.pointerType==='mouse'?11:22)/V.k;let b=null,d0=r;for(const t of grips(V.q)){const d=Math.hypot(t.c[0]-q[0],t.c[1]-q[1]);if(d<d0){d0=d;b=t}}return b},under=q=>V.q.cells.find(c=>q[0]>=c.x0&&q[0]<=c.x1&&q[1]>=c.z0&&q[1]<=c.z1&&c.type!=='hall');
-    E.draw=()=>{if(!E.plan||W<2||cv.hidden)return;const D=Math.min(devicePixelRatio||1,2),p=E.plan.plots[0];g.setTransform(D,0,0,D,0,0);g.fillStyle='#e9e2cf';g.fillRect(0,0,W,H);V=p.rooms&&p.house.w?paint(g,p,Math.min(E.floor,p.house.floors-1),{x:0,y:E.top||0,w:W,h:H-(E.top||0)-(E.low||0)},{px:clamp(Math.min(W,H)/32,11,16),unit:E.plan.unit,sel:E.sel,grips:true,hot:drag?.id||hot}):null};
+    E.draw=()=>{if(!E.plan||W<2||cv.hidden)return;const D=Math.min(devicePixelRatio||1,2),p=E.plan.plots[0];g.setTransform(D,0,0,D,0,0);g.fillStyle='#e9e2cf';g.fillRect(0,0,W,H);V=p.rooms&&p.house.w?paint(g,p,Math.min(E.floor,p.house.floors-1),{x:0,y:E.top||0,w:W,h:H-(E.top||0)-(E.low||0)},{px:clamp(Math.min(W,H)/32,11,16),unit:E.plan.unit,sel:E.sel,grips:true,hot:drag?.id||hot}):null;on.drawn()};
+    /* where a room is on the screen, for the X that sits on it */
+    E.spot=name=>{const c=name&&V?.q.cells.find(c=>c.name===name);return c?{id:name,c,box:Blocks.round([V.S(c.x0,c.z0),V.S(c.x1,c.z1)])}:null};E.busy=()=>!!drag;cv.onpointerleave=e=>{if(!drag&&E.over&&!on.holds(e)){E.over=null;on.drawn()}};
     E.resize=()=>{const D=Math.min(devicePixelRatio||1,2),r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;E.draw()};
     cv.onpointerdown=e=>{if(!V||!e.isPrimary)return;const q=at(e),t=near(e,q);if(t){drag={...t,from:q,start:copy(E.plan.plots[0].rooms)};try{cv.setPointerCapture(e.pointerId)}catch{}E.draw();return}const c=under(q);on.pick(c?c.name:null,c)};
-    cv.onpointermove=e=>{if(!V||!e.isPrimary)return;const q=at(e);if(!drag){const t=near(e,q);if((t?.id||null)!==hot){hot=t?.id||null;E.draw()}cv.style.cursor=t?t.up?'ew-resize':'ns-resize':under(q)?'pointer':'default';return}
+    cv.onpointermove=e=>{if(!V||!e.isPrimary)return;const q=at(e);if(!drag){const t=near(e,q);if((t?.id||null)!==hot){hot=t?.id||null;E.draw()}const u=under(q),n=e.pointerType==='mouse'&&!t&&u?.name||null;cv.style.cursor=t?t.up?'ew-resize':'ns-resize':u?'pointer':'default';if(n!==E.over){E.over=n;on.drawn()}return}
       const p=E.plan.plots[0];p.rooms=copy(drag.start);if(drag.up)shift(p,E.floor,drag.seg,drag.i,q[0]-drag.from[0]);else moveHall(p,q[1]-drag.from[1]);drag.moved=true;E.draw();on.move()};
     const drop=()=>{if(!drag)return;const m=drag.moved;drag=null;E.draw();if(m)on.change()};for(const n of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,drop);
-    cv.onkeydown=e=>{const by={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!by||!V)return;e.preventDefault();const l=V.q.cells.filter(c=>c.type!=='hall'),i=l.findIndex(c=>c.name===E.sel),c=l[(i+by+l.length)%l.length];on.pick(c.name,c)};
+    cv.onkeydown=e=>{if((e.key==='Delete'||e.key==='Backspace')&&E.sel){e.preventDefault();return on.remove(E.sel)}const by={ArrowLeft:-1,ArrowUp:-1,ArrowRight:1,ArrowDown:1}[e.key];if(!by||!V)return;e.preventDefault();const l=V.q.cells.filter(c=>c.type!=='hall'),i=l.findIndex(c=>c.name===E.sel),c=l[(i+by+l.length)%l.length];on.pick(c.name,c)};
     return E}
 
   /* ---------- in 3D, with the roof and the floors above lifted off ---------- */
