@@ -17,7 +17,7 @@ const House=(()=>{
   const cover=p=>{const{w,d}=size(p);return(p.house.w?Design.area(w,d,p.house.floors,p.look):w*d)/(p.w*p.d)};
   /* the home's real outline as boxes on the plot, for a drawing from above. porch marks the part that is only covered */
   const outline=p=>{const h=p.house,at=place(p);return h.w?Design.ground(h.w,h.d,h.floors,p.look).map(([x0,x1,z0,z1,porch])=>({porch:!!porch,l:[[x0,z1],[x1,z1],[x1,z0],[x0,z0]].map(([u,v])=>at(u,v))})):[]};
-  const solo=plan=>plan.plots.length===1&&!!plan.plots[0].house;
+  const solo=plan=>plan.plots.length===1&&!!plan.plots[0].house&&!plan.estate;
   /* where the drive runs from the gateway: nothing may stand on it. It stops short of a home that is in the way */
   const drive=p=>{const g=p.w*.22,h=p.house,S=size(p),a=h.turn*Math.PI/180,s=Math.sin(a),c=Math.cos(a),far=(x,z)=>{const u=x-h.x,v=z-h.z,q=[u*c-v*s,u*s+v*c];return Math.hypot(Math.max(0,Math.abs(q[0])-S.w/2),Math.max(0,Math.abs(q[1])-S.d/2))};let y1=p.d/2-.3;while(y1>p.d/2-11&&[-1.9,-.95,0,.95,1.9].every(x=>far(g+x,y1)>.15))y1-=.25;return{g,y1,far}};
   const body=p=>{const{w,d}=size(p),a=p.house.turn*Math.PI/180;return{c:[p.house.x,p.house.z],f:[Math.sin(a),Math.cos(a)],w,d}},WALL=.35;

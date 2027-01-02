@@ -16,7 +16,7 @@ function parts(m){
   const rail=(x0,x1,z0,z1,y)=>{const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.round(L/1.3)),ax=Math.abs(x1-x0)>.1;for(let i=0;i<=n;i++)m.box(x0+(x1-x0)*i/n,y,z0+(z1-z0)*i/n,.045,1,.045,N.char,7);
     for(let i=1;i<=6;i++)m.box((x0+x1)/2,y+i*.165,(z0+z1)/2,ax?L:i>5?.06:.022,i>5?.045:.022,ax?(i>5?.06:.022):L,N.char,7)};
 
-  const solar=(x0,z0,y,n=4)=>{for(let i=0;i<n;i++)for(let j=0;j<2;j++){const x=x0+i*1.12,z=z0+j*2.4,o=[x,0,z];m.quad([x,y,z+1.8],[x+1.02,y,z+1.8],[x+1.02,y+.16,z],[x,y+.16,z],N.solar,7,o);m.quad([x,y-.03,z],[x+1.02,y-.03,z],[x+1.02,y+.16,z],[x,y+.16,z],N.char,0,[x,y,z+1])}};
+  const solar=(x0,z0,y,n=4)=>{for(let i=0;i<n;i++)for(let j=0;j<2;j++){const x=x0+i*1.12,z=z0+j*2.4,o=[x,0,z];m.quad([x,y,z+1.8],[x+1.02,y,z+1.8],[x+1.02,y+.16,z],[x,y+.16,z],N.solar,28,o);m.quad([x,y-.03,z],[x+1.02,y-.03,z],[x+1.02,y+.16,z],[x,y+.16,z],N.char,0,[x,y,z+1])}};
   const lamp=(x0,x1,y,z)=>b(x0,x1,y-.03,y,z-.05,z+.05,N.lamp,19),post=(x,z,y0,y1,col=N.char,mt=7)=>b(x-.07,x+.07,y0,y1,z-.07,z+.07,col,mt);
   const garage=(z,col=N.char)=>{b(2.4,5.45,.05,2.65,z,z+.07,col,15);b(2.15,5.9,0,.06,z,6.2,N.slab,18)},door=(x,z)=>{b(x,x+1.45,.35,3.1,z,z+.1,N.timber,15);b(x+1.22,x+1.27,1,2.1,z+.1,z+.2,N.char,7)};
   return{b,glass,rail,solar,lamp,post,garage,door,N}}

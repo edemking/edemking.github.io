@@ -19,7 +19,7 @@ const Share=(()=>{
     /* an estate where only the first plot is for sale needs no list: that is what older links mean */
     if(p.plots.some(o=>(o.sale||'')!==(o.id===p.offer?'open':'')))d.s=p.plots.map(o=>SALES.indexOf(o.sale||''));
     const pr=p.plots.map(o=>o.sale==='open'||o.sale==='held'?o.price||0:0),hs=p.plots.map(o=>o.home!=='none'&&o.style!==undefined?o.style+1:0);if(pr.some(Boolean)){d.pr=pr;d.c=p.money}if(hs.some(Boolean))d.hs=hs;
-    if(p.plots.some(o=>o.house))d.b=p.plots.map(o=>o.house?[o.house.x,o.house.z,o.house.turn,...(o.house.w?[o.house.w,o.house.d,o.house.floors]:[])]:0);if(p.plots.some(o=>o.items?.length))d.y=p.plots.map(o=>(o.items||[]).map(t=>[Things.PLOT.indexOf(t.type),t.x,t.z,t.turn,...(t.pool?[POOLS.indexOf(t.pool.shape),t.pool.w,t.pool.d]:[])]));if(p.plots.some(o=>o.look))d.l=p.plots.map(o=>o.look?packLook(o.look):0);if(p.gaps)d.gp=['front','side','back'].map(k=>p.gaps[k]||0);if(p.unit)d.u=p.unit;return d};
+    if(p.plots.some(o=>o.house))d.b=p.plots.map(o=>o.house?[o.house.x,o.house.z,o.house.turn,...(o.house.w?[o.house.w,o.house.d,o.house.floors]:[])]:0);if(p.plots.some(o=>o.items?.length))d.y=p.plots.map(o=>(o.items||[]).map(t=>[Things.PLOT.indexOf(t.type),t.x,t.z,t.turn,...(t.pool?[POOLS.indexOf(t.pool.shape),t.pool.w,t.pool.d]:[])]));if(p.plots.some(o=>o.look))d.l=p.plots.map(o=>o.look?packLook(o.look):0);if(p.gaps)d.gp=['front','side','back'].map(k=>p.gaps[k]||0);if(p.unit)d.u=p.unit;if(p.estate)d.e=1;return d};
   const POOLS=Object.keys(Things.SHAPES);
   /* each choice as its place in its list, counted from 1, then the extras as one number */
   const packLook=l=>[...Design.KEYS.map(k=>l[k]?Object.keys(Design.LISTS[k]).indexOf(l[k])+1:0),Design.EXTRAS.reduce((a,k,i)=>a+(l.with?.includes(k)?2**i:0),0)];
@@ -31,7 +31,7 @@ const Share=(()=>{
     const h=(d.h||[]).map((f,i)=>{need(Array.isArray(f));return{id:'F'+(i+1),name:f[0],due:f[1]}}),phase=n=>{if(!n)return{};need(Number.isInteger(n)&&h[n-1]);return{phase:h[n-1].id}};
     const sale=i=>{const n=d.s?.[i]||0;need(n===0||Number.isInteger(n)&&!!SALES[n]);return n?{sale:SALES[n]}:{}},house=q=>{if(!q)return{};need(Array.isArray(q)&&(q.length===3||q.length===6));const[x,z,turn,w,d,floors]=q;return{house:{x,z,turn,...(q.length>3?{w,d,floors}:{})}}},extra=i=>({...sale(i),...house(d.b?.[i]),...openLook(d.l?.[i]),...(d.y?.[i]?.length?{items:rows(d.y[i],4,3).map(([t,x,z,turn,...o])=>({type:Things.PLOT[t],x,z,turn,...(o.length?{pool:{shape:POOLS[o[0]],w:o[1],d:o[2]}}:{})}))}:{}),...(d.pr?.[i]?{price:d.pr[i]}:{}),...(d.hs?.[i]?{style:d.hs[i]-1}:{})});
     need(Number.isInteger(d.o));
-    const plan=Project.read({v:d.s?3:2,name:d.n,money:d.c,unit:d.u,gaps:d.gp&&{front:d.gp[0],side:d.gp[1],back:d.gp[2]},phases:h,gate:null,offer:'P'+(d.o+1),
+    const plan=Project.read({v:d.s?3:2,name:d.n,money:d.c,unit:d.u,estate:d.e===1,gaps:d.gp&&{front:d.gp[0],side:d.gp[1],back:d.gp[2]},phases:h,gate:null,offer:'P'+(d.o+1),
       roads:rows(d.r,6,1).map((q,i)=>({id:'R'+(i+1),name:d.rn?.[i]||`Road ${i+1}`,a:[q[0],q[1]],b:[q[2],q[3]],w:q[4],built:q[5]===1,...(q[6]?{bend:q[6]}:{}),...phase(d.rh?.[i])})),
       plots:rows(d.p,7).map((q,i)=>({id:'P'+(i+1),name:d.pn?.[i]||String(i+1),c:[q[0],q[1]],f:[q[2],q[3]],w:q[4],d:q[5],home:HOMES[q[6]],...phase(d.ph?.[i]),...extra(i)})),
       marks:rows(d.m,3,3).map(q=>({type:MARKS[q[0]],c:[q[1],q[2]],...(q.length>3?{turn:q[3],built:q[4]===1,...phase(q[5])}:{})}))});

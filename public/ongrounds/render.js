@@ -33,6 +33,7 @@ void main(){
  else if(id==5){vec3 r=reflect(-V,n);float fr=.1+.75*pow(1.-max(dot(V,n),0.),4.);al*=.35;O.rgb=sky(vec3(r.x,abs(r.y)+.06,r.z))*fr;sp=.9;gl=180.;}
  else if(id==6){wr=.55;}
  else if(id==7){sp=.5;gl=46.;}
+ else if(id==28){vec2 q=abs(fract(P.xz*vec2(3.2,2.4))-.5);al*=.8+.5*dt*smoothstep(.455,.475,max(q.x,q.y));sp=.3;gl=420.;}
  else if(id==8){vec2 q=P.xz*vec2(4.,2.5);q.x+=.5*step(1.,mod(q.y,2.));vec2 e=abs(fract(q)-.5);al*=(.78+.35*h1(floor(q)))*(1.-.45*dt*smoothstep(.42,.49,max(e.x,e.y)));}
  else if(id==10){al*=.72+.5*fb(vec2(uv.x*14.,uv.y*1.4));sp=.1;}
  else if(id==11){wr=.5;}
