@@ -32,6 +32,8 @@ const Design=(()=>{
   /* the ground it really covers, as boxes [x0,x1,z0,z1]: the blocks, then the covered porch */
   const ground=(w,d,floors,look)=>{const L=lay(w,d,floors,look);return[[-w/2,w/2,-d/2,L.back?L.zm:d/2],...L.wings.map(q=>[Math.max(-w/2,q.x0-L.e),Math.min(w/2,q.x1+L.e),L.zm,d/2]),...(L.cover?[[L.o0>L.X0?L.o0+L.e:-w/2,L.o1<L.X1?L.o1-L.e:w/2,L.zm,L.pz,1]]:[])]};
   const area=(w,d,floors,look)=>ground(w,d,floors,look).reduce((a,[x0,x1,z0,z1])=>a+(x1-x0)*(z1-z0),0);
+  /* floor space inside the walls, on every floor, garage included. Porches, terraces and balconies are not in it */
+  const floor=(w,d,floors,look)=>{const L=lay(w,d,floors,look);return floors*((L.X1-L.X0)*(L.zm-L.zb)+L.wings.reduce((a,q)=>a+(q.x1-q.x0)*(L.zf-L.zm),0))};
   /* swaps the colours a shape was drawn in for the ones chosen. slab is what its floors or paving are made of */
   const paint=(look,slab)=>{const k=full(look),m=new Map(),w=LISTS.wall[look?.wall],t=LISTS.trim[look?.trim];if(w)for(const q of[N.white,N.warm])m.set(q,[w.col,w.mat,16]);if(t)m.set(N.timber,[t.col,t.mat,15]);const s=LISTS[slab][k[slab]];m.set(N.slab,[s.col,s.mat,18]);return m};
   const yard=look=>{const k=full(look),q=k.yard==='paved'?LISTS.paving[k.paving]:LISTS.yard[k.yard];return k.yard==='grass'?[N.lawn,20]:[q.col,q.mat]};
@@ -89,5 +91,5 @@ const Design=(()=>{
     build(m){const{c,f,s,paint:was}=m;m.at(m.W(0,z),f,s);m.paint=paint(look,'floor');build(m,q.w,q.d,q.floors,look);m.at(c,f,s);m.paint=was}})}
   /* the choices in words, leaving out any that don't fit */
   const words=(w,d,floors,look)=>{const L=lay(w,d,floors,look),has=EXTRAS.filter(k=>L[k]).map(k=>LISTS.with[k].name.toLowerCase());return[L.shape==='full'?'':LISTS.shape[L.shape].name,`${LISTS.roof[L.roof].name.toLowerCase()==='flat'?'flat roof':`roof with ${LISTS.roof[L.roof].name.toLowerCase()}`}`,`${LISTS.wall[L.wall].name.toLowerCase()} walls`,...has].filter(Boolean).join(', ').replace(/^./,c=>c.toUpperCase())};
-  return{words,LISTS,KEYS,EXTRAS,READY,NEEDS,full,lacks,lay,top,ground,area,paint,yard,build}
+  return{words,LISTS,KEYS,EXTRAS,READY,NEEDS,full,lacks,lay,top,ground,area,floor,paint,yard,build}
 })();

@@ -59,5 +59,5 @@ const House=(()=>{
     for(const{q,o}of on){const k=m.at(C,F).W(...o.c),[u,v]=o.f;m.at(k,[F[1]*u+F[0]*v,-F[0]*u+F[1]*v]);Things.draw(m,q.type,q.pool)}m.at(C,F);const go=p.reach||2.7;m.box(Y.g,0,(y1+D/2+go)/2,3.9,.06,D/2+go-y1,NEW.slab,18);
     if(sp.front>2.4&&Y.a-Y.L>2.4&&free((Y.L+Y.a)/2-.2,Y.d-.75,Y.a-Y.L-.7,1.3)){m.box((Y.L+Y.a)/2-.2,0,Y.d-.75,Y.a-Y.L-.7,.07,1.05,NEW.soil,0);m.solid((Y.L+Y.a)/2-.2,Y.d-.75,Y.a-Y.L-.7,1.05,1.2);for(let i=0,n=Math.floor((Y.a-Y.L-1)/1.15);i<n;i++)(i%2?reeds:agave)(m,Y.L+.9+i*1.15,Y.d-.75,i%2?.62:.72)}
     for(const x of[-1,1]){const px=x*(W/2-2.4),pz=-D/2+2.4,r=Math.min(1.8,far(px,pz)-.4);if(r>1&&free(px,pz,r*1.7,r*1.7)){m.tree(px,pz,3+r,r,180,lin('#4f7a30'));m.solid(px,pz,.8,.8,3);m.solid(px,pz,r*2.4,r*2.4,8,2.4)}}m.paint=null}
-  return{outline,FT,STEP,SIDES,LEAST,MOST,mm,cm,size,edges,spaces,check,cover,solo,middle,settle,lay,blank,show,both,verdict,build,needOf,troubles,trouble,lookFrom,keepIn,room}
+  return{outline,FT,STEP,SIDES,LEAST,MOST,mm,cm,size,edges,spaces,check,cover,solo,middle,settle,lay,blank,show,both,verdict,build,needOf,troubles,trouble,lookFrom,keepIn,room,drive}
 })();

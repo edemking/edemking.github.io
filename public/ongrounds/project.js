@@ -11,6 +11,7 @@
    gaps:{front,side,back}, the space they were told to leave, in metres.
    look is how that home and its ground are finished (see design.js). items are what is around it, and marks are an estate's shared places (see things.js).
    An estate's plots can have a designed home too. estate:true then says it is an estate, even with a single plot on it.
+   prices:{grade,own} is what its budget uses (see budget.js). It stays with its owner: links leave it out.
    price is a whole number in the project's money. style is a place in HOMES; without one the app picks.
    due is '2028' or '2028-06'. A phase only means something for a road or home that is still planned. */
 const Project=(()=>{
@@ -53,7 +54,8 @@ const Project=(()=>{
     const road=p.gate&&roads.find(r=>r.id===p.gate.road);
     const money=p.money||'GHS';need(typeof money==='string'&&Object.hasOwn(MONEY,money));
     need(p.unit===undefined||p.unit==='ft'||p.unit==='m');const gaps={};if(p.gaps){need(typeof p.gaps==='object');for(const k of['front','side','back'])if(p.gaps[k]){need(num(p.gaps[k])>0&&p.gaps[k]<=50);gaps[k]=p.gaps[k]}}
-    return{v:VERSION,name:words(p.name,LONG.name),money,...(p.estate===true?{estate:true}:{}),...(p.unit?{unit:p.unit}:{}),...(Object.keys(gaps).length?{gaps}:{}),phases,roads,plots,marks,gate:road?{c:pair(p.gate.c),f:pair(p.gate.f),road:road.id}:null,offer:plots.some(o=>o.id===p.offer)?p.offer:null}}
+    const prices={};if(p.prices!==undefined){const q=p.prices;need(q&&typeof q==='object'&&!Array.isArray(q));if(q.grade!==undefined){need(typeof q.grade==='string'&&Object.hasOwn(Budget.GRADES,q.grade));if(q.grade!=='standard')prices.grade=q.grade}if(q.own!==undefined){need(q.own&&typeof q.own==='object'&&!Array.isArray(q.own));const all=Budget.KEYS(),o={};for(const k of Object.keys(q.own)){need(all.includes(k)&&isPrice(q.own[k]));o[k]=q.own[k]}if(Object.keys(o).length)prices.own=o}}
+    return{v:VERSION,name:words(p.name,LONG.name),money,...(p.estate===true?{estate:true}:{}),...(p.unit?{unit:p.unit}:{}),...(Object.keys(gaps).length?{gaps}:{}),...(Object.keys(prices).length?{prices}:{}),phases,roads,plots,marks,gate:road?{c:pair(p.gate.c),f:pair(p.gate.f),road:road.id}:null,offer:plots.some(o=>o.id===p.offer)?p.offer:null}}
   const isPlanned=x=>x.built===false||x.home==='planned';
   const phaseOf=(p,x)=>isPlanned(x)&&x.phase&&(p.phases||[]).find(f=>f.id===x.phase)||null;
   return{VERSION,LONG,MOST,MONTHS,SALES,MONEY,read,words,isDue,isPlanned,phaseOf,
