@@ -7,7 +7,7 @@ import { deflateSync } from "node:zlib";
 const src = (f) => readFileSync(new URL(`../../public/ongrounds/${f}`, import.meta.url), "utf8");
 const box = (extra = {}) => {
   const c = vm.createContext({ console, TextEncoder, TextDecoder, Blob, CompressionStream, DecompressionStream, atob, btoa, Uint8Array, location: { origin: "https://x.test", pathname: "/ongrounds" }, ...extra });
-  vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "project.js", "share.js"].map(src).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,Share};", c);
+  vm.runInContext(["world.js", "homes.js", "design.js", "things.js", "plan.js", "house.js", "rooms.js", "project.js", "share.js"].map(src).join("\n") + "\nglobalThis.K={example,fillRoad,complete,buildPlan,Share};", c);
   return c.K;
 };
 const K = box();
